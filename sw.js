@@ -1,5 +1,5 @@
-/* Service Worker — Quản lý vườn cây (v34 Offline-First PWA) */
-const CACHE_NAME = 'vuoncay-pwa-v34';
+/* Service Worker — Quản lý vườn cây (v35 Offline-First PWA) */
+const CACHE_NAME = 'vuoncay-pwa-v35';
 const CORE_LOCAL = [
   './',
   './index.html'
