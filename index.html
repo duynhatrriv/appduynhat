@@ -3395,6 +3395,125 @@
     white-space: nowrap;
   }
 
+
+  /* =====================================================================
+     v37 DOCKED CHART READOUT STRIP (Zero-Overlap External Tooltip)
+     ===================================================================== */
+  .chart-readout {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    min-height: 36px;
+    padding: 6px 11px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.35;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .chart-readout.is-active {
+    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    border: 1px solid #86efac;
+    color: #0f172a;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.08);
+  }
+  .cro-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 12.5px;
+    color: #0f172a;
+    padding-right: 8px;
+    border-right: 1px solid rgba(148, 163, 184, 0.35);
+    white-space: nowrap;
+  }
+  .cro-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cro-metrics {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 11px;
+    flex: 1;
+    min-width: 0;
+  }
+  .cro-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .cro-item span {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+  }
+  .cro-item b {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .cro-item.accent-green b { color: #059669; }
+  .cro-item.accent-blue b { color: #0284c7; }
+  .cro-item.accent-amber b { color: #d97706; }
+  .cro-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 12px;
+    background: #dcfce7;
+    color: #065f46;
+    white-space: nowrap;
+  }
+  .cro-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #64748b;
+  }
+  .expanded-chart-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  body.dark-mode .chart-readout {
+    background: #0d1422;
+    border-color: #263245;
+    color: #94a3b8;
+  }
+  body.dark-mode .chart-readout.is-active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(14, 165, 233, 0.12) 100%);
+    border-color: rgba(16, 185, 129, 0.5);
+    color: #f1f5f9;
+  }
+  body.dark-mode .cro-title,
+  body.dark-mode .cro-item b { color: #f8fafc; }
+  body.dark-mode .cro-item span,
+  body.dark-mode .cro-hint { color: #94a3b8; }
+  body.dark-mode .cro-item.accent-green b { color: #34d399; }
+  body.dark-mode .cro-item.accent-blue b { color: #38bdf8; }
+  body.dark-mode .cro-item.accent-amber b { color: #fbbf24; }
+  body.dark-mode .cro-badge { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+  @media (max-width: 680px) {
+    .chart-readout { padding: 6px 9px; gap: 4px 8px; }
+    .cro-title { border-right: none; padding-right: 0; font-size: 12.5px; }
+    .cro-item span { font-size: 10.5px; }
+    .cro-item b { font-size: 12px; }
+  }
+
 </style>
 </head>
 <body>
@@ -3708,6 +3827,7 @@
             <button class="chart-icon-btn" onclick="expandChart('cBangCaoNamCot', document.getElementById('title_cBangCaoNamCot').textContent)">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cBangCaoNamCot"></div>
         <div class="chart-box chart-scroll-wrap" id="scroll_cBangCaoNamCot"><div class="chart-scroll-inner" id="inner_cBangCaoNamCot"><canvas id="cBangCaoNamCot"></canvas></div><div id="empty_cBangCaoNamCot" class="chart-empty" style="display:none;"></div></div><div id="hint_cBangCaoNamCot" class="chart-scroll-hint"></div>
       </div>
 
@@ -3733,6 +3853,7 @@
             <button class="chart-icon-btn" onclick="expandChart('cTuoiCao','Phân bố Diện tích & Năng suất theo Tuổi cạo')">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cTuoiCao"></div>
         <div class="chart-box chart-scroll-wrap" id="scroll_cTuoiCao"><div class="chart-scroll-inner" id="inner_cTuoiCao"><canvas id="cTuoiCao"></canvas></div><div id="empty_cTuoiCao" class="chart-empty" style="display:none;"></div></div><div id="hint_cTuoiCao" class="chart-scroll-hint"></div>
       </div>
 
@@ -3758,6 +3879,7 @@
             <button class="chart-icon-btn" onclick="expandChart('cSoNamConLai','Phân bố Diện tích & Năng suất theo Số năm còn lại')">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cSoNamConLai"></div>
         <div class="chart-box chart-scroll-wrap" id="scroll_cSoNamConLai"><div class="chart-scroll-inner" id="inner_cSoNamConLai"><canvas id="cSoNamConLai"></canvas></div><div id="empty_cSoNamConLai" class="chart-empty" style="display:none;"></div></div><div id="hint_cSoNamConLai" class="chart-scroll-hint"></div>
       </div>
 
@@ -3771,12 +3893,17 @@
               <button id="clr_cNongTruong" type="button" class="chart-clear-chip" onclick="clearSingleChartFilter('nong_truong')"></button>
             </h4>
             <div id="sub_cNongTruong" class="chart-sub">Đang tải...</div>
+            <div class="chart-legend-inline">
+              <span><i style="background:#10b981;"></i>Diện tích (ha)</span>
+              <span><i style="background:#f59e0b; border-radius:50%;"></i>Năng suất BQ (kg/ha)</span>
+            </div>
           </div>
           <div class="chart-actions">
             <button class="chart-icon-btn" onclick="downloadChartPng('cNongTruong','Dien_Tich_Nong_Truong')" title="Tải ảnh PNG nền trắng">PNG</button>
             <button class="chart-icon-btn" onclick="expandChart('cNongTruong','Diện tích & Năng suất theo Nông trường')">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cNongTruong"></div>
         <div class="chart-box chart-scroll-wrap" id="scroll_cNongTruong"><div class="chart-scroll-inner" id="inner_cNongTruong"><canvas id="cNongTruong"></canvas></div><div id="empty_cNongTruong" class="chart-empty" style="display:none;"></div></div><div id="hint_cNongTruong" class="chart-scroll-hint"></div>
       </div>
 
@@ -3796,6 +3923,7 @@
             <button class="chart-icon-btn" onclick="expandChart('cToKhuVuc','Diện tích theo Đội / Tổ / Khu vực')">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cToKhuVuc"></div>
         <div class="chart-box"><canvas id="cToKhuVuc"></canvas><div id="empty_cToKhuVuc" class="chart-empty" style="display:none;"></div></div>
       </div>
 
@@ -3815,6 +3943,7 @@
             <button class="chart-icon-btn" onclick="expandChart('cGiong','Cơ cấu Diện tích theo Giống')">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cGiong"></div>
         <div class="chart-box"><canvas id="cGiong"></canvas><div id="empty_cGiong" class="chart-empty" style="display:none;"></div></div>
       </div>
 
@@ -3834,6 +3963,7 @@
             <button class="chart-icon-btn" onclick="expandChart('cNhomVC','Cơ cấu Nhóm vườn cây')">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cNhomVC"></div>
         <div class="chart-box"><canvas id="cNhomVC"></canvas><div id="empty_cNhomVC" class="chart-empty" style="display:none;"></div></div>
       </div>
 
@@ -3853,6 +3983,7 @@
             <button class="chart-icon-btn" onclick="expandChart('cBangCaoHienTai','Tổng hợp Bảng cạo mới nhất')">Mở rộng</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cBangCaoHienTai"></div>
         <div class="chart-box"><canvas id="cBangCaoHienTai"></canvas><div id="empty_cBangCaoHienTai" class="chart-empty" style="display:none;"></div></div>
       </div>
     </div>
@@ -7144,50 +7275,126 @@ function aggregateMetricsBy(rows, keyOrFn, { sortMode = 'desc', sortMetric = 'ar
   return { items, totalUnique, shownArea, shownLots, totalAreaAll, totalLotsAll, blankArea, blankLots };
 }
 
-function buildRichTooltip(items, totalArea, { primaryMetric = 'area', totalLots = 0, selectedValues = [] } = {}) {
+const activeGuidePlugin = {
+  id: 'activeGuidePlugin',
+  beforeDatasetsDraw(chart) {
+    if (!chart.tooltip || chart.tooltip.opacity === 0) return;
+    const active = chart.tooltip.getActiveElements ? chart.tooltip.getActiveElements() : [];
+    if (!active || !active.length) return;
+    const chartType = chart.config?.type;
+    if (chartType === 'doughnut' || chartType === 'pie') return;
+    const el = active[0].element;
+    if (!el || isNaN(el.x) || isNaN(el.y)) return;
+    const { ctx, chartArea } = chart;
+    if (!chartArea) return;
+    const dark = isDarkMode();
+    ctx.save();
+    const isHoriz = chart.options?.indexAxis === 'y';
+    ctx.fillStyle = dark ? 'rgba(52, 211, 153, 0.13)' : 'rgba(16, 185, 129, 0.10)';
+    ctx.strokeStyle = dark ? 'rgba(52, 211, 153, 0.45)' : 'rgba(16, 185, 129, 0.42)';
+    ctx.lineWidth = 1.2;
+    if (isHoriz) {
+      const h = (el.height || 18) + 8;
+      const yTop = Math.max(chartArea.top, el.y - h / 2);
+      const yBot = Math.min(chartArea.bottom, el.y + h / 2);
+      ctx.fillRect(chartArea.left, yTop, chartArea.right - chartArea.left, Math.max(0, yBot - yTop));
+    } else {
+      const w = (el.width || 22) + 10;
+      const xLeft = Math.max(chartArea.left, el.x - w / 2);
+      const xRight = Math.min(chartArea.right, el.x + w / 2);
+      ctx.fillRect(xLeft, chartArea.top, Math.max(0, xRight - xLeft), chartArea.bottom - chartArea.top);
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(el.x, chartArea.top);
+      ctx.lineTo(el.x, chartArea.bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+};
+
+function resolveReadoutColor(rawColor, fallback = '#10b981') {
+  return (typeof rawColor === 'string' && rawColor && !rawColor.includes('transparent')) ? rawColor : fallback;
+}
+
+function renderDockedReadoutHtml(el, item, { totalArea = 0, totalLots = 0, primaryMetric = 'area', selectedValues = [], dotColor = '#10b981', displayLabel = '', idleText = '' } = {}) {
+  if (!el) return;
+  if (!item) {
+    el.classList.remove('is-active');
+    el.innerHTML = `<span class="cro-hint">👆 ${escHtml(idleText || 'Chạm hoặc rà vào cột để xem chi tiết thông số')}</span>`;
+    return;
+  }
+  const pctArea = totalArea > 0 ? ((item.area / totalArea) * 100).toFixed(1) : '0.0';
+  const pctLots = totalLots > 0 ? ((item.lots / totalLots) * 100).toFixed(1) : '0.0';
+  const isSel = selectedValues.includes(item.label);
+  const titleTxt = displayLabel || item.label;
+  const metrics = [];
+  if (primaryMetric === 'lots') {
+    metrics.push(`<span class="cro-item accent-green"><span>Số lô:</span><b>${fmtNum(item.lots)} lô (${pctLots}%)</b></span>`);
+    metrics.push(`<span class="cro-item"><span>DT:</span><b>${fmtNum(item.area, 2)} ha</b></span>`);
+  } else {
+    metrics.push(`<span class="cro-item accent-green"><span>Diện tích:</span><b>${fmtNum(item.area, 2)} ha (${pctArea}%)</b></span>`);
+    metrics.push(`<span class="cro-item"><span>Số lô:</span><b>${fmtNum(item.lots)}</b></span>`);
+  }
+  if (item.avgYield !== null && item.avgYield !== undefined) {
+    metrics.push(`<span class="cro-item accent-blue"><span>NS BQ:</span><b>${fmtNum(item.avgYield, 0)} kg/ha</b></span>`);
+  }
+  if (item.prod > 0) {
+    metrics.push(`<span class="cro-item accent-amber"><span>SL:</span><b>${fmtNum(item.prod / 1000, 1)} tấn</b></span>`);
+  }
+  const badgeHtml = isSel
+    ? '<span class="cro-badge">Đang lọc ✓</span>'
+    : (item.label !== 'Khác' ? '<span style="font-size:10.5px; color:var(--muted); white-space:nowrap;">Nhấp để lọc</span>' : '');
+  el.classList.add('is-active');
+  el.innerHTML = `
+    <span class="cro-title"><i class="cro-dot" style="background:${escHtml(resolveReadoutColor(dotColor))};"></i>${escHtml(titleTxt)}</span>
+    <span class="cro-metrics">${metrics.join('')}</span>
+    ${badgeHtml}
+  `;
+}
+
+function initChartReadoutIdle(canvasId, items, opts = {}) {
+  const el = document.getElementById(`ro_${canvasId}`);
+  if (!el) return;
+  const sel = opts.selectedValues || [];
+  if (sel.length === 1) {
+    const picked = (items || []).find(x => x.label === sel[0]);
+    if (picked) {
+      const lbl = opts.formatLabel ? opts.formatLabel(picked.label) : picked.label;
+      renderDockedReadoutHtml(el, picked, { ...opts, displayLabel: lbl });
+      return;
+    }
+  }
+  renderDockedReadoutHtml(el, null, opts);
+}
+
+function buildRichTooltip(items, totalArea, { primaryMetric = 'area', totalLots = 0, selectedValues = [], accentColor = '#10b981', formatLabel = null } = {}) {
+  const baseOpts = { totalArea, totalLots, primaryMetric, selectedValues, dotColor: accentColor, formatLabel };
   return {
-    backgroundColor: 'rgba(15, 23, 42, 0.94)',
-    titleColor: '#f8fafc',
-    bodyColor: '#e2e8f0',
-    borderColor: 'rgba(148, 163, 184, 0.25)',
-    borderWidth: 1,
-    padding: 12,
-    cornerRadius: 10,
-    displayColors: true,
-    boxPadding: 5,
-    titleFont: { size: 13, weight: '700' },
-    bodyFont: { size: 12 },
-    callbacks: {
-      title: ctxs => ctxs[0]?.label || '',
-      label: ctx => {
-        const it = items[ctx.dataIndex];
-        if (!it) return '';
-        if (ctx.dataset.yAxisID === 'yYield') {
-          return ` Năng suất BQ: ${fmtNum(it.avgYield, 0)} kg/ha`;
-        }
-        if (primaryMetric === 'lots') {
-          const pct = totalLots > 0 ? ((it.lots / totalLots) * 100).toFixed(1) : '0.0';
-          return ` Số lô: ${fmtNum(it.lots)} lô (${pct}%)`;
-        }
-        const pct = totalArea > 0 ? ((it.area / totalArea) * 100).toFixed(1) : '0.0';
-        return ` Diện tích: ${fmtNum(it.area, 2)} ha (${pct}%)`;
-      },
-      afterBody: ctxs => {
-        const it = items[ctxs[0]?.dataIndex];
-        if (!it) return [];
-        const lines = primaryMetric === 'lots'
-          ? [` • Diện tích: ${fmtNum(it.area, 2)} ha`]
-          : [` • Số lô: ${fmtNum(it.lots)} lô`];
-        if (it.prod > 0) lines.push(` • Sản lượng: ${fmtNum(it.prod / 1000, 1)} tấn`);
-        if (it.avgYield && !ctxs.some(c => c.dataset.yAxisID === 'yYield')) {
-          lines.push(` • Năng suất BQ: ${fmtNum(it.avgYield, 0)} kg/ha`);
-        }
-        if (it.label !== 'Khác') {
-          const isSel = selectedValues.includes(it.label);
-          lines.push(isSel ? ' • Đang chọn — nhấp để bỏ lọc' : ' • Nhấp để lọc chéo (Ctrl: chọn nhiều)');
-        }
-        return lines;
+    enabled: false,
+    external(context) {
+      const { chart, tooltip } = context;
+      const canvasId = chart?.canvas?.id;
+      if (!canvasId) return;
+      const roEl = document.getElementById(`ro_${canvasId}`);
+      if (!roEl) return;
+      if (!tooltip || tooltip.opacity === 0 || !tooltip.dataPoints || !tooltip.dataPoints.length) {
+        initChartReadoutIdle(canvasId, items, baseOpts);
+        return;
       }
+      const dp = tooltip.dataPoints[0];
+      const it = items[dp.dataIndex];
+      if (!it) return;
+      let dotCol = accentColor;
+      const dsBg = dp.dataset?.backgroundColor;
+      if (Array.isArray(dsBg) && typeof dsBg[dp.dataIndex] === 'string') {
+        dotCol = dsBg[dp.dataIndex];
+      } else if (typeof dsBg === 'string') {
+        dotCol = dsBg;
+      }
+      const dispLbl = formatLabel ? formatLabel(it.label) : (dp.label || it.label);
+      renderDockedReadoutHtml(roEl, it, { ...baseOpts, dotColor: dotCol, displayLabel: dispLbl });
     }
   };
 }
@@ -7274,6 +7481,18 @@ function applyMobileChartScroll(canvasId, itemCount, minColPx = 38, unitLabel = 
   }
 }
 
+function attachChartEnhancements(cfg, canvasId) {
+  if (!cfg) return cfg;
+  cfg.plugins = Array.isArray(cfg.plugins) ? [...cfg.plugins] : [];
+  if (!cfg.plugins.includes(activeGuidePlugin)) {
+    cfg.plugins.push(activeGuidePlugin);
+  }
+  if (cfg._readoutInit) {
+    initChartReadoutIdle(canvasId, cfg._readoutInit.items, cfg._readoutInit.opts);
+  }
+  return cfg;
+}
+
 function mountChart(canvasId, builderFn) {
   if (typeof Chart === 'undefined') return;
   chartBuilders[canvasId] = builderFn;
@@ -7284,7 +7503,7 @@ function mountChart(canvasId, builderFn) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  const cfg = builderFn(ctx, false);
+  const cfg = attachChartEnhancements(builderFn(ctx, false), canvasId);
   if (!cfg) return;
   charts[canvasId] = new Chart(ctx, cfg);
 }
@@ -7303,7 +7522,7 @@ function refreshExpandedChartIfOpen() {
     expandedChartInst = null;
   }
   const ctx = cv.getContext('2d');
-  const cfg = builder(ctx, true);
+  const cfg = attachChartEnhancements(builder(ctx, true), 'expandedCanvas');
   if (cfg) {
     cfg.options = cfg.options || {};
     cfg.options.animation = false;
@@ -7419,8 +7638,10 @@ function renderAllDashCharts() {
           order: 1
         });
       }
+      const roOptsTap = { primaryMetric: tapMetric, totalLots: dTap.shownLots, selectedValues: selTapYr, accentColor: '#f59e0b' };
       return {
         type: 'bar',
+        _readoutInit: { items: dTap.items, opts: { ...roOptsTap, totalArea: dTap.shownArea } },
         data: { labels: dTap.items.map(x => x.label), datasets },
         plugins: [whiteBgPlugin, smartDataLabelsPlugin],
         options: {
@@ -7429,8 +7650,8 @@ function renderAllDashCharts() {
           ...makeChartInteractiveHandlers(dTap.items, '_tap_year'),
           layout: { padding: { top: 20 } },
           plugins: {
-            legend: { display: hasYield, position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, color: th.tick, font: { size: 11.5, weight: '600' } } },
-            tooltip: buildRichTooltip(dTap.items, dTap.shownArea, { primaryMetric: tapMetric, totalLots: dTap.shownLots, selectedValues: selTapYr }),
+            legend: { display: false },
+            tooltip: buildRichTooltip(dTap.items, dTap.shownArea, roOptsTap),
             smartLabels: { enabled: showLabels && !hasYield, mode: 'vbar', total: isLotsMetric ? dTap.shownLots : dTap.shownArea }
           },
           scales: {
@@ -7451,7 +7672,7 @@ function renderAllDashCharts() {
             },
             ...(hasYield ? {
               yYield: {
-                position: 'right', beginAtZero: true,
+                position: 'right', beginAtZero: true, grace: '10%',
                 title: { display: true, text: 'Năng suất (kg/ha)', color: '#0284c7', font: { size: 11, weight: '700' } },
                 grid: { drawOnChartArea: false },
                 ticks: { color: '#0284c7', font: { size: 11 } }
@@ -7536,8 +7757,10 @@ function renderAllDashCharts() {
           order: 1
         });
       }
+      const roOpts4 = { selectedValues: selAge, accentColor: '#0ea5e9', formatLabel: lbl => lbl === '(Trống)' ? '(Trống)' : `Tuổi ${lbl}` };
       return {
         type: 'bar',
+        _readoutInit: { items: d4.items, opts: { ...roOpts4, totalArea: d4.shownArea } },
         data: { labels: d4.items.map(x => x.label === '(Trống)' ? '(Trống)' : `T${x.label}`), datasets },
         plugins: [whiteBgPlugin, smartDataLabelsPlugin],
         options: {
@@ -7547,7 +7770,7 @@ function renderAllDashCharts() {
           layout: { padding: { top: 18, left: isCompactMob ? 0 : 2, right: isCompactMob ? 0 : 2 } },
           plugins: {
             legend: { display: false },
-            tooltip: buildRichTooltip(d4.items, d4.shownArea, { selectedValues: selAge }),
+            tooltip: buildRichTooltip(d4.items, d4.shownArea, roOpts4),
             smartLabels: { enabled: showLabels && !hasYield, mode: 'vbar', total: d4.shownArea }
           },
           scales: {
@@ -7568,7 +7791,7 @@ function renderAllDashCharts() {
             },
             ...(hasYield ? {
               yYield: {
-                position: 'right', beginAtZero: true,
+                position: 'right', beginAtZero: true, grace: '10%',
                 title: { display: !isCompactMob, text: 'Năng suất (kg/ha)', color: '#d97706', font: { size: 11, weight: '700' } },
                 grid: { drawOnChartArea: false },
                 ticks: { color: '#b45309', font: { size: isCompactMob ? 10 : 11 }, maxTicksLimit: isCompactMob ? 5 : 7 }
@@ -7658,8 +7881,10 @@ function renderAllDashCharts() {
           order: 1
         });
       }
+      const roOptsRem = { selectedValues: selRem, accentColor: '#f43f5e', formatLabel: lbl => lbl === '(Trống)' ? '(Trống)' : `Còn ${lbl} năm` };
       return {
         type: 'bar',
+        _readoutInit: { items: dRem.items, opts: { ...roOptsRem, totalArea: dRem.shownArea } },
         data: {
           labels: dRem.items.map(x => x.label === '(Trống)' ? '(Trống)' : (isCompactMob ? `${x.label}n` : `${x.label} năm`)),
           datasets
@@ -7672,7 +7897,7 @@ function renderAllDashCharts() {
           layout: { padding: { top: 18, left: isCompactMob ? 0 : 2, right: isCompactMob ? 0 : 2 } },
           plugins: {
             legend: { display: false },
-            tooltip: buildRichTooltip(dRem.items, dRem.shownArea, { selectedValues: selRem }),
+            tooltip: buildRichTooltip(dRem.items, dRem.shownArea, roOptsRem),
             smartLabels: { enabled: showLabels && !hasYield, mode: 'vbar', total: dRem.shownArea }
           },
           scales: {
@@ -7693,7 +7918,7 @@ function renderAllDashCharts() {
             },
             ...(hasYield ? {
               yYield: {
-                position: 'right', beginAtZero: true,
+                position: 'right', beginAtZero: true, grace: '10%',
                 title: { display: !isCompactMob, text: 'Năng suất (kg/ha)', color: '#0284c7', font: { size: 11, weight: '700' } },
                 grid: { drawOnChartArea: false },
                 ticks: { color: '#0284c7', font: { size: isCompactMob ? 10 : 11 }, maxTicksLimit: isCompactMob ? 5 : 7 }
@@ -7756,8 +7981,10 @@ function renderAllDashCharts() {
           order: 1
         });
       }
+      const roOpts1 = { selectedValues: selNT, accentColor: '#10b981' };
       return {
         type: 'bar',
+        _readoutInit: { items: d1.items, opts: { ...roOpts1, totalArea: d1.shownArea } },
         data: { labels: d1.items.map(x => x.label), datasets },
         plugins: [whiteBgPlugin, smartDataLabelsPlugin],
         options: {
@@ -7766,8 +7993,8 @@ function renderAllDashCharts() {
           ...makeChartInteractiveHandlers(d1.items, 'nong_truong'),
           layout: { padding: { top: 18 } },
           plugins: {
-            legend: { display: hasYield, position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, color: th.tick, font: { size: 11.5, weight: '600' } } },
-            tooltip: buildRichTooltip(d1.items, d1.shownArea, { selectedValues: selNT }),
+            legend: { display: false },
+            tooltip: buildRichTooltip(d1.items, d1.shownArea, roOpts1),
             smartLabels: { enabled: showLabels && !hasYield, mode: 'vbar', total: d1.shownArea }
           },
           scales: {
@@ -7780,7 +8007,7 @@ function renderAllDashCharts() {
             },
             ...(hasYield ? {
               yYield: {
-                position: 'right', beginAtZero: true,
+                position: 'right', beginAtZero: true, grace: '10%',
                 title: { display: true, text: 'Năng suất (kg/ha)', color: '#d97706', font: { size: 11, weight: '700' } },
                 grid: { drawOnChartArea: false },
                 ticks: { color: '#b45309', font: { size: 11 } }
@@ -7806,8 +8033,10 @@ function renderAllDashCharts() {
   if (ok2) {
     mountChart('cToKhuVuc', (ctx) => {
       const hasSel = selTo.length > 0;
+      const roOpts2 = { selectedValues: selTo, accentColor: '#06b6d4' };
       return {
         type: 'bar',
+        _readoutInit: { items: d2.items, opts: { ...roOpts2, totalArea: d2.shownArea } },
         data: {
           labels: d2.items.map(x => x.label),
           datasets: [{
@@ -7830,7 +8059,7 @@ function renderAllDashCharts() {
           layout: { padding: { right: showLabels ? (mob ? 66 : 78) : 14 } },
           plugins: {
             legend: { display: false },
-            tooltip: buildRichTooltip(d2.items, d2.shownArea, { selectedValues: selTo }),
+            tooltip: buildRichTooltip(d2.items, d2.shownArea, roOpts2),
             smartLabels: { enabled: showLabels, mode: 'hbar', total: d2.shownArea, showPct: true }
           },
           scales: {
@@ -7859,8 +8088,10 @@ function renderAllDashCharts() {
       const selShownArea = hasSel
         ? d3.items.filter(x => selGiong.includes(x.label)).reduce((s, x) => s + x.area, 0)
         : d3.shownArea;
+      const roOpts3 = { selectedValues: selGiong, accentColor: '#8b5cf6' };
       return {
         type: 'doughnut',
+        _readoutInit: { items: d3.items, opts: { ...roOpts3, totalArea: d3.shownArea } },
         data: {
           labels: d3.items.map(x => x.label),
           datasets: [{
@@ -7910,7 +8141,7 @@ function renderAllDashCharts() {
                 }
               }
             },
-            tooltip: buildRichTooltip(d3.items, d3.shownArea, { selectedValues: selGiong }),
+            tooltip: buildRichTooltip(d3.items, d3.shownArea, roOpts3),
             donutCenter: {
               topLabel: hasSel ? `ĐANG CHỌN (${selGiong.length})` : 'TỔNG DIỆN TÍCH',
               mainText: `${fmtCompact(selShownArea)} ha`,
@@ -7937,8 +8168,10 @@ function renderAllDashCharts() {
   if (ok5) {
     mountChart('cNhomVC', (ctx) => {
       const hasSel = selNhom.length > 0;
+      const roOpts5 = { selectedValues: selNhom, accentColor: '#6366f1' };
       return {
         type: 'bar',
+        _readoutInit: { items: d5.items, opts: { ...roOpts5, totalArea: d5.shownArea } },
         data: {
           labels: d5.items.map(x => x.label),
           datasets: [{
@@ -7964,7 +8197,7 @@ function renderAllDashCharts() {
           layout: { padding: { top: 22 } },
           plugins: {
             legend: { display: false },
-            tooltip: buildRichTooltip(d5.items, d5.shownArea, { selectedValues: selNhom }),
+            tooltip: buildRichTooltip(d5.items, d5.shownArea, roOpts5),
             smartLabels: { enabled: showLabels, mode: 'vbar', total: d5.shownArea, showPct: true, force: true }
           },
           scales: {
@@ -7990,8 +8223,10 @@ function renderAllDashCharts() {
   if (ok6) {
     mountChart('cBangCaoHienTai', (ctx) => {
       const hasSel = selLatest.length > 0;
+      const roOpts6 = { selectedValues: selLatest, accentColor: '#14b8a6' };
       return {
         type: 'bar',
+        _readoutInit: { items: d6.items, opts: { ...roOpts6, totalArea: d6.shownArea } },
         data: {
           labels: d6.items.map(x => x.label),
           datasets: [{
@@ -8014,7 +8249,7 @@ function renderAllDashCharts() {
           layout: { padding: { right: showLabels ? (mob ? 66 : 78) : 14 } },
           plugins: {
             legend: { display: false },
-            tooltip: buildRichTooltip(d6.items, d6.shownArea, { selectedValues: selLatest }),
+            tooltip: buildRichTooltip(d6.items, d6.shownArea, roOpts6),
             smartLabels: { enabled: showLabels, mode: 'hbar', total: d6.shownArea, showPct: true }
           },
           scales: {
@@ -8057,14 +8292,18 @@ function expandChart(canvasId, title) {
   _expandedChartId = canvasId;
   _expandedChartTitle = title;
   document.getElementById('modalPreviewTitle').textContent = title;
-  const expH = isMobileScreen() ? 'min(64dvh, 420px)' : '520px';
-  document.getElementById('modalPreviewBody').innerHTML = `<div style="width:100%; height:${expH}; position:relative;"><canvas id="expandedCanvas"></canvas></div>`;
+  const expH = isMobileScreen() ? 'min(58dvh, 390px)' : '480px';
+  document.getElementById('modalPreviewBody').innerHTML = `
+    <div class="expanded-chart-wrap">
+      <div class="chart-readout" id="ro_expandedCanvas"></div>
+      <div style="width:100%; height:${expH}; position:relative;"><canvas id="expandedCanvas"></canvas></div>
+    </div>`;
   openModal('modalPreview');
   setTimeout(() => {
     const cv = document.getElementById('expandedCanvas');
     if (!cv) return;
     const ctx = cv.getContext('2d');
-    const cfg = builder(ctx, true);
+    const cfg = attachChartEnhancements(builder(ctx, true), 'expandedCanvas');
     if (cfg) expandedChartInst = new Chart(ctx, cfg);
   }, 50);
 }
@@ -11706,6 +11945,7 @@ function renderYieldResult(animatePie = true) {
             <button class="chart-icon-btn" onclick="downloadChartPng('cYieldGiongPie','Co_Cau_Giong_Nang_Suat')">PNG</button>
           </div>
         </div>
+        <div class="chart-readout" id="ro_cYieldGiongPie"></div>
         <div class="chart-box" style="height:290px;"><canvas id="cYieldGiongPie"></canvas></div>
         <div class="yield-giong-chips">${giongChipsHtml}</div>
       </div>
@@ -11719,6 +11959,7 @@ function renderYieldResult(animatePie = true) {
           </div>
           <button class="chart-icon-btn" onclick="downloadChartPng('cYieldLine','Nang_Suat_Tuoi_Cao')">PNG</button>
         </div>
+        <div class="chart-readout" id="ro_cYieldLine"></div>
         <div class="chart-box" style="height:290px;"><canvas id="cYieldLine"></canvas></div>
         ${ages.length ? `
           <div class="yield-list" style="margin-top:12px; padding-top:10px; border-top:1px dashed #e2e8f0;">
@@ -11760,6 +12001,17 @@ function renderYieldResult(animatePie = true) {
             subText: `${totalBaseUniqueGiong} giống • Bấm chọn`
           };
 
+      const pieRoEl = document.getElementById('ro_cYieldGiongPie');
+      if (pieRoEl) {
+        if (selItem) {
+          const pctSel = totalBaseMetric > 0 ? ((selItem.val / totalBaseMetric) * 100).toFixed(1) : '0.0';
+          pieRoEl.classList.add('is-active');
+          pieRoEl.innerHTML = `<span class="cro-title"><i class="cro-dot" style="background:${BI_PALETTE[selIdx % BI_PALETTE.length]};"></i>${escHtml(selItem.giong)}</span><span class="cro-metrics"><span class="cro-item accent-green"><span>Tỷ lệ:</span><b>${pctSel}% (${fmtNum(selItem.val, baseHasArea ? 2 : 0)} ${metricUnit})</b></span>${baseHasLots ? `<span class="cro-item"><span>Số lô:</span><b>${fmtNum(selItem.lots, 0)}</b></span>` : ''}</span><span class="cro-badge">Đang chọn ✓</span>`;
+        } else {
+          pieRoEl.classList.remove('is-active');
+          pieRoEl.innerHTML = '<span class="cro-hint">👆 Chạm hoặc rà miếng biểu đồ để xem chi tiết giống</span>';
+        }
+      }
       charts.cYieldGiongPie = new Chart(pieCv.getContext('2d'), {
         type: 'doughnut',
         data: {
@@ -11821,25 +12073,31 @@ function renderYieldResult(animatePie = true) {
               }
             },
             tooltip: {
-              backgroundColor: 'rgba(15, 23, 42, 0.94)',
-              padding: 12, cornerRadius: 10,
-              callbacks: {
-                title: ctxs => ctxs[0]?.label || '',
-                label: c => {
-                  const it = pieItems[c.dataIndex];
-                  if (!it) return '';
+              enabled: false,
+              external(context) {
+                const roEl = document.getElementById('ro_cYieldGiongPie');
+                if (!roEl) return;
+                const tt = context.tooltip;
+                const renderPieRo = (idx) => {
+                  const it = idx >= 0 ? pieItems[idx] : null;
+                  if (!it) {
+                    roEl.classList.remove('is-active');
+                    roEl.innerHTML = '<span class="cro-hint">👆 Chạm hoặc rà miếng biểu đồ để xem chi tiết giống</span>';
+                    return;
+                  }
                   const pct = totalBaseMetric > 0 ? ((it.val / totalBaseMetric) * 100).toFixed(1) : '0.0';
-                  return ` Tỷ lệ: ${pct}% (${fmtNum(it.val, baseHasArea ? 2 : 0)} ${metricUnit})`;
-                },
-                afterBody: ctxs => {
-                  const it = pieItems[ctxs[0]?.dataIndex];
-                  if (!it) return [];
-                  const lines = [];
-                  if (baseHasLots) lines.push(` • Số lô: ${fmtNum(it.lots, 0)} lô`);
-                  if (baseHasArea) lines.push(` • Diện tích: ${fmtNum(it.area, 2)} ha`);
-                  if (it.giong !== 'Khác') lines.push(' • Nhấp chuột để xem năng suất giống này');
-                  return lines;
+                  const dotCol = it.giong === 'Khác' ? '#94a3b8' : BI_PALETTE[idx % BI_PALETTE.length];
+                  const mParts = [`<span class="cro-item accent-green"><span>Tỷ lệ:</span><b>${pct}% (${fmtNum(it.val, baseHasArea ? 2 : 0)} ${metricUnit})</b></span>`];
+                  if (baseHasLots) mParts.push(`<span class="cro-item"><span>Số lô:</span><b>${fmtNum(it.lots, 0)}</b></span>`);
+                  if (baseHasArea) mParts.push(`<span class="cro-item accent-blue"><span>Diện tích:</span><b>${fmtNum(it.area, 2)} ha</b></span>`);
+                  roEl.classList.add('is-active');
+                  roEl.innerHTML = `<span class="cro-title"><i class="cro-dot" style="background:${dotCol};"></i>${escHtml(it.giong)}</span><span class="cro-metrics">${mParts.join('')}</span>`;
+                };
+                if (!tt || tt.opacity === 0 || !tt.dataPoints || !tt.dataPoints.length) {
+                  renderPieRo(selIdx);
+                  return;
                 }
+                renderPieRo(tt.dataPoints[0].dataIndex);
               }
             },
             donutCenter: centerCfg,
@@ -11856,6 +12114,11 @@ function renderYieldResult(animatePie = true) {
       const ctx = cv.getContext('2d');
       const peakIndex = ages.findIndex(a => a.age === peak.age);
       const areaGrad = makeVertGrad(ctx, 'rgba(16, 185, 129, 0.32)', 'rgba(16, 185, 129, 0.01)');
+      const lineRoEl = document.getElementById('ro_cYieldLine');
+      if (lineRoEl && peak) {
+        lineRoEl.classList.remove('is-active');
+        lineRoEl.innerHTML = `<span class="cro-hint">👆 Rà hoặc chạm vào điểm tuổi cạo • Đỉnh: <b>Tuổi ${peak.age} (${fmtNum(peak.val, 0)} kg/ha)</b></span>`;
+      }
       charts.cYieldLine = new Chart(ctx, {
         type: 'line',
         data: {
@@ -11875,20 +12138,39 @@ function renderYieldResult(animatePie = true) {
             pointBorderWidth: 2.5
           }]
         },
-        plugins: [whiteBgPlugin, avgLinePlugin, smartDataLabelsPlugin],
+        plugins: [whiteBgPlugin, activeGuidePlugin, avgLinePlugin, smartDataLabelsPlugin],
         options: {
           responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
           layout: { padding: { top: 24, right: 12 } },
           plugins: {
             legend: { display: false },
             avgLine: { value: avgAll },
             smartLabels: { enabled: true, mode: 'line', peakIndex },
             tooltip: {
-              backgroundColor: 'rgba(15, 23, 42, 0.94)',
-              padding: 10, cornerRadius: 9,
-              callbacks: {
-                title: ctxs => `Tuổi cạo ${ages[ctxs[0].dataIndex].age}`,
-                label: c => ` Năng suất: ${fmtNum(c.raw, 0)} kg/ha` + (c.dataIndex === peakIndex ? ' ★ (Đỉnh)' : '')
+              enabled: false,
+              external(context) {
+                const roEl = document.getElementById('ro_cYieldLine');
+                if (!roEl) return;
+                const tt = context.tooltip;
+                if (!tt || tt.opacity === 0 || !tt.dataPoints || !tt.dataPoints.length) {
+                  roEl.classList.remove('is-active');
+                  roEl.innerHTML = `<span class="cro-hint">👆 Rà hoặc chạm vào điểm tuổi cạo • Đỉnh: <b>Tuổi ${peak.age} (${fmtNum(peak.val, 0)} kg/ha)</b></span>`;
+                  return;
+                }
+                const idx = tt.dataPoints[0].dataIndex;
+                const ag = ages[idx];
+                if (!ag) return;
+                const isPk = idx === peakIndex;
+                roEl.classList.add('is-active');
+                roEl.innerHTML = `
+                  <span class="cro-title"><i class="cro-dot" style="background:${isPk ? '#f59e0b' : '#059669'};"></i>Tuổi cạo ${ag.age}</span>
+                  <span class="cro-metrics">
+                    <span class="cro-item accent-green"><span>Năng suất:</span><b>${fmtNum(ag.val, 0)} kg/ha</b></span>
+                    <span class="cro-item accent-amber"><span>BQ chung:</span><b>${fmtNum(avgAll, 0)} kg/ha</b></span>
+                  </span>
+                  ${isPk ? '<span class="cro-badge">★ Năng suất đỉnh</span>' : ''}
+                `;
               }
             }
           },
@@ -12764,7 +13046,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v36)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v37)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
