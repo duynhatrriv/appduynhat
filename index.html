@@ -3684,6 +3684,11 @@
               <button id="clr_cBangCaoNamCot" type="button" class="chart-clear-chip" onclick="clearSingleChartFilter('_tap_year')"></button>
             </h4>
             <div id="sub_cBangCaoNamCot" class="chart-sub">Đang tải...</div>
+            <div class="chart-legend-inline">
+              <span><i style="background:#f59e0b;"></i>Cạo úp (HO) trước</span>
+              <span><i style="background:#10b981;"></i>Cạo ngửa (BO/BI) sau</span>
+              <span><i style="background:#0ea5e9; border-radius:50%;"></i>Năng suất BQ (kg/ha)</span>
+            </div>
           </div>
           <div class="chart-actions">
             <select id="dashTapYearSelect" class="chart-select-sm" title="Chọn năm bảng cạo để hiển thị & lọc chéo" onchange="onDashTapYearChange(this.value)"></select>
@@ -3694,6 +3699,10 @@
             <select id="dashTapMetricSelect" class="chart-select-sm" title="Hiển thị theo Diện tích (ha) hoặc Số lô" onchange="onDashTapMetricChange(this.value)">
               <option value="area">Diện tích (ha)</option>
               <option value="lots">Số lô</option>
+            </select>
+            <select id="dashTapSortSelect" class="chart-select-sm" title="Thứ tự sắp xếp cột bảng cạo" onchange="onDashTapSortChange(this.value)">
+              <option value="panel">Úp→Ngửa • .3→.1 • S/2→S/4</option>
+              <option value="desc">Giảm dần số liệu</option>
             </select>
             <button class="chart-icon-btn" onclick="downloadChartPng('cBangCaoNamCot','Bang_Cao_Nam_Gan_Nhat')" title="Tải ảnh PNG nền trắng">PNG</button>
             <button class="chart-icon-btn" onclick="expandChart('cBangCaoNamCot', document.getElementById('title_cBangCaoNamCot').textContent)">Mở rộng</button>
@@ -4811,6 +4820,7 @@ const state = {
   dashTapYear: '',
   dashTapMode: 'chinh',
   dashTapMetric: 'area',
+  dashTapSort: 'panel',
   dashTapYearSelected: [],
   dashPage: 1,
   dashPageSize: 50,
@@ -5341,8 +5351,16 @@ async function processExcelFile(file) {
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     const importedSheets = [];
 
-    // 1. DATA_VUON_CAY
-    const dataSheetName = wb.SheetNames.find(n => n.toUpperCase() === 'DATA_VUON_CAY');
+    // 1. DATA_VUON_CAY (hỗ trợ cả file xuất lọc KET_QUA_LOC / Chi_Tiet_Lo)
+    let dataSheetName = wb.SheetNames.find(n => ['DATA_VUON_CAY', 'KET_QUA_LOC', 'CHI_TIET_LO'].includes(n.toUpperCase()));
+    if (!dataSheetName) {
+      dataSheetName = wb.SheetNames.find(n => {
+        const preview = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, range: 0, defval: '' });
+        if (!preview.length) return false;
+        const headers = preview[0].map(h => normKey(h));
+        return headers.includes('cong_ty') && headers.includes('ten_lo');
+      });
+    }
     if (dataSheetName) {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[dataSheetName], { defval: '' });
       state.lots = rows.map((r, i) => normalizeLotRow(r, i)).filter(r => r.cong_ty || r.ten_lo);
@@ -5512,7 +5530,7 @@ function sanitizeLotsForExcel(rows) {
 function exportFilteredExcel() {
   const targets = getDashTargetLots();
   const ts = new Date().toISOString().slice(0,19).replace(/[-:T]/g,'');
-  exportRowsToExcel(sanitizeLotsForExcel(targets), 'KET_QUA_LOC', `Ket_Qua_Loc_Vuon_Cay_${ts}.xlsx`);
+  exportRowsToExcel(sanitizeLotsForExcel(targets), 'DATA_VUON_CAY', `DATA_VUON_CAY_Loc_${ts}.xlsx`);
 }
 
 function exportSummaryExcel() {
@@ -6564,6 +6582,11 @@ function onDashTapMetricChange(metric) {
   renderAllDashCharts();
 }
 
+function onDashTapSortChange(sortMode) {
+  state.dashTapSort = (sortMode === 'desc') ? 'desc' : 'panel';
+  renderAllDashCharts();
+}
+
 function toggleDashCrossFilter(filterKey, value, nativeEv = null) {
   if (!value || value === 'Khác') return;
   const multiMode = !!(
@@ -6975,6 +6998,53 @@ const avgLinePlugin = {
   }
 };
 
+function getTappingChartSortKey(label) {
+  const raw = toStr(label);
+  if (!raw || raw === '(Trống)') return { special: 2, raw };
+  if (raw === 'Khác') return { special: 1, raw };
+  const parts = parseTappingNotation(raw, '2027', false);
+  if (!parts.length) return { special: 1, raw };
+
+  // Prefer upward (HO) part when dual cut like "S/3 HO-1,2.2 + S/2 BI-1.1"
+  const p = parts.find(x => x.direction === 'Úp') || parts[0];
+
+  // 1. Vị trí bảng cạo: Úp (HO) trước = 0, Ngửa (BO / BI) sau = 1
+  const dirRank = p.direction === 'Úp' ? 0 : 1;
+
+  // 2. Hậu tố tầng: .3 -> .2 -> .1 (tổng quát tầng cao xuống thấp; không có hậu tố = -1 xếp sau cùng)
+  const tierVal = (p.tier !== null && p.tier !== undefined && Number.isFinite(p.tier)) ? p.tier : -1;
+
+  // 3. Chiều dài miệng cạo: S/2 -> S/3 -> S/4
+  const cutOrder = { 'S/2': 0, 'S/3': 1, 'S/4': 2 };
+  const cutRank = (p.cutLen && cutOrder[p.cutLen] !== undefined) ? cutOrder[p.cutLen] : 3;
+
+  // 4. Sắp phụ ổn định khi cùng vị trí, cùng tầng, cùng S/x
+  const subTypeRank = p.baseType === 'HO' ? 0 : (p.baseType === 'BO' ? 1 : 2);
+  const p1 = p.baseType === 'HO' ? (p.hoNums && p.hoNums[0] ? p.hoNums[0] : 9) : (p.side || 9);
+  const p2 = p.baseType === 'HO' ? (p.hoNums && p.hoNums[1] ? p.hoNums[1] : 0) : 0;
+
+  return { special: 0, dirRank, tierVal, cutRank, subTypeRank, p1, p2, raw };
+}
+
+function compareTappingPanelLabels(aLabel, bLabel) {
+  const a = getTappingChartSortKey(aLabel);
+  const b = getTappingChartSortKey(bLabel);
+  if (a.special !== b.special) return a.special - b.special;
+  if (a.special > 0) return a.raw.localeCompare(b.raw, 'vi', { numeric: true });
+  if (a.dirRank !== b.dirRank) return a.dirRank - b.dirRank;
+  if (a.tierVal !== b.tierVal) return b.tierVal - a.tierVal;
+  if (a.cutRank !== b.cutRank) return a.cutRank - b.cutRank;
+  if (a.subTypeRank !== b.subTypeRank) return a.subTypeRank - b.subTypeRank;
+  if (a.p1 !== b.p1) return a.p1 - b.p1;
+  if (a.p2 !== b.p2) return a.p2 - b.p2;
+  return a.raw.localeCompare(b.raw, 'vi', { numeric: true });
+}
+
+function isUpwardTappingLabel(label) {
+  const parts = parseTappingNotation(label, '2027', false);
+  return parts.some(p => p.direction === 'Úp');
+}
+
 function aggregateMetricsBy(rows, keyOrFn, { sortMode = 'desc', sortMetric = 'area', maxItems = 25, hideBlank = false, pinnedLabels = [] } = {}) {
   const map = {};
   let totalAreaAll = 0;
@@ -7019,6 +7089,8 @@ function aggregateMetricsBy(rows, keyOrFn, { sortMode = 'desc', sortMetric = 'ar
   } else if (sortMode === 'nhom') {
     const order = { 'Nhóm I': 1, 'Nhóm II': 2, 'Nhóm III': 3, '(Trống)': 4 };
     items.sort((a, b) => (order[a.label] || 9) - (order[b.label] || 9));
+  } else if (sortMode === 'tapping_panel') {
+    items.sort((a, b) => compareTappingPanelLabels(a.label, b.label));
   } else {
     items.sort((a, b) => {
       if (a.label === '(Trống)') return 1;
@@ -7247,6 +7319,8 @@ function renderAllDashCharts() {
   if (modeSelEl) modeSelEl.value = state.dashTapMode;
   const metricSelEl = document.getElementById('dashTapMetricSelect');
   if (metricSelEl) metricSelEl.value = state.dashTapMetric;
+  const sortSelEl = document.getElementById('dashTapSortSelect');
+  if (sortSelEl) sortSelEl.value = state.dashTapSort || 'panel';
 
   // =========================================================================
   // 1. NEW VERTICAL COLUMN CHART: Bảng cạo theo năm gần nhất / năm đang chọn
@@ -7257,11 +7331,12 @@ function renderAllDashCharts() {
   const rowsTap = getDashRowsExcluding('_tap_year');
   const tapMetric = state.dashTapMetric || 'area';
   const tapMode = state.dashTapMode || 'chinh';
+  const tapSortMode = (state.dashTapSort === 'desc') ? 'desc' : 'tapping_panel';
   const dTap = tapYear
     ? aggregateMetricsBy(
         rowsTap,
         r => getLotTapLabelForYear(r, tapYear, tapMode),
-        { sortMode: 'desc', sortMetric: tapMetric, maxItems: 18, hideBlank, pinnedLabels: selTapYr }
+        { sortMode: tapSortMode, sortMetric: tapMetric, maxItems: tapSortMode === 'tapping_panel' ? 45 : 22, hideBlank, pinnedLabels: selTapYr }
       )
     : { items: [], totalUnique: 0, shownArea: 0, shownLots: 0, blankLots: 0 };
 
@@ -7293,8 +7368,10 @@ function renderAllDashCharts() {
         backgroundColor: dTap.items.map(x => {
           const isPicked = selTapYr.includes(x.label);
           if (hasSel && !isPicked) return dimCol;
-          if (x.label === '(Trống)') return '#94a3b8';
-          return makeVertGrad(ctx, '#f59e0b', '#059669');
+          if (x.label === '(Trống)' || x.label === 'Khác') return '#94a3b8';
+          return isUpwardTappingLabel(x.label)
+            ? makeVertGrad(ctx, '#fbbf24', '#d97706')
+            : makeVertGrad(ctx, '#34d399', '#059669');
         }),
         borderColor: dTap.items.map(x => {
           if (selTapYr.includes(x.label)) return dark ? '#ffffff' : '#065f46';
@@ -12672,7 +12749,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v33)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v34)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
