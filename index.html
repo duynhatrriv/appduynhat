@@ -7,9 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vườn Cây">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231e8e3e'/%3E%3Cpath d='M32 14c-10 8-14 17-14 25a14 14 0 0 0 28 0c0-8-4-17-14-25z' fill='%23e6f4ea'/%3E%3Cpath d='M32 22v26M32 34l-7-5M32 40l7-5' stroke='%231e8e3e' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <title>Quản lý vườn cây — NGUYỄN VĂN DUY NHẤT</title>
-<!-- Thư viện SheetJS (đọc/xuất Excel) & Chart.js (vẽ biểu đồ) -->
-<!-- Để chạy 100% offline: tải 2 file xlsx.full.min.js và chart.umd.min.js đặt vào thư mục "libs" cùng cấp file HTML này -->
+<!-- Thư viện SheetJS (đọc/xuất Excel) & Chart.js (vẽ biểu đồ) — Tự động lưu đệm Offline qua sw.js -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
@@ -3115,6 +3116,58 @@
     color: var(--text);
   }
 
+
+  /* =====================================================================
+     v32 OFFLINE PWA INDICATOR & STATUS CARD
+     ===================================================================== */
+  .offline-banner {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 14px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .offline-banner.show { display: flex; }
+  body.dark-mode .offline-banner {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+  }
+  .pwa-status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .pwa-stat-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .pwa-stat-box span {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .pwa-stat-box b {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 3px;
+  }
+
 </style>
 </head>
 <body>
@@ -3209,6 +3262,9 @@
 
 <!-- Main Content -->
 <main id="main" class="main">
+  <div id="offlineBanner" class="offline-banner">
+    <span>📡 Đang không có mạng — Ứng dụng đang chạy chế độ Offline (dữ liệu trong máy &amp; GPS vẫn hoạt động).</span>
+  </div>
 
   <!-- VIEW: HOME -->
   <section id="view-home" class="view active">
@@ -3910,7 +3966,35 @@
         <button class="btn btn-danger" onclick="clearAllDatabase()">Xóa sạch dữ liệu trên trình duyệt</button>
       </div>
       <p style="font-size:12.5px; color:var(--muted); margin-top:12px;">
-        Mẹo đồng bộ: Khi dùng xong trên máy cơ quan, bấm <b>Sao lưu (.json)</b> rồi lưu file vào Dropbox/Google Drive. Về nhà hoặc sang máy khác chỉ cần mở file HTML này và bấm <b>Phục hồi (.json)</b> là khớp 100% kể cả hình ảnh ghi chú.
+        Mẹo đồng bộ: Khi dùng xong trên máy cơ quan, bấm <b>Sao lưu (.json)</b> rồi lưu file vào Dropbox/Google Drive. Về nhà hoặc sang máy khác chỉ cần mở app và bấm <b>Phục hồi (.json)</b> là khớp 100% kể cả hình ảnh ghi chú.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">3. Chế độ chạy Offline 100% (Bộ nhớ đệm PWA — sw.js)</div>
+        <span id="pwaReadyBadge" class="tag tag-orange">Đang kiểm tra...</span>
+      </div>
+      <div class="pwa-status-grid">
+        <div class="pwa-stat-box">
+          <span>Trạng thái kết nối</span>
+          <b id="pwaNetState">—</b>
+        </div>
+        <div class="pwa-stat-box">
+          <span>Bộ nhớ đệm giao diện (sw.js)</span>
+          <b id="pwaSwState">—</b>
+        </div>
+        <div class="pwa-stat-box">
+          <span>Tài nguyên đã lưu trong máy</span>
+          <b id="pwaCacheDetail">—</b>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button id="btnRefreshOfflineCache" type="button" class="btn btn-green btn-sm" onclick="refreshOfflineCacheNow()">Lưu đệm &amp; Kiểm tra Offline ngay</button>
+        <button type="button" class="btn btn-sm" onclick="checkOfflinePwaStatus()">Kiểm tra lại</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+        Khi đã báo <b>Sẵn sàng chạy Offline</b> (lưu đủ 4/4 tệp gồm giao diện + thư viện Excel + Biểu đồ), bạn có thể bật Chế độ máy bay hoặc đi vào lô mất sóng hoàn toàn mà vẫn mở lại app, xem sơ đồ và dùng GPS 1 chạm bình thường.
       </p>
     </div>
   </section>
@@ -5462,6 +5546,8 @@ function switchView(viewId) {
     renderNotesTable();
   } else if (viewId === 'contracts') {
     renderContractsTable();
+  } else if (viewId === 'sync') {
+    checkOfflinePwaStatus();
   }
 }
 
@@ -10416,12 +10502,20 @@ function renderLocateInspectorUI() {
 
   let mapPaneBody = '';
   if (_locateState.mapMode === 'satellite' && hasLotCoords(r)) {
-    const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(r.lat + ',' + r.lng)}&t=k&z=16&output=embed`;
-    mapPaneBody = `
-      <iframe class="locate-sat-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embedSrc}"></iframe>
-      <div style="font-size:11.5px; color:var(--muted); margin-top:6px;">
-        Ảnh vệ tinh cần mạng 4G • Tọa độ tâm lô: <b>${r.lat.toFixed(6)}, ${r.lng.toFixed(6)}</b>
-      </div>`;
+    if (!navigator.onLine) {
+      mapPaneBody = `
+        <div style="padding:26px 14px; text-align:center; font-size:12.5px; color:var(--muted); background:var(--bg); border:1px dashed var(--border); border-radius:10px;">
+          <b>Đang không có mạng 4G</b> nên chưa tải được ảnh vệ tinh Google Maps.<br>
+          <button type="button" class="btn btn-green btn-sm" style="margin-top:10px;" onclick="setLocateMapMode('radar')">Chuyển sang Radar Offline</button>
+        </div>`;
+    } else {
+      const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(r.lat + ',' + r.lng)}&t=k&z=16&output=embed`;
+      mapPaneBody = `
+        <iframe class="locate-sat-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embedSrc}"></iframe>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:6px;">
+          Ảnh vệ tinh cần mạng 4G • Tọa độ tâm lô: <b>${r.lat.toFixed(6)}, ${r.lng.toFixed(6)}</b>
+        </div>`;
+    }
   } else {
     mapPaneBody = `
       <div class="locate-radar-wrap">${renderLocateRadarSVG(activeItem)}</div>
@@ -11805,7 +11899,7 @@ document.addEventListener('keydown', ev => {
     closeAllMsDropdowns();
     return;
   }
-  const modalOrder = ['modalCamera', 'modalTappingZoom', 'modalPreview', 'modalBatchTapping', 'modalContract', 'modalNote', 'modalLot', 'modalImport'];
+  const modalOrder = ['modalCamera', 'modalTappingZoom', 'modalPreview', 'modalLocateLot', 'modalBatchTapping', 'modalContract', 'modalNote', 'modalLot', 'modalImport'];
   for (let i = 0; i < modalOrder.length; i++) {
     const id = modalOrder[i];
     const el = document.getElementById(id);
@@ -11815,6 +11909,175 @@ document.addEventListener('keydown', ev => {
       return;
     }
   }
+});
+
+
+/* =========================================================================
+   13. OFFLINE PWA SERVICE WORKER ENGINE (v32 — sw.js)
+   ========================================================================= */
+let _swRegistration = null;
+
+function updateOnlineOfflineUI() {
+  const isOnline = navigator.onLine !== false;
+  const banner = document.getElementById('offlineBanner');
+  if (banner) banner.classList.toggle('show', !isOnline);
+  const netEl = document.getElementById('pwaNetState');
+  if (netEl) {
+    netEl.textContent = isOnline ? 'Trực tuyến (Có mạng)' : 'Ngoại tuyến (Không có mạng)';
+    netEl.style.color = isOnline ? 'var(--green)' : 'var(--orange)';
+  }
+}
+
+async function checkOfflinePwaStatus() {
+  updateOnlineOfflineUI();
+  const badge = document.getElementById('pwaReadyBadge');
+  const swEl = document.getElementById('pwaSwState');
+  const detEl = document.getElementById('pwaCacheDetail');
+  const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+  if (!isHttps) {
+    if (badge) { badge.className = 'tag tag-orange'; badge.textContent = 'Mở file cục bộ'; }
+    if (swEl) swEl.textContent = 'Cần mở qua link HTTPS (GitHub Pages)';
+    if (detEl) detEl.textContent = 'Không kích hoạt sw.js trên file://';
+    return;
+  }
+  if (!('serviceWorker' in navigator)) {
+    if (badge) { badge.className = 'tag tag-red'; badge.textContent = 'Trình duyệt không hỗ trợ'; }
+    if (swEl) swEl.textContent = 'Không hỗ trợ Service Worker';
+    if (detEl) detEl.textContent = '—';
+    return;
+  }
+
+  try {
+    const reg = _swRegistration || (await navigator.serviceWorker.getRegistration('./'));
+    let cachedCount = 0;
+    let hasIndex = false;
+    let hasXlsx = false;
+    let hasChart = false;
+
+    if ('caches' in window) {
+      const cacheNames = await caches.keys();
+      const targetName = cacheNames.find(n => n.startsWith('vuoncay-pwa-')) || cacheNames[0];
+      if (targetName) {
+        const cache = await caches.open(targetName);
+        const reqs = await cache.keys();
+        cachedCount = reqs.length;
+        reqs.forEach(r => {
+          const u = r.url || '';
+          if (u.endsWith('/') || u.endsWith('/index.html')) hasIndex = true;
+          if (u.includes('xlsx.full.min.js')) hasXlsx = true;
+          if (u.includes('chart.umd.min.js')) hasChart = true;
+        });
+      }
+    }
+
+    const activeSw = !!(reg && (reg.active || navigator.serviceWorker.controller));
+    const fullReady = activeSw && hasIndex && hasXlsx && hasChart;
+
+    if (swEl) {
+      swEl.textContent = activeSw
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v32)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        : 'Chưa tìm thấy file sw.js cùng thư mục';
+    }
+    if (detEl) {
+      const items = [];
+      if (hasIndex) items.push('Giao diện');
+      if (hasXlsx) items.push('Excel');
+      if (hasChart) items.push('Biểu đồ');
+      detEl.textContent = items.length ? `${items.join(' + ')} (${cachedCount} tệp)` : 'Chưa lưu bộ nhớ đệm';
+    }
+    if (badge) {
+      if (fullReady) {
+        badge.className = 'tag tag-green';
+        badge.textContent = '✓ Sẵn sàng chạy Offline 100%';
+      } else if (activeSw) {
+        badge.className = 'tag tag-blue';
+        badge.textContent = 'Đang hoàn tất lưu đệm...';
+      } else {
+        badge.className = 'tag tag-orange';
+        badge.textContent = 'Chưa có sw.js';
+      }
+    }
+  } catch (err) {
+    if (swEl) swEl.textContent = 'Lỗi kiểm tra: ' + err.message;
+  }
+}
+
+async function initOfflineServiceWorker() {
+  updateOnlineOfflineUI();
+  const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!isHttps || !('serviceWorker' in navigator)) {
+    checkOfflinePwaStatus();
+    return;
+  }
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+    _swRegistration = reg;
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'activated') {
+          checkOfflinePwaStatus();
+        }
+      });
+    });
+    navigator.serviceWorker.ready.then(() => {
+      checkOfflinePwaStatus();
+    });
+    checkOfflinePwaStatus();
+  } catch (err) {
+    console.warn('Service Worker register failed:', err);
+    checkOfflinePwaStatus();
+  }
+}
+
+async function refreshOfflineCacheNow() {
+  const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!isHttps || !('serviceWorker' in navigator)) {
+    showToast('Cần mở ứng dụng qua đường link GitHub Pages (https://...) để lưu đệm Offline.', 'error');
+    return;
+  }
+  if (!navigator.onLine) {
+    showToast('Đang không có mạng — chỉ có thể làm mới bộ nhớ đệm khi đang có 4G/Wi-Fi.', 'error');
+    return;
+  }
+  const btn = document.getElementById('btnRefreshOfflineCache');
+  if (btn) btn.disabled = true;
+  try {
+    let reg = _swRegistration || (await navigator.serviceWorker.getRegistration('./'));
+    if (!reg) {
+      reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      _swRegistration = reg;
+    } else {
+      await reg.update();
+    }
+    const readyReg = await navigator.serviceWorker.ready;
+    const worker = readyReg.active || navigator.serviceWorker.controller;
+    if (worker) {
+      await new Promise(resolve => {
+        const ch = new MessageChannel();
+        const t = setTimeout(() => resolve(null), 8000);
+        ch.port1.onmessage = ev => { clearTimeout(t); resolve(ev.data); };
+        worker.postMessage({ type: 'REFRESH_CACHE' }, [ch.port2]);
+      });
+    }
+    await checkOfflinePwaStatus();
+    showToast('Đã lưu đầy đủ bộ nhớ đệm Offline (Giao diện + Excel + Biểu đồ)!', 'success');
+  } catch (err) {
+    showToast('Chưa tải được file sw.js. Hãy kiểm tra đã upload cả 2 file index.html và sw.js lên GitHub chưa.', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+window.addEventListener('online', () => {
+  updateOnlineOfflineUI();
+  showToast('Đã có kết nối Internet trở lại.', 'success');
+});
+window.addEventListener('offline', () => {
+  updateOnlineOfflineUI();
+  showToast('Đã chuyển sang chế độ Offline — dữ liệu & GPS vẫn dùng bình thường.', 'info');
 });
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -11836,6 +12099,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   } finally {
     setLoading(false);
   }
+  initOfflineServiceWorker();
 });
 </script>
 </body>
