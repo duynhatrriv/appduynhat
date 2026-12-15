@@ -3168,6 +3168,233 @@
     margin-top: 3px;
   }
 
+
+  /* =====================================================================
+     v33 LOCATE MODAL CASCADING FILTERS + FULL MATCHING LOT LIST
+     ===================================================================== */
+  .locate-filter-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 11px;
+    margin-bottom: 10px;
+  }
+  .locate-filter-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .locate-filter-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .locate-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .locate-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .locate-filter-grid.collapsed {
+    display: none;
+  }
+  @media (max-width: 680px) {
+    .locate-filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+  }
+  .locate-filter-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .locate-filter-cell label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .locate-filter-cell select.input {
+    padding: 6px 8px;
+    font-size: 12.5px;
+    border-radius: 8px;
+    min-height: 36px;
+  }
+  .locate-filter-cell select.input.has-filter {
+    border-color: var(--green);
+    background: #f0fdf4;
+    color: #065f46;
+    font-weight: 700;
+  }
+  body.dark-mode .locate-filter-cell select.input.has-filter {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: #10b981;
+    color: #6ee7b7;
+  }
+  .locate-extra-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 7px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .locate-extra-bar.show {
+    display: flex;
+  }
+  .locate-coord-collapse {
+    margin-bottom: 10px;
+  }
+  .locate-match-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .locate-match-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 11px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .locate-match-head-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .locate-match-head-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .locate-match-list {
+    max-height: 245px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+  }
+  .locate-match-list.collapsed {
+    display: none;
+  }
+  .locate-match-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.12s ease;
+  }
+  .locate-match-item:last-child {
+    border-bottom: none;
+  }
+  .locate-match-item:hover {
+    background: rgba(16, 185, 129, 0.06);
+  }
+  .locate-match-item.active {
+    background: #ecfdf5;
+    box-shadow: inset 3.5px 0 0 #10b981;
+  }
+  body.dark-mode .locate-match-item.active {
+    background: rgba(16, 185, 129, 0.16);
+  }
+  .lmi-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .lmi-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .lmi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+  .lmi-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .lmi-more-btn {
+    width: 100%;
+    padding: 9px 12px;
+    border: none;
+    border-top: 1px dashed var(--border);
+    background: var(--bg);
+    color: var(--primary);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lmi-more-btn:hover {
+    background: var(--green-light);
+    color: var(--green);
+  }
+  .locate-stepper-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .locate-stepper-pos {
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
 </style>
 </head>
 <body>
@@ -4329,18 +4556,18 @@
   </div>
 </div>
 
-<!-- MODAL: FIELD LOT INSPECTOR (GPS + COORDINATES + QUICK SEARCH + FULL PROFILE + TAPPING SVG + RADAR/SATELLITE) -->
+<!-- MODAL: FIELD LOT INSPECTOR (GPS + CASCADING FILTERS + FULL MATCHING LIST + FULL PROFILE + TAPPING SVG + RADAR/SATELLITE) -->
 <div id="modalLocateLot" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalLocateLot')">
   <div class="modal modal-lg">
     <div class="modal-handle"></div>
     <div class="modal-header">
       <h3 style="display:flex; align-items:center; gap:7px;">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#10b981" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span>Định vị &amp; Thông tin lô hiện trường</span>
+        <span>Định vị &amp; Lọc lô hiện trường</span>
       </h3>
       <button type="button" class="btn btn-sm" onclick="closeModal('modalLocateLot')">Đóng</button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" id="modalLocateBody">
       <div id="locateStatsInfo" style="font-size:12px; color:var(--muted); margin-bottom:9px;"></div>
 
       <div class="locate-action-row">
@@ -4353,24 +4580,87 @@
         </button>
       </div>
 
-      <div class="locate-input-grid">
-        <div class="form-group">
-          <label>Tọa độ (Lat, Lng) hoặc link Google Maps</label>
-          <div style="display:flex; gap:6px;">
-            <input id="locateCoordInput" type="text" class="input" style="flex:1;" placeholder="16.593636, 105.851244 hoặc 105.851.244, 16.593.636" onkeydown="if(event.key==='Enter') locateNearestLotsFromInput()">
-            <button type="button" class="btn btn-sm" onclick="locateNearestLotsFromInput()">Tìm</button>
+      <!-- Cascading Filter Panel (synced with Dashboard + works standalone without GPS) -->
+      <div class="locate-filter-box">
+        <div class="locate-filter-head">
+          <div class="locate-filter-title">
+            <span>Bộ lọc lô</span>
+            <span id="locateFilterCountTag" class="tag tag-green" style="display:none;">0 đang lọc</span>
+          </div>
+          <div class="locate-filter-actions">
+            <button id="btnLocateSyncDash" type="button" class="btn btn-sm" style="display:none;" onclick="pushLocateFiltersToDashboard()" title="Áp dụng bộ lọc này ra màn hình Dashboard">Áp ra Dashboard</button>
+            <button id="btnLocateClearFilter" type="button" class="btn btn-sm" style="display:none; color:var(--red);" onclick="clearLocateFilters()">Hủy lọc</button>
+            <button id="btnLocateToggleFilters" type="button" class="btn btn-sm" onclick="toggleLocateFilterBox()">Thu gọn ▴</button>
           </div>
         </div>
-        <div class="form-group">
-          <label>Hoặc tìm nhanh tên lô (VD: N8 Quasa Đội 3)</label>
-          <div style="display:flex; gap:6px;">
-            <input id="locateQuickLotInput" type="text" class="input" style="flex:1;" placeholder="Gõ tên lô, đội, công ty..." oninput="searchLotsInLocateModal(this.value)">
+
+        <div id="locateFilterGrid" class="locate-filter-grid">
+          <div class="locate-filter-cell">
+            <label>Công ty</label>
+            <select id="locF_cong_ty" class="input" onchange="onLocateFilterSelectChange('cong_ty', this.value)"></select>
+          </div>
+          <div class="locate-filter-cell">
+            <label>Nông trường</label>
+            <select id="locF_nong_truong" class="input" onchange="onLocateFilterSelectChange('nong_truong', this.value)"></select>
+          </div>
+          <div class="locate-filter-cell">
+            <label>Tổ / Khu vực</label>
+            <select id="locF_to_khu_vuc" class="input" onchange="onLocateFilterSelectChange('to_khu_vuc', this.value)"></select>
+          </div>
+          <div class="locate-filter-cell">
+            <label>Giống</label>
+            <select id="locF_giong" class="input" onchange="onLocateFilterSelectChange('giong', this.value)"></select>
+          </div>
+          <div class="locate-filter-cell">
+            <label>Tuổi cạo</label>
+            <select id="locF_tuoi_cao" class="input" onchange="onLocateFilterSelectChange('tuoi_cao', this.value)"></select>
+          </div>
+          <div class="locate-filter-cell">
+            <label>Bảng cạo gần nhất</label>
+            <select id="locF_bang_cao_gan_nhat" class="input" onchange="onLocateFilterSelectChange('bang_cao_gan_nhat', this.value)"></select>
+          </div>
+        </div>
+
+        <div id="locateExtraDashBar" class="locate-extra-bar"></div>
+
+        <div class="locate-input-grid" style="margin-top:8px; margin-bottom:0;">
+          <div class="form-group">
+            <label>Lọc nhanh tên lô trong danh sách</label>
+            <input id="locateQuickLotInput" type="text" class="input" placeholder="Gõ tên lô (VD: N8, 4B, Q13)..." oninput="searchLotsInLocateModal(this.value)">
+          </div>
+          <div class="form-group">
+            <label>Tọa độ (Lat, Lng) / link Google Maps</label>
+            <div style="display:flex; gap:6px;">
+              <input id="locateCoordInput" type="text" class="input" style="flex:1;" placeholder="16.593636, 105.851244" onkeydown="if(event.key==='Enter') locateNearestLotsFromInput()">
+              <button type="button" class="btn btn-sm" onclick="locateNearestLotsFromInput()">Tìm</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div id="locateStatusMsg" style="font-size:12.5px; margin-bottom:10px; display:none;"></div>
-      <div id="locateNearbyStrip" class="locate-nearby-strip" style="display:none;"></div>
+      <div id="locateStatusMsg" style="font-size:12.5px; margin-bottom:9px; display:none;"></div>
+
+      <!-- Scrollable List of ALL Matching Lots -->
+      <div id="locateMatchBox" class="locate-match-box" style="display:none;">
+        <div class="locate-match-head">
+          <div class="locate-match-head-left">
+            <span id="locateMatchTitle">Danh sách lô thỏa điều kiện</span>
+            <span id="locateMatchCountBadge" class="tag tag-green">0</span>
+          </div>
+          <div class="locate-match-head-right">
+            <select id="locateSortSelect" class="chart-select-sm" title="Sắp xếp danh sách lô" onchange="onLocateSortChange(this.value)">
+              <option value="auto">Tự động (Gần nhất / Tên)</option>
+              <option value="ten_lo">Tên lô A → Z</option>
+              <option value="kg_ha">Năng suất cao → thấp</option>
+              <option value="dien_tich">Diện tích lớn → nhỏ</option>
+              <option value="tuoi_cao">Tuổi cạo nhỏ → lớn</option>
+            </select>
+            <button id="btnLocateToggleList" type="button" class="btn btn-sm" onclick="toggleLocateMatchList()">Thu gọn ▴</button>
+          </div>
+        </div>
+        <div id="locateMatchList" class="locate-match-list"></div>
+      </div>
+
       <div id="locateActiveDetail"></div>
     </div>
   </div>
@@ -10094,21 +10384,44 @@ function fillLotGpsFromBrowser() {
   );
 }
 
+const LOCATE_FILTER_KEYS = [
+  { key: 'cong_ty', label: 'Công ty', numeric: false },
+  { key: 'nong_truong', label: 'Nông trường', numeric: false },
+  { key: 'to_khu_vuc', label: 'Tổ / Khu vực', numeric: false },
+  { key: 'giong', label: 'Giống', numeric: false },
+  { key: 'tuoi_cao', label: 'Tuổi cạo', numeric: true },
+  { key: 'bang_cao_gan_nhat', label: 'Bảng cạo gần nhất', numeric: false }
+];
+
 const _locateState = {
   userLat: null,
   userLng: null,
   accuracy: null,
-  ranked: [],       // [{ lot, origIdx, dist, bearing }]
-  activeIdx: 0,     // index inside ranked
-  visTab: 'tapping', // 'tapping' | 'map' (for mobile tabs)
-  mapMode: 'radar',  // 'radar' (100% offline SVG) | 'satellite' (4G Google Maps)
+  filters: {
+    cong_ty: [],
+    nong_truong: [],
+    to_khu_vuc: [],
+    giong: [],
+    tuoi_cao: [],
+    bang_cao_gan_nhat: []
+  },
+  extraDashFilters: {}, // extra Dashboard filters (nhom_tuoi_cao, nam_tc, so_nam_con_lai, ten_lo, _tap_year)
+  searchQuery: '',
+  sortMode: 'auto',     // 'auto' | 'ten_lo' | 'kg_ha' | 'dien_tich' | 'tuoi_cao'
+  filterCollapsed: false,
+  listCollapsed: false,
+  listLimit: 40,
+  ranked: [],           // [{ lot, origIdx, dist, bearing }]
+  activeIdx: 0,         // index inside ranked
+  visTab: 'tapping',    // 'tapping' | 'map'
+  mapMode: 'radar',     // 'radar' | 'satellite'
   tappingEntries: [],
   activeBandIdx: -1
 };
 
 function bearingDeg(lat1, lng1, lat2, lng2) {
   const toRad = d => d * Math.PI / 180;
-  const toDeg = r => r * 180 / Math.PI;
+  const toDeg = r => r * Math.PI / 180;
   const p1 = toRad(lat1), p2 = toRad(lat2);
   const dL = toRad(lng2 - lng1);
   const y = Math.sin(dL) * Math.cos(p2);
@@ -10122,25 +10435,382 @@ function bearingLabelVN(deg) {
   return dirs[Math.round(deg / 45) % 8];
 }
 
-function openLocateLotModal(autoGps = false) {
-  const withCoords = state.lots.filter(hasLotCoords);
-  const infoEl = document.getElementById('locateStatsInfo');
-  if (infoEl) {
-    infoEl.innerHTML = withCoords.length
-      ? `Sẵn sàng định vị <b>${fmtNum(withCoords.length)} / ${fmtNum(state.lots.length)} lô</b> có tọa độ (<code>toa_do_x</code>, <code>toa_do_y</code>).`
-      : `<span style="color:var(--orange); font-weight:600;">Chưa có lô nào nhập tọa độ (toa_do_x, toa_do_y)</span> — bạn vẫn có thể gõ tên lô (VD: <i>N8 Quasa</i>) ở ô tìm nhanh bên dưới để xem ngay hồ sơ &amp; sơ đồ lô.`;
+function getLocateActiveFilterCount() {
+  let cnt = 0;
+  LOCATE_FILTER_KEYS.forEach(d => {
+    if ((_locateState.filters[d.key] || []).length) cnt++;
+  });
+  Object.keys(_locateState.extraDashFilters || {}).forEach(k => {
+    const arr = _locateState.extraDashFilters[k];
+    if (Array.isArray(arr) && arr.length) cnt++;
+  });
+  if (toStr(_locateState.searchQuery)) cnt++;
+  return cnt;
+}
+
+function lotMatchesLocateFilters(lot, excludeKey = null) {
+  for (let i = 0; i < LOCATE_FILTER_KEYS.length; i++) {
+    const k = LOCATE_FILTER_KEYS[i].key;
+    if (k === excludeKey) continue;
+    const sel = _locateState.filters[k];
+    if (sel && sel.length > 0) {
+      const val = (lot[k] === null || lot[k] === undefined || lot[k] === '') ? '(Trống)' : String(lot[k]);
+      if (!sel.includes(val)) return false;
+    }
   }
+  const extra = _locateState.extraDashFilters || {};
+  const extraKeys = Object.keys(extra);
+  for (let i = 0; i < extraKeys.length; i++) {
+    const k = extraKeys[i];
+    const sel = extra[k];
+    if (!sel || !sel.length) continue;
+    if (k === '_tap_year') {
+      const rawVal = getLotTapLabelForYear(lot, state.dashTapYear, state.dashTapMode);
+      const label = rawVal || '(Trống)';
+      if (!sel.includes(label)) return false;
+    } else {
+      const val = (lot[k] === null || lot[k] === undefined || lot[k] === '') ? '(Trống)' : String(lot[k]);
+      if (!sel.includes(val)) return false;
+    }
+  }
+  return true;
+}
+
+function syncLocateFiltersFromDashboard() {
+  LOCATE_FILTER_KEYS.forEach(d => {
+    _locateState.filters[d.key] = [...(state.dashFilters[d.key] || [])];
+  });
+  const extra = {};
+  ['nhom_tuoi_cao', 'nam_tc', 'so_nam_con_lai', 'ten_lo'].forEach(k => {
+    if ((state.dashFilters[k] || []).length) {
+      extra[k] = [...state.dashFilters[k]];
+    }
+  });
+  if (state.dashTapYear && (state.dashTapYearSelected || []).length) {
+    extra._tap_year = [...state.dashTapYearSelected];
+  }
+  _locateState.extraDashFilters = extra;
+  const dashQ = toStr(document.getElementById('dashQuickSearch')?.value);
+  _locateState.searchQuery = dashQ;
+  const qInp = document.getElementById('locateQuickLotInput');
+  if (qInp) qInp.value = dashQ;
+}
+
+function populateLocateFilterDropdowns() {
+  LOCATE_FILTER_KEYS.forEach(def => {
+    const selEl = document.getElementById(`locF_${def.key}`);
+    if (!selEl) return;
+    const set = new Set();
+    for (let i = 0; i < state.lots.length; i++) {
+      const r = state.lots[i];
+      if (!lotMatchesLocateFilters(r, def.key)) continue;
+      const v = (r[def.key] === null || r[def.key] === undefined || r[def.key] === '') ? '(Trống)' : String(r[def.key]);
+      set.add(v);
+    }
+    const opts = Array.from(set);
+    if (def.numeric) {
+      opts.sort((a, b) => {
+        if (a === '(Trống)') return 1;
+        if (b === '(Trống)') return -1;
+        return Number(a) - Number(b);
+      });
+    } else {
+      opts.sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    }
+
+    const curSel = _locateState.filters[def.key] || [];
+    let htmlOpts = '<option value="">-- Tất cả --</option>';
+    let targetVal = '';
+
+    if (curSel.length > 1) {
+      const labelMulti = `★ Đang chọn (${curSel.length}): ${curSel.slice(0, 2).join(', ')}${curSel.length > 2 ? '...' : ''}`;
+      htmlOpts += `<option value="__MULTI__">${escHtml(labelMulti)}</option>`;
+      targetVal = '__MULTI__';
+    } else if (curSel.length === 1) {
+      if (!opts.includes(curSel[0])) opts.unshift(curSel[0]);
+      targetVal = curSel[0];
+    }
+
+    htmlOpts += opts.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+    selEl.innerHTML = htmlOpts;
+    selEl.value = targetVal;
+    selEl.classList.toggle('has-filter', curSel.length > 0);
+  });
+
+  // Update Extra Dashboard Filter Banner (if any extra filter like nhom_tuoi_cao / nam_tc / _tap_year is active)
+  const extraBar = document.getElementById('locateExtraDashBar');
+  if (extraBar) {
+    const parts = [];
+    const labelMap = {
+      nhom_tuoi_cao: 'Nhóm tuổi',
+      nam_tc: 'Năm TC',
+      so_nam_con_lai: 'Còn lại',
+      ten_lo: 'Tên lô'
+    };
+    Object.keys(_locateState.extraDashFilters || {}).forEach(k => {
+      const arr = _locateState.extraDashFilters[k];
+      if (!arr || !arr.length) return;
+      const lbl = k === '_tap_year' ? `BC ${state.dashTapYear}` : (labelMap[k] || k);
+      parts.push(`${lbl}: ${arr.join(', ')}`);
+    });
+    if (parts.length) {
+      extraBar.classList.add('show');
+      extraBar.innerHTML = `<span>Kèm lọc Dashboard: <b>${escHtml(parts.join(' • '))}</b></span>
+        <button type="button" class="btn btn-sm" style="padding:2px 7px; font-size:11px;" onclick="clearLocateExtraDashFilters()">Bỏ</button>`;
+    } else {
+      extraBar.classList.remove('show');
+      extraBar.innerHTML = '';
+    }
+  }
+
+  // Update Filter Count & Action buttons
+  const activeCnt = getLocateActiveFilterCount();
+  const cntTag = document.getElementById('locateFilterCountTag');
+  if (cntTag) {
+    cntTag.style.display = activeCnt > 0 ? 'inline-block' : 'none';
+    cntTag.textContent = `${activeCnt} điều kiện`;
+  }
+  const clrBtn = document.getElementById('btnLocateClearFilter');
+  if (clrBtn) clrBtn.style.display = activeCnt > 0 ? 'inline-flex' : 'none';
+  const syncBtn = document.getElementById('btnLocateSyncDash');
+  if (syncBtn) syncBtn.style.display = activeCnt > 0 ? 'inline-flex' : 'none';
+}
+
+function toggleLocateFilterBox() {
+  _locateState.filterCollapsed = !_locateState.filterCollapsed;
+  const grid = document.getElementById('locateFilterGrid');
+  const btn = document.getElementById('btnLocateToggleFilters');
+  if (grid) grid.classList.toggle('collapsed', _locateState.filterCollapsed);
+  if (btn) btn.textContent = _locateState.filterCollapsed ? 'Mở bộ lọc ▾' : 'Thu gọn ▴';
+}
+
+function toggleLocateMatchList() {
+  _locateState.listCollapsed = !_locateState.listCollapsed;
+  const list = document.getElementById('locateMatchList');
+  const btn = document.getElementById('btnLocateToggleList');
+  if (list) list.classList.toggle('collapsed', _locateState.listCollapsed);
+  if (btn) btn.textContent = _locateState.listCollapsed ? 'Mở danh sách ▾' : 'Thu gọn ▴';
+}
+
+function clearLocateExtraDashFilters() {
+  _locateState.extraDashFilters = {};
+  populateLocateFilterDropdowns();
+  recomputeLocateMatchingLots(false);
+}
+
+function clearLocateFilters(rerunGpsIfReady = false) {
+  LOCATE_FILTER_KEYS.forEach(d => { _locateState.filters[d.key] = []; });
+  _locateState.extraDashFilters = {};
+  _locateState.searchQuery = '';
+  const qInp = document.getElementById('locateQuickLotInput');
+  if (qInp) qInp.value = '';
+  populateLocateFilterDropdowns();
+  recomputeLocateMatchingLots(false);
+  if (rerunGpsIfReady && _locateState.userLat === null) {
+    locateNearestLotsByGps();
+  }
+}
+
+function pushLocateFiltersToDashboard() {
+  LOCATE_FILTER_KEYS.forEach(d => {
+    state.dashFilters[d.key] = [...(_locateState.filters[d.key] || [])];
+  });
+  ['nhom_tuoi_cao', 'nam_tc', 'so_nam_con_lai', 'ten_lo'].forEach(k => {
+    state.dashFilters[k] = [...(_locateState.extraDashFilters[k] || [])];
+  });
+  if (_locateState.extraDashFilters._tap_year) {
+    state.dashTapYearSelected = [..._locateState.extraDashFilters._tap_year];
+  } else {
+    state.dashTapYearSelected = [];
+  }
+  const dashQ = document.getElementById('dashQuickSearch');
+  if (dashQ) dashQ.value = _locateState.searchQuery || '';
+  updateFilterOptions(DASH_FILTER_DEFS, state.dashFilters, 'dash');
+  applyDashFilters();
+  showToast('Đã đồng bộ bộ lọc ra màn hình Dashboard!', 'success');
+}
+
+function onLocateFilterSelectChange(key, value) {
+  if (value === '__MULTI__') return;
+  _locateState.filters[key] = value ? [value] : [];
+  // Auto-prune downstream selections that are no longer valid under the new parent filter
+  LOCATE_FILTER_KEYS.forEach(d => {
+    if (d.key === key) return;
+    const sel = _locateState.filters[d.key] || [];
+    if (!sel.length) return;
+    const stillValid = sel.filter(v =>
+      state.lots.some(r => {
+        if (!lotMatchesLocateFilters(r, d.key)) return false;
+        const rv = (r[d.key] === null || r[d.key] === undefined || r[d.key] === '') ? '(Trống)' : String(r[d.key]);
+        return rv === v;
+      })
+    );
+    _locateState.filters[d.key] = stillValid;
+  });
+  _locateState.listLimit = 40;
+  _locateState.listCollapsed = false;
+  populateLocateFilterDropdowns();
+  recomputeLocateMatchingLots(false);
+}
+
+function onLocateSortChange(mode) {
+  _locateState.sortMode = mode || 'auto';
+  recomputeLocateMatchingLots(false);
+}
+
+function expandMoreLocateMatches() {
+  _locateState.listLimit += 50;
+  renderLocateMatchListUI();
+}
+
+function recomputeLocateMatchingLots(keepActiveIfPossible = false) {
+  const prevOrigIdx = (keepActiveIfPossible && _locateState.ranked[_locateState.activeIdx])
+    ? _locateState.ranked[_locateState.activeIdx].origIdx
+    : -1;
+
+  const activeFilterCnt = getLocateActiveFilterCount();
+  const hasGps = _locateState.userLat !== null && _locateState.userLng !== null;
+  const q = toStr(_locateState.searchQuery).toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+  const matched = [];
+  let matchedWithCoords = 0;
+
+  for (let i = 0; i < state.lots.length; i++) {
+    const r = state.lots[i];
+    if (!lotMatchesLocateFilters(r, null)) continue;
+    if (tokens.length) {
+      const hay = `${r.ten_lo} ${r.cong_ty} ${r.nong_truong} ${r.to_khu_vuc} ${r.giong} ${r.cach_thiet_ke} ${r.bang_cao_gan_nhat}`.toLowerCase();
+      if (!tokens.every(t => hay.includes(t))) continue;
+    }
+    const hasC = hasLotCoords(r);
+    if (hasC) matchedWithCoords++;
+    const dist = (hasGps && hasC) ? haversineMeters(_locateState.userLat, _locateState.userLng, r.lat, r.lng) : null;
+    const bearing = (hasGps && hasC) ? bearingDeg(_locateState.userLat, _locateState.userLng, r.lat, r.lng) : null;
+    matched.push({ lot: r, origIdx: i, dist, bearing });
+  }
+
+  // Update stats line
+  const infoEl = document.getElementById('locateStatsInfo');
+  const totalWithCoords = state.lots.filter(hasLotCoords).length;
+  if (infoEl) {
+    if (activeFilterCnt > 0) {
+      infoEl.innerHTML = `Đang lọc <b>${fmtNum(matched.length)} / ${fmtNum(state.lots.length)} lô</b> (<b>${fmtNum(matchedWithCoords)} lô</b> có tọa độ).`;
+    } else if (totalWithCoords) {
+      infoEl.innerHTML = `Sẵn sàng định vị <b>${fmtNum(totalWithCoords)} / ${fmtNum(state.lots.length)} lô</b> có tọa độ (<code>toa_do_x</code>, <code>toa_do_y</code>) — hoặc chọn bộ lọc bên dưới để xem danh sách lô.`;
+    } else {
+      infoEl.innerHTML = `<span style="color:var(--orange); font-weight:600;">Chưa có lô nào nhập tọa độ (toa_do_x, toa_do_y)</span> — hãy chọn bộ lọc bên dưới để xem danh sách lô &amp; sơ đồ.`;
+    }
+  }
+
+  // Decide which items go into _locateState.ranked
+  let list = matched;
+  if (activeFilterCnt === 0 && hasGps) {
+    // No filter active + GPS active -> prioritize nearest lots with coords (show top 30 nearest)
+    list = matched.filter(x => x.dist !== null);
+  }
+
+  // Sorting
+  const mode = _locateState.sortMode || 'auto';
+  if (mode === 'ten_lo' || (mode === 'auto' && !hasGps)) {
+    list.sort((a, b) =>
+      String(a.lot.ten_lo || '').localeCompare(String(b.lot.ten_lo || ''), 'vi', { numeric: true }) ||
+      String(a.lot.nong_truong || '').localeCompare(String(b.lot.nong_truong || ''), 'vi')
+    );
+  } else if (mode === 'kg_ha') {
+    list.sort((a, b) => (b.lot.kg_ha ?? -1) - (a.lot.kg_ha ?? -1));
+  } else if (mode === 'dien_tich') {
+    list.sort((a, b) => (b.lot.dien_tich ?? -1) - (a.lot.dien_tich ?? -1));
+  } else if (mode === 'tuoi_cao') {
+    list.sort((a, b) => (a.lot.tuoi_cao ?? 999) - (b.lot.tuoi_cao ?? 999));
+  } else {
+    // 'auto' with GPS -> nearest first, lots without coordinates right after by name
+    list.sort((a, b) => {
+      if (a.dist !== null && b.dist !== null) return a.dist - b.dist;
+      if (a.dist !== null) return -1;
+      if (b.dist !== null) return 1;
+      return String(a.lot.ten_lo || '').localeCompare(String(b.lot.ten_lo || ''), 'vi', { numeric: true });
+    });
+  }
+
+  if (activeFilterCnt === 0 && hasGps && mode === 'auto') {
+    list = list.slice(0, 30);
+  }
+
+  // Status message
   const msgEl = document.getElementById('locateStatusMsg');
-  if (msgEl && !_locateState.ranked.length) { msgEl.style.display = 'none'; msgEl.innerHTML = ''; }
+  if (msgEl) {
+    const parts = [];
+    if (hasGps) {
+      const accTxt = _locateState.accuracy ? ` (sai số ±${_locateState.accuracy} m)` : '';
+      parts.push(`Vị trí của bạn: <b>${_locateState.userLat.toFixed(6)}, ${_locateState.userLng.toFixed(6)}</b>${accTxt}`);
+    }
+    if (activeFilterCnt > 0) {
+      if (!matched.length) {
+        parts.push(`<span style="color:var(--red);">Không có lô nào khớp bộ lọc hiện tại.</span>`);
+      } else if (hasGps && matchedWithCoords === 0 && totalWithCoords > 0) {
+        parts.push(`<span style="color:var(--orange);">Các lô đang lọc chưa có tọa độ.</span> <button type="button" class="btn btn-sm" style="padding:2px 8px; margin-left:4px;" onclick="clearLocateFilters()">Định vị trên toàn bộ ${fmtNum(totalWithCoords)} lô</button>`);
+      } else if (hasGps && list.length && list[0].dist !== null && list[0].dist > 3000 && totalWithCoords > matchedWithCoords) {
+        parts.push(`<button type="button" class="btn btn-sm" style="padding:2px 8px; margin-left:4px;" onclick="clearLocateFilters()">Tìm rộng trên toàn bộ ${fmtNum(totalWithCoords)} lô</button>`);
+      }
+    }
+    if (parts.length) {
+      msgEl.style.display = 'block';
+      msgEl.innerHTML = parts.join(' • ');
+    } else {
+      msgEl.style.display = 'none';
+      msgEl.innerHTML = '';
+    }
+  }
+
+  // If no filter AND no GPS yet -> show prompt instead of dumping 10,000 lots
+  if (activeFilterCnt === 0 && !hasGps) {
+    _locateState.ranked = [];
+    _locateState.activeIdx = 0;
+    _locateState.activeBandIdx = -1;
+    renderLocateInspectorUI();
+    return;
+  }
+
+  _locateState.ranked = list;
+  if (prevOrigIdx >= 0) {
+    const foundPos = list.findIndex(x => x.origIdx === prevOrigIdx);
+    _locateState.activeIdx = foundPos >= 0 ? foundPos : 0;
+  } else {
+    _locateState.activeIdx = 0;
+  }
+  _locateState.activeBandIdx = -1;
+  renderLocateInspectorUI();
+}
+
+function openLocateLotModal(autoGps = false) {
+  // Always inherit current Dashboard filters so user's Dashboard filter immediately works here!
+  syncLocateFiltersFromDashboard();
+  _locateState.listLimit = 40;
+  _locateState.listCollapsed = false;
+  const activeCnt = getLocateActiveFilterCount();
+  _locateState.filterCollapsed = false;
+  const grid = document.getElementById('locateFilterGrid');
+  const fBtn = document.getElementById('btnLocateToggleFilters');
+  if (grid) grid.classList.remove('collapsed');
+  if (fBtn) fBtn.textContent = 'Thu gọn ▴';
+
+  const sortSel = document.getElementById('locateSortSelect');
+  if (sortSel) sortSel.value = _locateState.sortMode || 'auto';
+
+  populateLocateFilterDropdowns();
+  recomputeLocateMatchingLots(false);
   openModal('modalLocateLot');
 
+  const withCoords = state.lots.filter(hasLotCoords);
+  const msgEl = document.getElementById('locateStatusMsg');
   if (autoGps && withCoords.length > 0) {
     const isSecure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
     if (isSecure && navigator.geolocation) {
       locateNearestLotsByGps();
-    } else if (!_locateState.ranked.length && msgEl) {
+    } else if (!activeCnt && msgEl) {
       msgEl.style.display = 'block';
-      msgEl.innerHTML = `<span style="color:var(--muted);">Đang mở file cục bộ trên máy: bạn có thể bấm <b>📋 Dán tọa độ từ Maps</b>, bấm <b>Định vị GPS</b> thử, hoặc gõ tên lô (VD: <i>N8</i>) để xem ngay.</span>`;
+      msgEl.innerHTML = `<span style="color:var(--muted);">Đang mở file cục bộ: chọn <b>Bộ lọc lô</b> ở trên để xem danh sách lô, hoặc bấm <b>📋 Dán tọa độ từ Maps</b>.</span>`;
     }
   }
 }
@@ -10172,7 +10842,7 @@ function locateNearestLotsByGps() {
   if (!navigator.geolocation) {
     if (msgEl) {
       msgEl.style.display = 'block';
-      msgEl.innerHTML = '<span style="color:var(--red);">Trình duyệt không hỗ trợ GPS. Hãy dán tọa độ từ Google Maps vào ô bên trên.</span>';
+      msgEl.innerHTML = '<span style="color:var(--red);">Trình duyệt không hỗ trợ GPS. Hãy dán tọa độ từ Google Maps hoặc dùng Bộ lọc lô bên trên.</span>';
     }
     return;
   }
@@ -10189,15 +10859,13 @@ function locateNearestLotsByGps() {
       const acc = Math.round(pos.coords.accuracy || 0);
       const inp = document.getElementById('locateCoordInput');
       if (inp) inp.value = `${lat}, ${lng}`;
-      const qInp = document.getElementById('locateQuickLotInput');
-      if (qInp) qInp.value = '';
       renderLocateNearestResults(lat, lng, acc);
     },
     err => {
       if (btn) btn.disabled = false;
       const hint = err.code === 1
-        ? 'Trình duyệt đang chặn quyền GPS do mở trực tiếp file từ bộ nhớ máy. Mẹo nhanh: mở Google Maps → giữ tay sát chấm xanh → copy tọa độ → quay lại bấm <b>📋 Dán tọa độ từ Maps</b> (hoặc đưa file lên link HTTPS miễn phí để bật GPS 1 chạm).'
-        : 'Chưa bắt được tín hiệu GPS. Vui lòng bật Vị trí (GPS) trên điện thoại rồi thử lại, hoặc dán tọa độ từ Google Maps.';
+        ? 'Trình duyệt đang chặn quyền GPS. Bạn vẫn có thể chọn <b>Bộ lọc lô</b> ở trên để xem danh sách, hoặc copy tọa độ từ Google Maps rồi bấm <b>📋 Dán tọa độ từ Maps</b>.'
+        : 'Chưa bắt được tín hiệu GPS. Vui lòng bật Vị trí (GPS) và thử lại, hoặc chọn Bộ lọc lô bên trên.';
       if (msgEl) {
         msgEl.style.display = 'block';
         msgEl.innerHTML = `<span style="color:var(--red);">${hint}</span>`;
@@ -10214,12 +10882,10 @@ function locateNearestLotsFromInput() {
   if (!parsed) {
     if (msgEl) {
       msgEl.style.display = 'block';
-      msgEl.innerHTML = '<span style="color:var(--red);">Tọa độ chưa đúng định dạng. Hãy dán dạng <b>11.245123, 106.612345</b> hoặc link chia sẻ Google Maps.</span>';
+      msgEl.innerHTML = '<span style="color:var(--red);">Tọa độ chưa đúng định dạng. Hãy dán dạng <b>16.593636, 105.851244</b> hoặc link chia sẻ Google Maps.</span>';
     }
     return;
   }
-  const qInp = document.getElementById('locateQuickLotInput');
-  if (qInp) qInp.value = '';
   renderLocateNearestResults(parsed.lat, parsed.lng, null);
 }
 
@@ -10227,91 +10893,55 @@ let _locateSearchTimer = null;
 function searchLotsInLocateModal(val) {
   clearTimeout(_locateSearchTimer);
   _locateSearchTimer = setTimeout(() => {
-    const q = (val || '').toLowerCase().trim();
-    const msgEl = document.getElementById('locateStatusMsg');
-    if (!q) {
-      if (_locateState.userLat !== null && _locateState.userLng !== null) {
-        renderLocateNearestResults(_locateState.userLat, _locateState.userLng, _locateState.accuracy);
-      }
-      return;
-    }
-    const tokens = q.split(/\s+/).filter(Boolean);
-    const hits = [];
-    for (let i = 0; i < state.lots.length; i++) {
-      const r = state.lots[i];
-      const hay = `${r.ten_lo} ${r.cong_ty} ${r.nong_truong} ${r.to_khu_vuc} ${r.giong} ${r.cach_thiet_ke}`.toLowerCase();
-      if (tokens.every(t => hay.includes(t))) {
-        const dist = (_locateState.userLat !== null && hasLotCoords(r))
-          ? haversineMeters(_locateState.userLat, _locateState.userLng, r.lat, r.lng)
-          : null;
-        const bearing = (_locateState.userLat !== null && hasLotCoords(r))
-          ? bearingDeg(_locateState.userLat, _locateState.userLng, r.lat, r.lng)
-          : null;
-        hits.push({ lot: r, origIdx: i, dist, bearing });
-        if (hits.length >= 12) break;
-      }
-    }
-    if (msgEl) {
-      msgEl.style.display = 'block';
-      msgEl.innerHTML = hits.length
-        ? `Tìm thấy <b>${hits.length}${hits.length >= 12 ? '+' : ''} lô</b> khớp từ khóa "<b>${escHtml(val.trim())}</b>":`
-        : `<span style="color:var(--red);">Không tìm thấy lô nào khớp "${escHtml(val.trim())}".</span>`;
-    }
-    _locateState.ranked = hits;
-    _locateState.activeIdx = 0;
-    _locateState.activeBandIdx = -1;
-    renderLocateInspectorUI();
+    _locateState.searchQuery = toStr(val);
+    _locateState.listLimit = 40;
+    _locateState.listCollapsed = false;
+    populateLocateFilterDropdowns();
+    recomputeLocateMatchingLots(false);
   }, 140);
 }
 
 function renderLocateNearestResults(lat, lng, accuracyMeters = null) {
-  const msgEl = document.getElementById('locateStatusMsg');
   _locateState.userLat = lat;
   _locateState.userLng = lng;
   _locateState.accuracy = accuracyMeters;
-
-  const withCoords = state.lots
-    .map((lot, origIdx) => ({ lot, origIdx }))
-    .filter(x => hasLotCoords(x.lot));
-
-  if (msgEl) {
-    msgEl.style.display = 'block';
-    const accTxt = accuracyMeters ? ` (sai số GPS ±${accuracyMeters} m)` : '';
-    msgEl.innerHTML = `Vị trí của bạn: <b>${lat.toFixed(6)}, ${lng.toFixed(6)}</b>${accTxt}`;
-  }
-
-  if (!withCoords.length) {
-    _locateState.ranked = [];
-    document.getElementById('locateNearbyStrip').style.display = 'none';
-    document.getElementById('locateActiveDetail').innerHTML =
-      '<div class="m-card" style="text-align:center; color:var(--muted);">Chưa có lô nào có tọa độ (lat, lng) để đối chiếu. Hãy nhập 2 cột <code>toa_do_x</code>, <code>toa_do_y</code> trong Excel rồi nạp lại.</div>';
-    return;
-  }
-
-  _locateState.ranked = withCoords
-    .map(x => ({
-      ...x,
-      dist: haversineMeters(lat, lng, x.lot.lat, x.lot.lng),
-      bearing: bearingDeg(lat, lng, x.lot.lat, x.lot.lng)
-    }))
-    .sort((a, b) => a.dist - b.dist)
-    .slice(0, 8);
-  _locateState.activeIdx = 0;
-  _locateState.activeBandIdx = -1;
-  renderLocateInspectorUI();
+  _locateState.sortMode = 'auto';
+  const sortSel = document.getElementById('locateSortSelect');
+  if (sortSel) sortSel.value = 'auto';
+  recomputeLocateMatchingLots(false);
 }
 
-function selectLocateResult(idx) {
+function selectLocateResult(idx, scrollToDetail = false) {
   if (idx < 0 || idx >= _locateState.ranked.length) return;
   _locateState.activeIdx = idx;
   _locateState.activeBandIdx = -1;
   renderLocateInspectorUI();
+  if (scrollToDetail) {
+    const det = document.getElementById('locateActiveDetail');
+    if (det) det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function stepLocateResult(delta) {
+  const len = (_locateState.ranked || []).length;
+  if (len < 2) return;
+  const next = (_locateState.activeIdx + delta + len) % len;
+  selectLocateResult(next, false);
+}
+
+function scrollLocateToList() {
+  _locateState.listCollapsed = false;
+  const list = document.getElementById('locateMatchList');
+  const btn = document.getElementById('btnLocateToggleList');
+  if (list) list.classList.remove('collapsed');
+  if (btn) btn.textContent = 'Thu gọn ▴';
+  document.getElementById('locateMatchBox')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function selectLocateLotByOrigIdx(origIdx) {
   const existing = _locateState.ranked.findIndex(x => x.origIdx === origIdx);
   if (existing >= 0) {
-    selectLocateResult(existing);
+    selectLocateResult(existing, false);
     return;
   }
   const lot = state.lots[origIdx];
@@ -10367,7 +10997,7 @@ function renderLocateRadarSVG(activeItem) {
 
   if (centerLat === null || centerLng === null) {
     return `<div style="padding:26px 14px; text-align:center; font-size:12.5px; color:var(--muted);">
-      Lô <b>${escHtml(activeLot.ten_lo)}</b> chưa có tọa độ <code>lat</code>, <code>lng</code> nên chưa vẽ được sơ đồ vị trí.
+      Lô <b>${escHtml(activeLot.ten_lo)}</b> chưa có tọa độ <code>toa_do_x</code>, <code>toa_do_y</code> nên chưa vẽ được sơ đồ vị trí.
     </div>`;
   }
 
@@ -10377,21 +11007,21 @@ function renderLocateRadarSVG(activeItem) {
     y: (la - centerLat) * 111320
   });
 
-  // Find surrounding lots that have coordinates
+  // Prefer filtered lots if filters are active and have coords, otherwise all lots with coords
+  const hasActiveFilter = getLocateActiveFilterCount() > 0;
   const neighbors = [];
   for (let i = 0; i < state.lots.length; i++) {
     const r = state.lots[i];
     if (!hasLotCoords(r)) continue;
+    if (hasActiveFilter && i !== activeItem.origIdx && !lotMatchesLocateFilters(r, null)) continue;
     const d = haversineMeters(centerLat, centerLng, r.lat, r.lng);
     neighbors.push({ lot: r, origIdx: i, dist: d, pt: toLocalM(r.lat, r.lng) });
   }
   neighbors.sort((a, b) => a.dist - b.dist);
 
-  // Determine clean local radar radius based on active lot & nearest 6 neighbors
   const activeDist = hasLotCoords(activeLot) ? haversineMeters(centerLat, centerLng, activeLot.lat, activeLot.lng) : 0;
   const refNeighborDist = neighbors.length >= 5 ? neighbors[4].dist : (neighbors.length ? neighbors[neighbors.length - 1].dist : 300);
   let radiusM = Math.max(250, activeDist * 1.35, Math.min(refNeighborDist * 1.2, Math.max(1500, activeDist * 1.6)));
-  // Round radius to nice step
   const steps = [250, 500, 1000, 1500, 2000, 3000, 5000, 10000, 20000, 50000];
   radiusM = steps.find(s => s >= radiusM) || Math.ceil(radiusM / 1000) * 1000;
 
@@ -10404,7 +11034,6 @@ function renderLocateRadarSVG(activeItem) {
   const txtMuted = dark ? '#94a3b8' : '#64748b';
   const txtMain = dark ? '#f1f5f9' : '#0f172a';
 
-  // Connection line from user to active lot
   let lineSvg = '';
   if (hasUser && hasLotCoords(activeLot)) {
     const ap = toLocalM(activeLot.lat, activeLot.lng);
@@ -10413,7 +11042,6 @@ function renderLocateRadarSVG(activeItem) {
     lineSvg = `<line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="#10b981" stroke-width="2" stroke-dasharray="5,4"/>`;
   }
 
-  // Plot surrounding lot dots
   const dotsSvg = plotted.map(n => {
     const isAct = n.origIdx === activeItem.origIdx;
     const px = Math.max(18, Math.min(W - 18, cx + n.pt.x * scale));
@@ -10437,13 +11065,11 @@ function renderLocateRadarSVG(activeItem) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
     <rect x="0" y="0" width="${W}" height="${H}" fill="${bg}"/>
-    <!-- Crosshair & Distance Rings -->
     <line x1="${cx}" y1="${cy - R - 10}" x2="${cx}" y2="${cy + R + 10}" stroke="${ringCol}" stroke-width="1" stroke-dasharray="3,4"/>
     <line x1="${cx - R - 10}" y1="${cy}" x2="${cx + R + 10}" y2="${cy}" stroke="${ringCol}" stroke-width="1" stroke-dasharray="3,4"/>
     <circle cx="${cx}" cy="${cy}" r="${(R * 0.33).toFixed(1)}" fill="none" stroke="${ringCol}" stroke-width="1"/>
     <circle cx="${cx}" cy="${cy}" r="${(R * 0.67).toFixed(1)}" fill="none" stroke="${ringCol}" stroke-width="1"/>
     <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${ringCol}" stroke-width="1.3"/>
-    <!-- North indicator & Scale labels -->
     <text x="${cx}" y="17" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="800" fill="#ef4444">▲ BẮC (N)</text>
     <text x="${cx + R - 4}" y="${cy - 4}" text-anchor="end" font-family="Arial, sans-serif" font-size="9.5" font-weight="700" fill="${txtMuted}">${fmtDistanceVN(radiusM)}</text>
     <text x="${cx + (R * 0.67) - 3}" y="${cy - 4}" text-anchor="end" font-family="Arial, sans-serif" font-size="9" fill="${txtMuted}">${fmtDistanceVN(radiusM * 0.67)}</text>
@@ -10453,14 +11079,88 @@ function renderLocateRadarSVG(activeItem) {
   </svg>`;
 }
 
+function renderLocateMatchListUI() {
+  const boxEl = document.getElementById('locateMatchBox');
+  const listEl = document.getElementById('locateMatchList');
+  const titleEl = document.getElementById('locateMatchTitle');
+  const cntBadge = document.getElementById('locateMatchCountBadge');
+  const toggleBtn = document.getElementById('btnLocateToggleList');
+  const ranked = _locateState.ranked || [];
+
+  if (!boxEl || !listEl) return;
+  if (!ranked.length) {
+    boxEl.style.display = 'none';
+    listEl.innerHTML = '';
+    return;
+  }
+
+  boxEl.style.display = 'block';
+  const hasFilter = getLocateActiveFilterCount() > 0;
+  if (titleEl) {
+    titleEl.textContent = hasFilter ? 'Danh sách lô thỏa điều kiện' : 'Các lô gần vị trí của bạn';
+  }
+  if (cntBadge) cntBadge.textContent = `${fmtNum(ranked.length)} lô`;
+  if (toggleBtn) toggleBtn.textContent = _locateState.listCollapsed ? 'Mở danh sách ▾' : 'Thu gọn ▴';
+  listEl.classList.toggle('collapsed', _locateState.listCollapsed);
+
+  const visible = ranked.slice(0, _locateState.listLimit);
+  let htmlList = visible.map((it, idx) => {
+    const r = it.lot;
+    const isAct = idx === _locateState.activeIdx;
+    const prefix = (idx === 0 && it.dist !== null) ? '★ ' : `#${idx + 1} `;
+    const subParts = [
+      r.cong_ty,
+      r.nong_truong ? `NT ${r.nong_truong}` : '',
+      r.to_khu_vuc ? `Đội ${r.to_khu_vuc}` : '',
+      r.giong,
+      r.tuoi_cao !== null ? `T${r.tuoi_cao}` : '',
+      r.dien_tich !== null ? `${fmtNum(r.dien_tich, 2)} ha` : '',
+      r.kg_ha !== null ? `${fmtNum(r.kg_ha, 0)} kg/ha` : ''
+    ].filter(Boolean).join(' • ');
+
+    let rightHtml = '';
+    if (it.dist !== null) {
+      rightHtml = `<span class="locate-dist-pill ${it.dist > 500 ? 'far' : ''}" style="font-size:11px; padding:2px 8px;">${fmtDistanceVN(it.dist)}</span>
+        ${it.bearing !== null ? `<span style="font-size:10.5px; font-weight:700; color:var(--muted);">${bearingLabelVN(it.bearing)}</span>` : ''}`;
+    } else if (hasLotCoords(r)) {
+      rightHtml = `<span class="tag tag-blue" style="font-size:10.5px;">Có tọa độ</span>`;
+    } else {
+      rightHtml = `<span style="font-size:10.5px; color:var(--muted);">Chưa tọa độ</span>`;
+    }
+
+    return `<button type="button" class="locate-match-item ${isAct ? 'active' : ''}" onclick="selectLocateResult(${idx}, true)">
+      <div class="lmi-main">
+        <div class="lmi-title">
+          <span>${prefix}Lô ${escHtml(r.ten_lo)}</span>
+          ${r.bang_cao_gan_nhat ? `<span class="tag tag-green" style="font-size:10.5px;">${escHtml(r.bang_cao_gan_nhat)}</span>` : ''}
+        </div>
+        <div class="lmi-sub">${escHtml(subParts)}</div>
+      </div>
+      <div class="lmi-right">${rightHtml}</div>
+    </button>`;
+  }).join('');
+
+  if (ranked.length > visible.length) {
+    const remain = ranked.length - visible.length;
+    htmlList += `<button type="button" class="lmi-more-btn" onclick="expandMoreLocateMatches()">+ Xem thêm danh sách (còn ${fmtNum(remain)} lô)</button>`;
+  }
+
+  listEl.innerHTML = htmlList;
+}
+
 function renderLocateInspectorUI() {
-  const stripEl = document.getElementById('locateNearbyStrip');
   const detailEl = document.getElementById('locateActiveDetail');
   const ranked = _locateState.ranked || [];
 
+  renderLocateMatchListUI();
+
   if (!ranked.length) {
-    if (stripEl) { stripEl.style.display = 'none'; stripEl.innerHTML = ''; }
-    if (detailEl) detailEl.innerHTML = '';
+    if (detailEl) {
+      const hasFilter = getLocateActiveFilterCount() > 0;
+      detailEl.innerHTML = hasFilter
+        ? `<div class="m-card" style="text-align:center; color:var(--muted);">Không có lô nào khớp điều kiện đang chọn. Hãy bấm <b>Hủy lọc</b> để chọn lại.</div>`
+        : `<div class="m-card" style="text-align:center; color:var(--muted);">Bấm <b>Định vị GPS (1 chạm)</b> hoặc chọn <b>Công ty / Nông trường / Tổ / Giống</b> ở bộ lọc phía trên để hiện danh sách lô.</div>`;
+    }
     return;
   }
 
@@ -10468,21 +11168,7 @@ function renderLocateInspectorUI() {
   const activeItem = ranked[_locateState.activeIdx];
   const r = activeItem.lot;
 
-  // 1. Nearby Lots Selector Strip
-  if (stripEl) {
-    stripEl.style.display = 'flex';
-    stripEl.innerHTML = ranked.map((it, idx) => {
-      const isAct = idx === _locateState.activeIdx;
-      const distBadge = it.dist !== null ? `<span class="lp-dist">${fmtDistanceVN(it.dist)}</span>` : '';
-      const subTag = it.lot.to_khu_vuc ? ` • ${it.lot.to_khu_vuc}` : '';
-      return `<button type="button" class="locate-lot-pill ${isAct ? 'active' : ''}" onclick="selectLocateResult(${idx})">
-        <span>${idx === 0 && it.dist !== null ? '★ ' : ''}Lô ${escHtml(it.lot.ten_lo)}${escHtml(subTag)}</span>
-        ${distBadge}
-      </button>`;
-    }).join('');
-  }
-
-  // 2. Build Tapping Diagram for Active Lot
+  // Build Tapping Diagram for Active Lot
   const builtTap = buildEntriesFromYearMap(r.bang_cao_nam || {}, !!r.custom_history);
   _locateState.tappingEntries = builtTap.entries;
   const tapSvgHtml = builtTap.entries.length
@@ -10492,7 +11178,7 @@ function renderLocateInspectorUI() {
          <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" onclick="closeModal('modalLocateLot'); switchView('dashboard'); pinTappingLot(${activeItem.origIdx}); openTappingEditorDirect();">+ Nhập bảng cạo ngay</button>
        </div>`;
 
-  // 3. Build Map / Radar pane
+  // Build Map / Radar pane
   const mapUrl = hasLotCoords(r)
     ? `https://www.google.com/maps?q=${encodeURIComponent(r.lat + ',' + r.lng)}`
     : '';
@@ -10524,7 +11210,7 @@ function renderLocateInspectorUI() {
       </div>`;
   }
 
-  // 4. Full Lot Profile Card + Dual Visual Panels
+  // Full Lot Profile Card + Stepper + Dual Visual Panels
   const orgParts = [
     r.cong_ty ? `<b>${escHtml(r.cong_ty)}</b>` : '',
     r.nong_truong ? `NT ${escHtml(r.nong_truong)}` : '',
@@ -10540,7 +11226,16 @@ function renderLocateInspectorUI() {
 
   const yrTagsHtml = formatLotYearlyTagsHtml(r) || '<span style="font-size:12px; color:var(--muted);">Chưa nhập bảng cạo theo năm</span>';
 
+  const stepperHtml = ranked.length > 1
+    ? `<div class="locate-stepper-bar">
+         <button type="button" class="btn btn-sm" onclick="stepLocateResult(-1)">‹ Lô trước</button>
+         <div class="locate-stepper-pos">Lô ${_locateState.activeIdx + 1} / ${fmtNum(ranked.length)} • ${escHtml(r.ten_lo)}</div>
+         <button type="button" class="btn btn-sm" onclick="stepLocateResult(1)">Lô sau ›</button>
+       </div>`
+    : '';
+
   detailEl.innerHTML = `
+    ${stepperHtml}
     <div class="locate-hero-card">
       <div class="locate-hero-head">
         <div>
@@ -10571,6 +11266,7 @@ function renderLocateInspectorUI() {
         <button type="button" class="btn btn-sm" onclick="closeModal('modalLocateLot'); switchView('dashboard'); pinTappingLot(${activeItem.origIdx});">Mở Sơ đồ lớn</button>
         <button type="button" class="btn btn-sm" onclick="closeModal('modalLocateLot'); openLotModal(${activeItem.origIdx});">Sửa thông tin lô</button>
         ${dirUrl ? `<a class="btn btn-primary btn-sm" href="${dirUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Chỉ đường Google Maps</a>` : ''}
+        ${ranked.length > 1 ? `<button type="button" class="btn btn-sm" onclick="scrollLocateToList()">▲ Danh sách (${fmtNum(ranked.length)})</button>` : ''}
       </div>
     </div>
 
@@ -11976,7 +12672,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v32)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v33)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
