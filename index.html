@@ -3961,8 +3961,8 @@
         <div class="card-title">Kết quả lọc <span id="dashTableCount" class="tag tag-blue">0</span></div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;" class="mobile-full-row">
           <div class="view-switch">
-            <button id="sw_dash_card" type="button" onclick="setListMode('dash','card')">Thẻ</button>
             <button id="sw_dash_table" type="button" onclick="setListMode('dash','table')">Bảng</button>
+            <button id="sw_dash_card" type="button" onclick="setListMode('dash','card')">Thẻ</button>
           </div>
           <select id="dashSortSelect" class="sort-select-compact" title="Sắp xếp danh sách lô" onchange="onSortSelectChange('dash', this.value)"><option value="">Sắp xếp: Mặc định</option><option value="kg_ha:desc">Năng suất (kg/ha) cao → thấp</option><option value="kg_ha:asc">Năng suất (kg/ha) thấp → cao</option><option value="dien_tich:desc">Diện tích lớn → nhỏ</option><option value="san_luong:desc">Sản lượng cao → thấp</option><option value="tuoi_cao:asc">Tuổi cạo nhỏ → lớn</option><option value="tuoi_cao:desc">Tuổi cạo lớn → nhỏ</option><option value="ten_lo:asc">Tên lô A → Z</option></select>
           <input id="dashQuickSearch" class="input" style="width:220px;" placeholder="Tìm nhanh trong kết quả..." oninput="debouncedDashTable()">
@@ -4832,7 +4832,7 @@ const state = {
   // Current active view & mobile/desktop list display modes
   activeView: 'home',
   listModes: {
-    dash: window.innerWidth <= 768 ? 'card' : 'table',
+    dash: 'table',
     data: window.innerWidth <= 768 ? 'card' : 'table',
     notes: window.innerWidth <= 768 ? 'card' : 'table',
     contracts: window.innerWidth <= 768 ? 'card' : 'table'
@@ -12764,7 +12764,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v35)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v36)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
