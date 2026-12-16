@@ -3514,6 +3514,236 @@
     .cro-item b { font-size: 12px; }
   }
 
+
+  /* =====================================================================
+     v38 SURVEY FORM PDF EXPORT (PHIẾU KHẢO SÁT - KHUYẾN CÁO CHẾ ĐỘ KHAI THÁC)
+     ===================================================================== */
+  .pdf-summary-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    color: #065f46;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  .pdf-group-list {
+    max-height: 175px;
+    overflow-y: auto;
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+  }
+  .pdf-group-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .pdf-group-row:last-child { border-bottom: none; }
+  .pdf-group-row b { color: var(--green); }
+  .pdf-preview-stage {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    border: 1px solid var(--border);
+    max-height: 55vh;
+    overflow: auto;
+  }
+  .pdf-preview-stage.open { display: flex; }
+  .pdf-preview-scaler {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .survey-sheet {
+    width: 1040px;
+    min-width: 1040px;
+    background: #ffffff;
+    color: #000000;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    padding: 16px 20px 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .survey-sheet-hdr {
+    text-align: center;
+    line-height: 1.32;
+    margin-bottom: 6px;
+  }
+  .survey-sheet-hdr .sh-l1,
+  .survey-sheet-hdr .sh-l2 {
+    font-size: 13.5px;
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  .survey-sheet-hdr .sh-l3 {
+    font-size: 13.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .survey-sheet-hdr .sh-title {
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .survey-meta-grid {
+    display: grid;
+    grid-template-columns: 60% 40%;
+    font-size: 13px;
+    line-height: 1.42;
+    margin-bottom: 5px;
+  }
+  .survey-meta-item b { font-weight: 700; }
+  .survey-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 12.5px;
+    color: #000000;
+    border: 1.2px solid #000000;
+  }
+  .survey-table th {
+    position: static;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid #000000;
+    padding: 4px 3px;
+    line-height: 1.2;
+    white-space: normal;
+    cursor: default;
+  }
+  .survey-table td {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-left: 1px solid #000000;
+    border-right: 1px solid #000000;
+    border-top: 1px dotted #444444;
+    border-bottom: 1px dotted #444444;
+    padding: 2px 4px;
+    height: 21px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .survey-table tr:hover td { background: #ffffff !important; }
+  .survey-table tr.sv-sum-row td {
+    border-top: 1px solid #000000;
+    border-bottom: 1px solid #000000;
+    font-weight: 400;
+    height: 23px;
+  }
+  .survey-table td.sv-diagram-cell {
+    border: 1px solid #000000;
+    padding: 4px 3px;
+    vertical-align: middle;
+    text-align: center;
+  }
+  .survey-table td.sv-diagram-cell svg {
+    width: auto;
+    max-width: 100%;
+    max-height: 448px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .survey-table td.sv-regime-cell {
+    border: 1px solid #000000;
+    padding: 5px 8px;
+    vertical-align: top;
+    text-align: left;
+    white-space: pre-wrap;
+    line-height: 1.45;
+    font-size: 13px;
+  }
+  .survey-status-box {
+    width: 100%;
+    border: 1.2px solid #000000;
+    border-top: none;
+    background: #ffffff;
+    color: #000000;
+  }
+  .survey-status-line {
+    min-height: 22px;
+    padding: 2px 7px;
+    font-size: 13px;
+    border-bottom: 1px dotted #444444;
+    line-height: 1.35;
+    white-space: pre-wrap;
+  }
+  .survey-status-line:last-child { border-bottom: none; }
+  .survey-status-title { text-decoration: underline; }
+  .survey-page-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: #444444;
+    margin-top: 4px;
+  }
+  #pdfPrintContainer { display: none; }
+  body.dark-mode .pdf-summary-box {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+  body.dark-mode .pdf-preview-stage { background: #0b1120; }
+
+  @page {
+    size: A4 landscape;
+    margin: 6mm 7mm;
+  }
+  @media print {
+    body.printing-pdf {
+      background: #ffffff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    body.printing-pdf > *:not(#pdfPrintContainer) {
+      display: none !important;
+    }
+    body.printing-pdf #pdfPrintContainer {
+      display: block !important;
+      width: 100% !important;
+    }
+    body.printing-pdf .survey-sheet {
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    body.printing-pdf .survey-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    body.printing-pdf .survey-table td {
+      height: 19.5px;
+      font-size: 11.5px;
+    }
+    body.printing-pdf .survey-table td.sv-diagram-cell svg {
+      max-height: 418px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -3725,6 +3955,12 @@
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
             </div>
             Xuất Tổng hợp
+          </button>
+          <button class="circle-btn" onclick="openSurveyPdfModal()" style="color:var(--red);">
+            <div class="ico" style="background:var(--red);">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            Xuất Phiếu PDF
           </button>
           <button class="circle-btn" onclick="openLocateLotModal(true)" style="color:var(--orange);">
             <div class="ico" style="background:var(--orange);">
@@ -4001,6 +4237,7 @@
           <button id="tappingEditBtn" type="button" class="btn btn-sm" onclick="toggleTappingYearEditor()">+ Sửa năm cạo</button>
           <button id="tappingQuickNoteBtn" type="button" class="btn btn-sm" style="display:none;" onclick="openNoteForActiveTappingLot()" title="Tạo ghi chú hiện trường điền sẵn thông tin lô này">+ Ghi chú lô</button>
           <button id="tappingApplyAllBtn" type="button" class="btn btn-green btn-sm" style="display:none;" onclick="applyCurrentLotToFiltered()">Áp dụng cho danh sách lọc</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Quy hoạch vỏ cạo ra file PDF">Xuất Phiếu PDF</button>
           <button type="button" class="btn btn-purple btn-sm" onclick="downloadTappingPng()">Tải PNG</button>
           <label class="toggle-pill" style="font-size:12px;">
             <input type="checkbox" id="optTappingAutoHistory" checked onchange="renderDashTappingDiagram()">
@@ -4099,6 +4336,7 @@
           <input id="dashQuickSearch" class="input" style="width:220px;" placeholder="Tìm nhanh trong kết quả..." oninput="debouncedDashTable()">
           <button id="btnDashBatchTap" type="button" class="btn btn-green btn-sm" onclick="openBatchTappingModal()">Cập nhật BC chung</button>
           <button id="btnDashClearTap" type="button" class="btn btn-danger btn-sm" style="display:none;" onclick="openBatchTappingModal(-1, true)" title="Xóa trắng bảng cạo theo từng năm (2026, 2027, 2028...) của các lô đang lọc">Xóa BC năm</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Khuyến cáo chế độ khai thác (PDF)">Xuất Phiếu PDF</button>
           <button class="btn btn-purple btn-sm" onclick="exportFilteredExcel()">Xuất Excel</button>
         </div>
       </div>
@@ -4920,6 +5158,147 @@
   <div id="tapComboTabs" class="tap-combo-tabs"></div>
   <div id="tapComboList" class="tap-combo-list"></div>
 </div>
+
+
+<!-- MODAL: EXPORT SURVEY FORM PDF (PHIẾU KHẢO SÁT - KHUYẾN CÁO CHẾ ĐỘ KHAI THÁC) -->
+<div id="modalSurveyPdf" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalSurveyPdf')">
+  <div class="modal modal-lg">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 style="display:flex; align-items:center; gap:7px;">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#d93025" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Xuất Phiếu Quy hoạch vỏ cạo (PDF)</span>
+      </h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal('modalSurveyPdf')">Đóng</button>
+    </div>
+    <div class="modal-body">
+      <!-- Scope Selection -->
+      <div class="bt-section-box">
+        <div class="bt-section-title">
+          <span>1. Phạm vi lô cần xuất phiếu</span>
+          <span id="pdfScopeBadge" class="tag tag-green">0 lô</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nguồn dữ liệu xuất</label>
+            <select id="pdfScopeMode" class="input" onchange="onPdfScopeModeChange()">
+              <option value="filtered">Theo bộ lọc hiện tại trên Dashboard</option>
+              <option value="pick">Chọn riêng Công ty / Nông trường / Đội</option>
+              <option value="all">Toàn bộ vườn cây đã nạp</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Năm bảng cạo làm chuẩn nhóm &amp; sắp xếp</label>
+            <select id="pdfRefTapYear" class="input" onchange="refreshSurveyPdfPlan()"></select>
+          </div>
+        </div>
+        <div id="pdfPickOrgRow" class="form-grid" style="margin-top:8px; display:none;">
+          <div class="form-group">
+            <label>Công ty</label>
+            <select id="pdfPickCo" class="input" onchange="onPdfPickOrgChange('co')"></select>
+          </div>
+          <div class="form-group">
+            <label>Nông trường</label>
+            <select id="pdfPickNt" class="input" onchange="onPdfPickOrgChange('nt')"></select>
+          </div>
+          <div class="form-group">
+            <label>Tổ / Đội / Khu vực</label>
+            <select id="pdfPickTo" class="input" onchange="onPdfPickOrgChange('to')"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Header Metadata -->
+      <div class="bt-section-box">
+        <div class="bt-section-title">
+          <span>2. Thông tin in trên đầu Phiếu</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Năm tiêu đề phiếu (mặc định năm hiện tại)</label>
+            <input id="pdfTitleYear" type="number" class="input" min="2000" max="2099" oninput="refreshSurveyPdfPlan(false)">
+          </div>
+          <div class="form-group">
+            <label>Công ty (tự điền theo bộ lọc — có thể sửa)</label>
+            <input id="pdfCompany" type="text" class="input" placeholder="Tự động điền theo từng Công ty..." oninput="refreshSurveyPdfPlan(false)">
+          </div>
+          <div class="form-group">
+            <label>Nông trường / Đội (tự điền theo bộ lọc — có thể sửa)</label>
+            <input id="pdfFarmTeam" type="text" class="input" placeholder="Tự động điền theo từng Nông trường/Đội..." oninput="refreshSurveyPdfPlan(false)">
+          </div>
+          <div class="form-group">
+            <label>Ngày khảo sát (nhập thủ công hoặc để trống)</label>
+            <div style="display:flex; gap:6px;">
+              <input id="pdfSurveyDate" type="text" class="input" style="flex:1;" placeholder="VD: 16/12/2026" oninput="refreshSurveyPdfPlan(false)">
+              <button type="button" class="btn btn-sm" onclick="fillSurveyPdfToday()" title="Điền ngày hôm nay">Hôm nay</button>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label>Người khảo sát (nhập thủ công)</label>
+            <input id="pdfSurveyor" type="text" class="input" placeholder="VD: Nguyễn Văn Duy Nhất" oninput="saveSurveyorPref(this.value); refreshSurveyPdfPlan(false)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Grouping, Sorting & Display Options -->
+      <div class="bt-section-box" style="margin-bottom:10px;">
+        <div class="bt-section-title">
+          <span>3. Quy tắc nhóm trang &amp; hiển thị phiếu</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nội dung cột "Chế độ khai thác"</label>
+            <select id="pdfRegimeTextMode" class="input" onchange="refreshSurveyPdfPlan(false)">
+              <option value="ref_only">Chỉ năm chuẩn (VD: 2027: S/2 BO-1.3)</option>
+              <option value="all_years">Tất cả các năm đã nhập của nhóm</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Dòng Tổng / Bình quân cuối bảng</label>
+            <select id="pdfAvgMode" class="input" onchange="refreshSurveyPdfPlan(false)">
+              <option value="weighted">Bình quân gia quyền theo Diện tích</option>
+              <option value="simple">Trung bình cộng các lô (như AVERAGE Excel)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:9px;">
+          <label class="toggle-pill" style="font-size:12px;">
+            <input type="checkbox" id="pdfSplitByOrg" checked onchange="refreshSurveyPdfPlan()">
+            Tách trang theo từng Nông trường / Đội
+          </label>
+          <label class="toggle-pill" style="font-size:12px;">
+            <input type="checkbox" id="pdfAutoHistory" checked onchange="refreshSurveyPdfPlan(false)">
+            Vẽ kèm lịch sử nền trên sơ đồ miệng cạo
+          </label>
+          <label class="toggle-pill" style="font-size:12px;">
+            <input type="checkbox" id="pdfIncludeNotes" onchange="refreshSurveyPdfPlan(false)">
+            Tự chèn ghi chú hiện trường (nếu có)
+          </label>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); margin-top:7px;">
+          * Luôn tự động: xếp theo <b>thứ tự bảng cạo</b> (Úp HO → Ngửa BI-2/BI-1/BO-2/BO-1, tầng cao→thấp) • <b>tách trang nếu khác Năm dự kiến tái canh</b> (xếp năm nhỏ trước → lớn sau) • <b>tách trang nếu khác Tuổi cạo</b> • tự ngắt tiếp trang mới khi 1 chế độ vượt quá 21 lô.
+        </div>
+      </div>
+
+      <!-- Live Plan Summary -->
+      <div id="pdfPlanSummary" class="pdf-summary-box"></div>
+
+      <!-- Collapsible Visual Preview Stage -->
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <button id="btnTogglePdfPreview" type="button" class="btn btn-sm" onclick="toggleSurveyPdfPreview()">👁 Xem trước các trang phiếu</button>
+        <span style="font-size:11.5px; color:var(--muted);">Khổ giấy: <b>A4 Ngang (Landscape)</b> • Chuẩn mẫu Viện Nghiên cứu Cao su VN</span>
+      </div>
+      <div id="pdfPreviewStage" class="pdf-preview-stage"></div>
+    </div>
+    <div class="modal-footer" style="flex-wrap:wrap; gap:8px;">
+      <button type="button" class="btn" onclick="closeModal('modalSurveyPdf')">Đóng</button>
+      <button type="button" class="btn btn-primary" onclick="printSurveyPdfVector()" title="Mở hộp thoại In / Lưu PDF Vector trực tiếp từ trình duyệt">In / Lưu PDF Vector</button>
+      <button id="btnDownloadSurveyPdf" type="button" class="btn btn-danger" onclick="downloadSurveyPdfDirect()">Tải file PDF ngay</button>
+    </div>
+  </div>
+</div>
+
+<div id="pdfPrintContainer" aria-hidden="true"></div>
 
 <div id="toastWrap" class="toast-wrap"></div>
 
@@ -13046,7 +13425,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v37)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v38)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
@@ -13149,6 +13528,1089 @@ window.addEventListener('offline', () => {
   updateOnlineOfflineUI();
   showToast('Đã chuyển sang chế độ Offline — dữ liệu & GPS vẫn dùng bình thường.', 'info');
 });
+
+
+/* =========================================================================
+   13. SURVEY FORM PDF EXPORT (PHIẾU KHẢO SÁT - KHUYẾN CÁO CHẾ ĐỘ KHAI THÁC)
+   ========================================================================= */
+const SURVEY_ROWS_PER_PAGE = 21;
+const SURVEY_HEADER_L1 = 'VIỆN NGHIÊN CỨU CAO SU VIỆT NAM';
+const SURVEY_HEADER_L2 = 'TRUNG TÂM ỨNG DỤNG NÔNG NGHIỆP CÔNG NGHỆ CAO & CHUYỂN GIAO KỸ THUẬT';
+const SURVEY_HEADER_L3 = 'PHÒNG NGHIÊN CỨU SINH LÝ KHAI THÁC';
+
+let _surveyPdfPagesCache = [];
+let _surveyPdfPreviewOpen = false;
+
+function formatSurveyFarmTeam(nt, to) {
+  const sNt = toStr(nt);
+  const sTo = toStr(to);
+  if (sNt && sTo) {
+    const toLabel = /^(?:đội|doi|tổ|to|kv|khu)/i.test(sTo) ? sTo : `Đội ${sTo}`;
+    return `${sNt} - ${toLabel}`;
+  }
+  if (sNt) return sNt;
+  if (sTo) return /^(?:đội|doi|tổ|to|kv|khu)/i.test(sTo) ? sTo : `Đội ${sTo}`;
+  return '';
+}
+
+function saveSurveyorPref(val) {
+  try { localStorage.setItem('vc_surveyor_name', toStr(val)); } catch (_) {}
+}
+
+function fillSurveyPdfToday() {
+  const el = document.getElementById('pdfSurveyDate');
+  if (!el) return;
+  el.value = fmtDateVN(new Date().toISOString());
+  refreshSurveyPdfPlan(false);
+}
+
+function openSurveyPdfModal() {
+  if (!state.lots.length) {
+    showToast('Chưa có dữ liệu vườn cây để xuất phiếu.', 'error');
+    return;
+  }
+  _surveyPdfPreviewOpen = false;
+  document.getElementById('pdfPreviewStage')?.classList.remove('open');
+  const prevBtn = document.getElementById('btnTogglePdfPreview');
+  if (prevBtn) prevBtn.textContent = '👁 Xem trước các trang phiếu';
+
+  // Default year in title = current calendar year (2026, 2027, 2028...)
+  const yrInp = document.getElementById('pdfTitleYear');
+  if (yrInp) yrInp.value = String(new Date().getFullYear());
+
+  // Restore saved surveyor name if any
+  const survInp = document.getElementById('pdfSurveyor');
+  if (survInp && !toStr(survInp.value)) {
+    try {
+      const saved = localStorage.getItem('vc_surveyor_name');
+      if (saved) survInp.value = saved;
+    } catch (_) {}
+  }
+
+  // Populate reference tapping year select
+  const allYears = getSortedYearlyTappingColumns(state.lots);
+  const refSel = document.getElementById('pdfRefTapYear');
+  if (refSel) {
+    const opts = ['<option value="latest">Năm bảng cạo mới nhất của từng lô</option>'];
+    allYears.slice().reverse().forEach(y => {
+      opts.push(`<option value="${escHtml(y)}">Năm ${escHtml(y)}</option>`);
+    });
+    refSel.innerHTML = opts.join('');
+    if (state.dashTapYear && allYears.includes(state.dashTapYear)) {
+      refSel.value = state.dashTapYear;
+    } else if (allYears.length) {
+      refSel.value = allYears[allYears.length - 1];
+    } else {
+      refSel.value = 'latest';
+    }
+  }
+
+  // Sync auto-history checkbox with Dashboard tapping toggle
+  const autoHistEl = document.getElementById('pdfAutoHistory');
+  const dashHistEl = document.getElementById('optTappingAutoHistory');
+  if (autoHistEl && dashHistEl) autoHistEl.checked = dashHistEl.checked;
+
+  // Scope mode defaults to current filtered list
+  const scopeSel = document.getElementById('pdfScopeMode');
+  if (scopeSel) scopeSel.value = 'filtered';
+  document.getElementById('pdfPickOrgRow').style.display = 'none';
+
+  // Populate org picker dropdowns in case user switches to "pick"
+  populatePdfOrgPickers();
+
+  // Auto-fill Công ty & Nông trường/Đội from current filtered lots
+  autoFillPdfOrgHeaderInputs();
+  refreshSurveyPdfPlan();
+  openModal('modalSurveyPdf');
+}
+
+function populatePdfOrgPickers() {
+  const coSel = document.getElementById('pdfPickCo');
+  if (!coSel) return;
+  const cos = [...new Set(state.lots.map(r => toStr(r.cong_ty)).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+  coSel.innerHTML = '<option value="">Tất cả Công ty</option>' + cos.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+  if (state.dashFilters.cong_ty && state.dashFilters.cong_ty.length === 1 && cos.includes(state.dashFilters.cong_ty[0])) {
+    coSel.value = state.dashFilters.cong_ty[0];
+  }
+  onPdfPickOrgChange('co', false);
+}
+
+function onPdfPickOrgChange(level, doRefresh = true) {
+  const coVal = document.getElementById('pdfPickCo')?.value || '';
+  const ntSel = document.getElementById('pdfPickNt');
+  const toSel = document.getElementById('pdfPickTo');
+  if (!ntSel || !toSel) return;
+
+  if (level === 'co') {
+    const prevNt = ntSel.value;
+    const rowsCo = coVal ? state.lots.filter(r => toStr(r.cong_ty) === coVal) : state.lots;
+    const nts = [...new Set(rowsCo.map(r => toStr(r.nong_truong)).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    ntSel.innerHTML = '<option value="">Tất cả Nông trường</option>' + nts.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('');
+    if (prevNt && nts.includes(prevNt)) ntSel.value = prevNt;
+    else if (state.dashFilters.nong_truong && state.dashFilters.nong_truong.length === 1 && nts.includes(state.dashFilters.nong_truong[0])) {
+      ntSel.value = state.dashFilters.nong_truong[0];
+    }
+  }
+  if (level === 'co' || level === 'nt') {
+    const ntVal = ntSel.value || '';
+    const prevTo = toSel.value;
+    const rowsNt = state.lots.filter(r => (!coVal || toStr(r.cong_ty) === coVal) && (!ntVal || toStr(r.nong_truong) === ntVal));
+    const tos = [...new Set(rowsNt.map(r => toStr(r.to_khu_vuc)).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+    toSel.innerHTML = '<option value="">Tất cả Tổ / Đội</option>' + tos.map(t => `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join('');
+    if (prevTo && tos.includes(prevTo)) toSel.value = prevTo;
+    else if (state.dashFilters.to_khu_vuc && state.dashFilters.to_khu_vuc.length === 1 && tos.includes(state.dashFilters.to_khu_vuc[0])) {
+      toSel.value = state.dashFilters.to_khu_vuc[0];
+    }
+  }
+  if (doRefresh) {
+    autoFillPdfOrgHeaderInputs();
+    refreshSurveyPdfPlan();
+  }
+}
+
+function getSurveyPdfSourceLots() {
+  const mode = document.getElementById('pdfScopeMode')?.value || 'filtered';
+  if (mode === 'all') return state.lots.slice();
+  if (mode === 'pick') {
+    const co = document.getElementById('pdfPickCo')?.value || '';
+    const nt = document.getElementById('pdfPickNt')?.value || '';
+    const to = document.getElementById('pdfPickTo')?.value || '';
+    return state.lots.filter(r =>
+      (!co || toStr(r.cong_ty) === co) &&
+      (!nt || toStr(r.nong_truong) === nt) &&
+      (!to || toStr(r.to_khu_vuc) === to)
+    );
+  }
+  return getDashTargetLots();
+}
+
+function autoFillPdfOrgHeaderInputs() {
+  const lots = getSurveyPdfSourceLots();
+  const coInp = document.getElementById('pdfCompany');
+  const ftInp = document.getElementById('pdfFarmTeam');
+  if (!coInp || !ftInp) return;
+
+  const cos = [...new Set(lots.map(r => toStr(r.cong_ty)).filter(Boolean))];
+  const nts = [...new Set(lots.map(r => toStr(r.nong_truong)).filter(Boolean))];
+  const tos = [...new Set(lots.map(r => toStr(r.to_khu_vuc)).filter(Boolean))];
+
+  coInp.value = cos.length === 1 ? cos[0] : '';
+  if (nts.length === 1 && tos.length === 1) {
+    ftInp.value = formatSurveyFarmTeam(nts[0], tos[0]);
+  } else if (nts.length === 1 && tos.length === 0) {
+    ftInp.value = nts[0];
+  } else if (nts.length === 1 && tos.length > 1) {
+    ftInp.value = '';
+  } else if (nts.length === 0 && tos.length === 1) {
+    ftInp.value = formatSurveyFarmTeam('', tos[0]);
+  } else {
+    ftInp.value = '';
+  }
+}
+
+function onPdfScopeModeChange() {
+  const mode = document.getElementById('pdfScopeMode')?.value || 'filtered';
+  const pickRow = document.getElementById('pdfPickOrgRow');
+  if (pickRow) pickRow.style.display = mode === 'pick' ? 'grid' : 'none';
+  if (mode === 'pick') populatePdfOrgPickers();
+  autoFillPdfOrgHeaderInputs();
+  refreshSurveyPdfPlan();
+}
+
+function getLotRegimeInfoForSurvey(lot, refTapYear) {
+  const bcn = (lot && lot.bang_cao_nam && typeof lot.bang_cao_nam === 'object') ? lot.bang_cao_nam : {};
+  const validYears = Object.keys(bcn)
+    .filter(y => /^(?:19|20)\d{2}$/.test(String(y)) && toStr(bcn[y]) && toStr(bcn[y]) !== '-')
+    .sort((a, b) => Number(a) - Number(b));
+
+  let chosenYear = '';
+  let chosenVal = '';
+  if (refTapYear && refTapYear !== 'latest') {
+    chosenYear = String(refTapYear);
+    chosenVal = toStr(bcn[chosenYear]);
+  } else if (validYears.length) {
+    chosenYear = validYears[validYears.length - 1];
+    chosenVal = toStr(bcn[chosenYear]);
+  }
+
+  const canonical = chosenVal ? getCanonicalTappingSig(chosenVal) : '';
+  const groupRegimeKey = chosenVal
+    ? `${chosenYear}|${canonical || chosenVal.toUpperCase()}`
+    : '__EMPTY__';
+  const sortLabel = chosenVal || '(Trống)';
+  const displaySingle = chosenVal
+    ? (chosenYear ? `${chosenYear}: ${chosenVal}` : chosenVal)
+    : '(Chưa thiết kế bảng cạo)';
+
+  const yearMapForDiagram = {};
+  if (refTapYear && refTapYear !== 'latest') {
+    if (chosenVal) {
+      validYears.forEach(y => {
+        if (Number(y) <= Number(chosenYear)) yearMapForDiagram[y] = toStr(bcn[y]);
+      });
+      yearMapForDiagram[chosenYear] = chosenVal;
+    }
+  } else {
+    validYears.forEach(y => { yearMapForDiagram[y] = toStr(bcn[y]); });
+  }
+
+  const allYearsLines = validYears.map(y => `${y}: ${toStr(bcn[y])}`);
+  return {
+    chosenYear,
+    chosenVal,
+    groupRegimeKey,
+    sortLabel,
+    displaySingle,
+    allYearsLines,
+    yearMapForDiagram,
+    customHistory: !!lot.custom_history
+  };
+}
+
+function calcSurveyGroupTotals(lots, avgMode = 'weighted') {
+  let sumArea = 0;
+  let sumTrees = 0;
+  let sumProd = 0;
+  let sumMatDoW = 0, sumMatDoArea = 0;
+  let sumMatDoSimple = 0, cntMatDo = 0;
+  let sumKgCaySimple = 0, cntKgCay = 0;
+  let sumKgHaSimple = 0, cntKgHa = 0;
+  let sumKgHaW = 0, sumKgHaArea = 0;
+
+  lots.forEach(r => {
+    const dt = toNum(r.dien_tich) || 0;
+    const md = toNum(r.mat_do);
+    const cc = toNum(r.cay_cao);
+    const kc = toNum(r.kg_cay);
+    const kh = toNum(r.kg_ha);
+    const sl = toNum(r.san_luong);
+
+    sumArea += dt;
+    if (cc !== null && cc > 0) sumTrees += cc;
+    if (sl !== null && sl > 0) sumProd += sl;
+
+    if (md !== null) {
+      sumMatDoSimple += md; cntMatDo++;
+      if (dt > 0) { sumMatDoW += md * dt; sumMatDoArea += dt; }
+    }
+    if (kc !== null) { sumKgCaySimple += kc; cntKgCay++; }
+    if (kh !== null) {
+      sumKgHaSimple += kh; cntKgHa++;
+      if (dt > 0) { sumKgHaW += kh * dt; sumKgHaArea += dt; }
+    }
+  });
+
+  let avgMatDo = null, avgKgCay = null, avgKgHa = null;
+  if (avgMode === 'simple') {
+    avgMatDo = cntMatDo > 0 ? Math.round(sumMatDoSimple / cntMatDo) : null;
+    avgKgCay = cntKgCay > 0 ? (sumKgCaySimple / cntKgCay) : null;
+    avgKgHa = cntKgHa > 0 ? Math.round(sumKgHaSimple / cntKgHa) : null;
+  } else {
+    if (sumArea > 0 && sumTrees > 0) avgMatDo = Math.round(sumTrees / sumArea);
+    else if (sumMatDoArea > 0) avgMatDo = Math.round(sumMatDoW / sumMatDoArea);
+    else if (cntMatDo > 0) avgMatDo = Math.round(sumMatDoSimple / cntMatDo);
+
+    if (sumTrees > 0 && sumProd > 0) avgKgCay = sumProd / sumTrees;
+    else if (cntKgCay > 0) avgKgCay = sumKgCaySimple / cntKgCay;
+
+    if (sumArea > 0 && sumProd > 0) avgKgHa = Math.round(sumProd / sumArea);
+    else if (sumKgHaArea > 0) avgKgHa = Math.round(sumKgHaW / sumKgHaArea);
+    else if (cntKgHa > 0) avgKgHa = Math.round(sumKgHaSimple / cntKgHa);
+  }
+
+  return {
+    area: sumArea,
+    matDo: avgMatDo,
+    kgCay: avgKgCay,
+    kgHa: avgKgHa
+  };
+}
+
+function getFieldNotesForLots(lots) {
+  if (!state.notes || !state.notes.length || !lots || !lots.length) return [];
+  const keySet = new Set(lots.map(r => `${toStr(r.cong_ty).toLowerCase()}|${toStr(r.nong_truong).toLowerCase()}|${toStr(r.ten_lo).toLowerCase()}`));
+  const found = [];
+  state.notes.forEach(n => {
+    const k = `${toStr(n.cong_ty).toLowerCase()}|${toStr(n.nong_truong).toLowerCase()}|${toStr(n.ten_lo).toLowerCase()}`;
+    if (keySet.has(k) && toStr(n.ghi_chu)) {
+      const prefix = n.ten_lo ? `Lô ${n.ten_lo}: ` : '';
+      found.push(prefix + toStr(n.ghi_chu));
+    }
+  });
+  return found;
+}
+
+function buildSurveyPdfPages() {
+  const lots = getSurveyPdfSourceLots();
+  const refTapYear = document.getElementById('pdfRefTapYear')?.value || 'latest';
+  const splitByOrg = document.getElementById('pdfSplitByOrg')?.checked ?? true;
+  const autoHistory = document.getElementById('pdfAutoHistory')?.checked ?? true;
+  const includeNotes = document.getElementById('pdfIncludeNotes')?.checked ?? false;
+  const regimeTextMode = document.getElementById('pdfRegimeTextMode')?.value || 'ref_only';
+  const avgMode = document.getElementById('pdfAvgMode')?.value || 'weighted';
+  const titleYear = toNum(document.getElementById('pdfTitleYear')?.value) || new Date().getFullYear();
+  const manualCo = toStr(document.getElementById('pdfCompany')?.value);
+  const manualFarmTeam = toStr(document.getElementById('pdfFarmTeam')?.value);
+  const surveyDate = toStr(document.getElementById('pdfSurveyDate')?.value);
+  const surveyor = toStr(document.getElementById('pdfSurveyor')?.value);
+
+  const groupMap = new Map();
+  lots.forEach(lot => {
+    const reg = getLotRegimeInfoForSurvey(lot, refTapYear);
+    const tcKey = (lot.tuoi_cao !== null && lot.tuoi_cao !== undefined && lot.tuoi_cao !== '') ? Number(lot.tuoi_cao) : null;
+    const namTcKey = (lot.nam_tc !== null && lot.nam_tc !== undefined && lot.nam_tc >= 1990 && lot.nam_tc <= 2150) ? Number(lot.nam_tc) : null;
+    const orgCo = toStr(lot.cong_ty);
+    const orgNt = toStr(lot.nong_truong);
+    const orgTo = toStr(lot.to_khu_vuc);
+    const orgKey = splitByOrg ? `${orgCo}||${orgNt}||${orgTo}` : 'ALL';
+
+    const gKey = `${orgKey}###${reg.groupRegimeKey}###${namTcKey === null ? 'NONE' : namTcKey}###${tcKey === null ? 'NONE' : tcKey}`;
+    if (!groupMap.has(gKey)) {
+      groupMap.set(gKey, {
+        orgCo,
+        orgNt,
+        orgTo,
+        reg,
+        namTc: namTcKey,
+        tuoiCao: tcKey,
+        lots: []
+      });
+    }
+    groupMap.get(gKey).lots.push(lot);
+  });
+
+  // Sort groups strictly per user specification:
+  // 1. Org (Công ty -> Nông trường -> Tổ/Đội) when splitByOrg
+  // 2. Tapping Panel Order (compareTappingPanelLabels: Úp HO .3->.1 S/2->S/4, Ngửa BI-2->BI-1->BO-2->BO-1 .7->.1 S/2->S/4)
+  // 3. Năm dự kiến tái canh: smallest first -> largest after, blank last
+  // 4. Tuổi cạo: smallest first -> largest after, blank last
+  const groups = Array.from(groupMap.values()).sort((a, b) => {
+    if (splitByOrg) {
+      let c = a.orgCo.localeCompare(b.orgCo, 'vi', { numeric: true });
+      if (c !== 0) return c;
+      c = a.orgNt.localeCompare(b.orgNt, 'vi', { numeric: true });
+      if (c !== 0) return c;
+      c = a.orgTo.localeCompare(b.orgTo, 'vi', { numeric: true });
+      if (c !== 0) return c;
+    }
+    const rCmp = compareTappingPanelLabels(a.reg.sortLabel, b.reg.sortLabel);
+    if (rCmp !== 0) return rCmp;
+
+    // Năm dự kiến tái canh: nhỏ trước -> lớn sau, trống xếp sau
+    if (a.namTc !== b.namTc) {
+      if (a.namTc === null) return 1;
+      if (b.namTc === null) return -1;
+      return a.namTc - b.namTc;
+    }
+
+    // Tuổi cạo: nhỏ trước -> lớn sau, trống xếp sau
+    if (a.tuoiCao !== b.tuoiCao) {
+      if (a.tuoiCao === null) return 1;
+      if (b.tuoiCao === null) return -1;
+      return a.tuoiCao - b.tuoiCao;
+    }
+    return a.reg.displaySingle.localeCompare(b.reg.displaySingle, 'vi', { numeric: true });
+  });
+
+  // Paginate each group into A4 landscape pages (21 rows max per page)
+  const pages = [];
+  groups.forEach(grp => {
+    grp.lots.sort((x, y) => toStr(x.ten_lo).localeCompare(toStr(y.ten_lo), 'vi', { numeric: true }));
+
+    // Build SVG entries for this group (use the first lot's tapping yearMap, honoring pdfAutoHistory)
+    const sampleLot = grp.lots[0];
+    const bcn = grp.reg.yearMapForDiagram || {};
+    const yrs = Object.keys(bcn).filter(y => toStr(bcn[y]) && toStr(bcn[y]) !== '-').sort((a, b) => Number(a) - Number(b));
+    const userEntries = [];
+    yrs.forEach(y => parseTappingNotation(bcn[y], y, false).forEach(p => userEntries.push(p)));
+    const useAuto = autoHistory && !grp.reg.customHistory;
+    const priorEntries = (useAuto && userEntries.length) ? buildInferredPriorHistory(userEntries) : [];
+    const diagramEntries = [...priorEntries, ...userEntries];
+
+    // Regime text for right column
+    let regimeText = grp.reg.displaySingle;
+    if (regimeTextMode === 'all_years' && grp.reg.allYearsLines.length) {
+      regimeText = grp.reg.allYearsLines.join('\n');
+    }
+
+    // Header Công ty & Nông trường/Đội for this group
+    const cosInGrp = [...new Set(grp.lots.map(r => toStr(r.cong_ty)).filter(Boolean))];
+    const ntsInGrp = [...new Set(grp.lots.map(r => toStr(r.nong_truong)).filter(Boolean))];
+    const tosInGrp = [...new Set(grp.lots.map(r => toStr(r.to_khu_vuc)).filter(Boolean))];
+
+    const pageCompany = manualCo || (cosInGrp.length === 1 ? cosInGrp[0] : (cosInGrp.length > 1 ? cosInGrp.join(', ') : ''));
+    let pageFarmTeam = manualFarmTeam;
+    if (!pageFarmTeam) {
+      if (ntsInGrp.length === 1 && tosInGrp.length === 1) pageFarmTeam = formatSurveyFarmTeam(ntsInGrp[0], tosInGrp[0]);
+      else if (ntsInGrp.length === 1) pageFarmTeam = ntsInGrp[0];
+      else if (tosInGrp.length === 1) pageFarmTeam = formatSurveyFarmTeam('', tosInGrp[0]);
+      else if (ntsInGrp.length > 1) pageFarmTeam = ntsInGrp.join(', ');
+    }
+
+    const totalParts = Math.max(1, Math.ceil(grp.lots.length / SURVEY_ROWS_PER_PAGE));
+    const groupTotals = calcSurveyGroupTotals(grp.lots, avgMode);
+
+    for (let partIdx = 0; partIdx < totalParts; partIdx++) {
+      const slice = grp.lots.slice(partIdx * SURVEY_ROWS_PER_PAGE, (partIdx + 1) * SURVEY_ROWS_PER_PAGE);
+      const isLastPart = (partIdx === totalParts - 1);
+      const pageTotals = isLastPart ? groupTotals : calcSurveyGroupTotals(slice, avgMode);
+      const noteLines = includeNotes ? getFieldNotesForLots(slice) : [];
+
+      pages.push({
+        titleYear,
+        company: pageCompany,
+        farmTeam: pageFarmTeam,
+        surveyDate,
+        surveyor,
+        lots: slice,
+        totalGroupLots: grp.lots.length,
+        partIndex: partIdx + 1,
+        totalParts,
+        isLastPart,
+        totals: pageTotals,
+        regimeLabel: grp.reg.displaySingle,
+        regimeText,
+        namTc: grp.namTc,
+        tuoiCao: grp.tuoiCao,
+        diagramEntries,
+        noteLines
+      });
+    }
+  });
+
+  return { lots, groups, pages };
+}
+
+function refreshSurveyPdfPlan(updateBadge = true) {
+  const plan = buildSurveyPdfPages();
+  _surveyPdfPagesCache = plan.pages;
+
+  const badge = document.getElementById('pdfScopeBadge');
+  if (badge) badge.textContent = `${fmtNum(plan.lots.length)} lô`;
+
+  const sumBox = document.getElementById('pdfPlanSummary');
+  if (sumBox) {
+    if (!plan.lots.length) {
+      sumBox.innerHTML = '<b>Không có lô nào</b> trong phạm vi đã chọn để xuất phiếu.';
+    } else {
+      const rowsHtml = plan.groups.map((g, idx) => {
+        const subPages = Math.ceil(g.lots.length / SURVEY_ROWS_PER_PAGE);
+        const orgTag = [g.orgNt, g.orgTo ? `Đội ${g.orgTo}` : ''].filter(Boolean).join(' • ');
+        const tcTag = g.tuoiCao !== null ? `Tuổi ${g.tuoiCao}` : 'Chưa có tuổi';
+        const ntcTag = g.namTc !== null ? `TC ${g.namTc}` : '';
+        return `<div class="pdf-group-row">
+          <span><b>${idx + 1}.</b> ${escHtml(g.reg.displaySingle)} • ${escHtml(tcTag)}${ntcTag ? ` • <b>${escHtml(ntcTag)}</b>` : ''}${orgTag ? ` <span style="color:var(--muted);">(${escHtml(orgTag)})</span>` : ''}</span>
+          <span class="tag tag-blue">${fmtNum(g.lots.length)} lô • ${subPages} trang</span>
+        </div>`;
+      }).join('');
+      sumBox.innerHTML = `
+        <div>Dự kiến xuất <b>${fmtNum(plan.pages.length)} trang A4 ngang</b> cho <b>${fmtNum(plan.lots.length)} lô</b> (chia thành <b>${fmtNum(plan.groups.length)} nhóm chế độ / tuổi cạo / năm tái canh</b>):</div>
+        <div class="pdf-group-list">${rowsHtml}</div>
+      `;
+    }
+  }
+
+  if (_surveyPdfPreviewOpen) {
+    renderSurveyPdfPreviewStage();
+  }
+}
+
+function formatSurveyVal(val, decimals = 0) {
+  if (val === null || val === undefined || val === '' || isNaN(val)) return '';
+  if (decimals === 0) return Math.round(val).toLocaleString('vi-VN');
+  const s = Number(val).toFixed(decimals);
+  // Keep clean Vietnamese comma decimal (trim trailing .0 for kg/cây summary if integer, keep 2 decimals for area)
+  return s.replace('.', ',');
+}
+
+function buildSurveySheetHtml(page, pageNum, totalPages) {
+  const totalRowCount = SURVEY_ROWS_PER_PAGE + 1; // 21 lot rows + 1 summary row
+  const svgHtml = page.diagramEntries.length
+    ? renderTappingSVG(page.diagramEntries, -1, 'void')
+    : '<div style="font-size:11px; color:#666; padding:12px;">(Chưa có bảng cạo)</div>';
+
+  let rowsHtml = '';
+  for (let i = 0; i < SURVEY_ROWS_PER_PAGE; i++) {
+    const r = page.lots[i];
+    const mergeCols = (i === 0)
+      ? `<td class="sv-diagram-cell" rowspan="${totalRowCount}">${svgHtml}</td><td class="sv-regime-cell" rowspan="${totalRowCount}">${escHtml(page.regimeText)}</td>`
+      : '';
+    if (r) {
+      rowsHtml += `<tr>
+        <td>${escHtml(r.ten_lo)}</td>
+        <td>${escHtml(r.giong)}</td>
+        <td>${r.tuoi_cao !== null && r.tuoi_cao !== undefined ? escHtml(String(r.tuoi_cao)) : ''}</td>
+        <td>${r.dien_tich !== null ? formatSurveyVal(r.dien_tich, 2) : ''}</td>
+        <td>${r.mat_do !== null ? formatSurveyVal(r.mat_do, 0) : ''}</td>
+        <td>${r.kg_cay !== null ? formatSurveyVal(r.kg_cay, 1) : ''}</td>
+        <td>${r.kg_ha !== null ? formatSurveyVal(r.kg_ha, 1) : ''}</td>
+        <td>${r.nam_tc !== null && r.nam_tc >= 1990 ? escHtml(String(r.nam_tc)) : ''}</td>
+        ${mergeCols}
+      </tr>`;
+    } else {
+      rowsHtml += `<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>${mergeCols}</tr>`;
+    }
+  }
+
+  const t = page.totals;
+  const partLabel = page.totalParts > 1
+    ? (page.isLastPart ? `Tổng (${page.partIndex}/${page.totalParts})` : `Tr.${page.partIndex}/${page.totalParts}`)
+    : '';
+  const kgCayStr = t.kgCay !== null ? Number(t.kgCay.toFixed(1)).toString().replace('.', ',') : '';
+
+  rowsHtml += `<tr class="sv-sum-row">
+    <td style="font-size:11px; font-weight:700;">${escHtml(partLabel)}</td>
+    <td></td>
+    <td></td>
+    <td>${t.area > 0 ? formatSurveyVal(t.area, 2) : ''}</td>
+    <td>${t.matDo !== null ? formatSurveyVal(t.matDo, 0) : ''}</td>
+    <td>${kgCayStr}</td>
+    <td>${t.kgHa !== null ? formatSurveyVal(t.kgHa, 0) : ''}</td>
+    <td></td>
+  </tr>`;
+
+  const statusLine2 = page.noteLines[0] || '';
+  const statusLine3 = page.noteLines[1] || '';
+  const statusLine4 = page.noteLines.slice(2).join(' | ') || '';
+
+  return `<div class="survey-sheet">
+    <div class="survey-sheet-hdr">
+      <div class="sh-l1">${SURVEY_HEADER_L1}</div>
+      <div class="sh-l2">${SURVEY_HEADER_L2}</div>
+      <div class="sh-l3">${SURVEY_HEADER_L3}</div>
+      <div class="sh-title">PHIẾU KHẢO SÁT - KHUYẾN CÁO CHẾ ĐỘ KHAI THÁC NĂM ${escHtml(String(page.titleYear))}</div>
+    </div>
+    <div class="survey-meta-grid">
+      <div class="survey-meta-item"><b>Công ty:</b> ${escHtml(page.company)}</div>
+      <div class="survey-meta-item"><b>Ngày khảo sát:</b> ${escHtml(page.surveyDate)}</div>
+      <div class="survey-meta-item"><b>Nông trường/Đội:</b> ${escHtml(page.farmTeam)}</div>
+      <div class="survey-meta-item"><b>Người khảo sát:</b> ${escHtml(page.surveyor)}</div>
+    </div>
+    <table class="survey-table">
+      <colgroup>
+        <col style="width:6.2%">
+        <col style="width:6.8%">
+        <col style="width:5.6%">
+        <col style="width:7.4%">
+        <col style="width:7.4%">
+        <col style="width:5.4%">
+        <col style="width:6.0%">
+        <col style="width:7.6%">
+        <col style="width:21.1%">
+        <col style="width:26.5%">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Nhóm<br>lô</th>
+          <th>DVT</th>
+          <th>Tuổi cạo</th>
+          <th>Diện tích<br>(ha)</th>
+          <th>Mật độ<br>(cây/ha)</th>
+          <th>Kg/cây</th>
+          <th>Kg/ha</th>
+          <th>Năm dự kiến<br>tái canh</th>
+          <th>Vị trí miệng cạo</th>
+          <th>Chế độ khai thác</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <div class="survey-status-box">
+      <div class="survey-status-line"><span class="survey-status-title">HIỆN TRẠNG VƯỜN CÂY:</span></div>
+      <div class="survey-status-line">${escHtml(statusLine2)}</div>
+      <div class="survey-status-line">${escHtml(statusLine3)}</div>
+      <div class="survey-status-line">${escHtml(statusLine4)}</div>
+    </div>
+    ${totalPages > 1 ? `<div class="survey-page-foot"><span>${escHtml(page.company)}${page.farmTeam ? ` — ${escHtml(page.farmTeam)}` : ''}</span><span>Trang ${pageNum} / ${totalPages}</span></div>` : ''}
+  </div>`;
+}
+
+function renderSurveyPdfPreviewStage() {
+  const stage = document.getElementById('pdfPreviewStage');
+  if (!stage) return;
+  if (!_surveyPdfPagesCache.length) {
+    stage.innerHTML = '<div style="text-align:center; padding:16px; color:var(--muted);">Không có trang nào để xem trước.</div>';
+    return;
+  }
+  const maxPreview = 12;
+  const subset = _surveyPdfPagesCache.slice(0, maxPreview);
+  const noteMore = _surveyPdfPagesCache.length > maxPreview
+    ? `<div style="text-align:center; font-size:12px; color:#475569; padding:4px;">Đang xem trước ${maxPreview}/${_surveyPdfPagesCache.length} trang đầu tiên — file PDF tải về sẽ chứa đầy đủ toàn bộ ${_surveyPdfPagesCache.length} trang.</div>`
+    : '';
+  stage.innerHTML = noteMore + subset.map((p, idx) =>
+    `<div class="pdf-preview-scaler">${buildSurveySheetHtml(p, idx + 1, _surveyPdfPagesCache.length)}</div>`
+  ).join('');
+}
+
+function toggleSurveyPdfPreview() {
+  _surveyPdfPreviewOpen = !_surveyPdfPreviewOpen;
+  const stage = document.getElementById('pdfPreviewStage');
+  const btn = document.getElementById('btnTogglePdfPreview');
+  if (stage) stage.classList.toggle('open', _surveyPdfPreviewOpen);
+  if (btn) btn.textContent = _surveyPdfPreviewOpen ? 'Ẩn xem trước ▴' : '👁 Xem trước các trang phiếu';
+  if (_surveyPdfPreviewOpen) renderSurveyPdfPreviewStage();
+}
+
+function buildSurveyPdfFilename(pages) {
+  const yr = pages[0]?.titleYear || new Date().getFullYear();
+  const co = toStr(document.getElementById('pdfCompany')?.value) || (pages.length === 1 ? pages[0].company : '');
+  const ft = toStr(document.getElementById('pdfFarmTeam')?.value) || (pages.length === 1 ? pages[0].farmTeam : '');
+  const slug = s => toStr(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const parts = ['Phieu_Khao_Sat_Vo_Cao', String(yr)];
+  if (co) parts.push(slug(co).slice(0, 26));
+  if (ft) parts.push(slug(ft).slice(0, 24));
+  return parts.filter(Boolean).join('_') + '.pdf';
+}
+
+/* ---------- PATH B: VECTOR PRINT / BROWSER SAVE AS PDF ---------- */
+function printSurveyPdfVector() {
+  refreshSurveyPdfPlan(false);
+  if (!_surveyPdfPagesCache.length) {
+    showToast('Không có dữ liệu lô nào để in/xuất PDF.', 'error');
+    return;
+  }
+  const container = document.getElementById('pdfPrintContainer');
+  if (!container) return;
+  container.innerHTML = _surveyPdfPagesCache.map((p, idx) =>
+    buildSurveySheetHtml(p, idx + 1, _surveyPdfPagesCache.length)
+  ).join('');
+
+  const prevTitle = document.title;
+  document.title = buildSurveyPdfFilename(_surveyPdfPagesCache).replace(/\.pdf$/i, '');
+  document.body.classList.add('printing-pdf');
+
+  const cleanup = () => {
+    document.body.classList.remove('printing-pdf');
+    document.title = prevTitle;
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(() => {
+    window.print();
+    // Safety fallback cleanup for browsers that don't fire afterprint reliably
+    setTimeout(cleanup, 1500);
+  }, 80);
+}
+
+/* ---------- PATH A: DIRECT 100%-OFFLINE MULTI-PAGE .PDF FILE DOWNLOAD ---------- */
+function svgStringToImage(svgStr) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = err => reject(err);
+    const encoded = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    img.src = encoded;
+  });
+}
+
+function wrapCanvasTextLines(ctx, text, maxW) {
+  const paragraphs = String(text ?? '').split('\n');
+  const lines = [];
+  paragraphs.forEach(para => {
+    if (!para.trim()) { lines.push(''); return; }
+    const words = para.split(/\s+/);
+    let cur = '';
+    words.forEach(w => {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = w;
+      } else {
+        cur = test;
+      }
+    });
+    if (cur) lines.push(cur);
+  });
+  return lines;
+}
+
+function drawCanvasTextFit(ctx, text, x, y, maxW, align = 'center') {
+  const s = String(text ?? '');
+  if (!s) return;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y, maxW);
+}
+
+async function renderSurveyPageToJpegBytes(page, pageNum, totalPages) {
+  const CW = 2338; // 297mm @ 200 DPI
+  const CH = 1654; // 210mm @ 200 DPI
+  const canvas = document.createElement('canvas');
+  canvas.width = CW;
+  canvas.height = CH;
+  const ctx = canvas.getContext('2d');
+
+  // Crisp white page background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, CW, CH);
+
+  const ml = 62, mr = 62, mt = 44;
+  const W = CW - ml - mr;
+  const serif = '"Times New Roman", Times, Georgia, serif';
+
+  // 1. Official Institute Header
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  let y = mt + 24;
+  ctx.font = `400 27px ${serif}`;
+  ctx.fillText(SURVEY_HEADER_L1, CW / 2, y);
+  y += 34;
+  ctx.fillText(SURVEY_HEADER_L2, CW / 2, y);
+  y += 34;
+  ctx.font = `700 27px ${serif}`;
+  ctx.fillText(SURVEY_HEADER_L3, CW / 2, y);
+  y += 38;
+  ctx.font = `700 32px ${serif}`;
+  ctx.fillText(`PHIẾU KHẢO SÁT - KHUYẾN CÁO CHẾ ĐỘ KHAI THÁC NĂM ${page.titleYear}`, CW / 2, y);
+
+  // 2. Metadata Row (Công ty / Nông trường-Đội | Ngày khảo sát / Người khảo sát)
+  y += 38;
+  const rightColX = ml + Math.round(W * 0.61);
+  const drawMetaPair = (x, yy, label, val, maxTotalW) => {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = `700 26px ${serif}`;
+    ctx.fillText(label, x, yy);
+    const lw = ctx.measureText(label).width;
+    if (val) {
+      ctx.font = `400 26px ${serif}`;
+      ctx.fillText(val, x + lw + 8, yy, Math.max(80, maxTotalW - lw - 12));
+    }
+  };
+  drawMetaPair(ml, y, 'Công ty:', page.company, rightColX - ml - 16);
+  drawMetaPair(rightColX, y, 'Ngày khảo sát:', page.surveyDate, CW - mr - rightColX);
+  y += 34;
+  drawMetaPair(ml, y, 'Nông trường/Đội:', page.farmTeam, rightColX - ml - 16);
+  drawMetaPair(rightColX, y, 'Người khảo sát:', page.surveyor, CW - mr - rightColX);
+
+  // 3. Main 10-Column Table Geometry
+  const tblTop = y + 14;
+  const colFracs = [0.062, 0.068, 0.056, 0.074, 0.074, 0.054, 0.060, 0.076, 0.211, 0.265];
+  const colXs = [ml];
+  let accW = 0;
+  for (let c = 0; c < colFracs.length; c++) {
+    accW += Math.round(W * colFracs[c]);
+    colXs.push(c === colFracs.length - 1 ? ml + W : ml + accW);
+  }
+  const colW = i => colXs[i + 1] - colXs[i];
+  const colMid = i => (colXs[i] + colXs[i + 1]) / 2;
+
+  const hdrH = 74;
+  const rowH = 44;
+  const sumH = 46;
+  const bodyTop = tblTop + hdrH;
+  const sumTop = bodyTop + SURVEY_ROWS_PER_PAGE * rowH;
+  const tblBot = sumTop + sumH;
+
+  // Draw Table Header Texts
+  const headers = [
+    ['Nhóm', 'lô'],
+    ['DVT'],
+    ['Tuổi cạo'],
+    ['Diện tích', '(ha)'],
+    ['Mật độ', '(cây/ha)'],
+    ['Kg/cây'],
+    ['Kg/ha'],
+    ['Năm dự kiến', 'tái canh'],
+    ['Vị trí miệng cạo'],
+    ['Chế độ khai thác']
+  ];
+  ctx.fillStyle = '#000000';
+  ctx.font = `700 24px ${serif}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  headers.forEach((lines, ci) => {
+    const cx = colMid(ci);
+    if (lines.length === 1) {
+      ctx.fillText(lines[0], cx, tblTop + hdrH / 2, colW(ci) - 8);
+    } else {
+      ctx.fillText(lines[0], cx, tblTop + hdrH * 0.34, colW(ci) - 8);
+      ctx.fillText(lines[1], cx, tblTop + hdrH * 0.68, colW(ci) - 8);
+    }
+  });
+
+  // Draw 21 Lot Rows (text + dotted horizontal dividers across Cols 0..7)
+  ctx.font = `400 23.5px ${serif}`;
+  for (let rIdx = 0; rIdx < SURVEY_ROWS_PER_PAGE; rIdx++) {
+    const ry = bodyTop + rIdx * rowH;
+    const cy = ry + rowH / 2 + 1;
+    const r = page.lots[rIdx];
+    if (r) {
+      const vals = [
+        toStr(r.ten_lo),
+        toStr(r.giong),
+        r.tuoi_cao !== null && r.tuoi_cao !== undefined ? String(r.tuoi_cao) : '',
+        r.dien_tich !== null ? formatSurveyVal(r.dien_tich, 2) : '',
+        r.mat_do !== null ? formatSurveyVal(r.mat_do, 0) : '',
+        r.kg_cay !== null ? formatSurveyVal(r.kg_cay, 1) : '',
+        r.kg_ha !== null ? formatSurveyVal(r.kg_ha, 1) : '',
+        r.nam_tc !== null && r.nam_tc >= 1990 ? String(r.nam_tc) : ''
+      ];
+      vals.forEach((v, ci) => {
+        if (v) drawCanvasTextFit(ctx, v, colMid(ci), cy, colW(ci) - 10, 'center');
+      });
+    }
+    if (rIdx > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#444444';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(colXs[0], ry);
+      ctx.lineTo(colXs[8], ry);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Draw Summary Row (bottom of Cols 0..7)
+  const t = page.totals;
+  const sumCy = sumTop + sumH / 2 + 1;
+  const partLabel = page.totalParts > 1
+    ? (page.isLastPart ? `Tổng ${page.partIndex}/${page.totalParts}` : `Tr.${page.partIndex}/${page.totalParts}`)
+    : '';
+  const kgCayStr = t.kgCay !== null ? Number(t.kgCay.toFixed(1)).toString().replace('.', ',') : '';
+  if (partLabel) {
+    ctx.font = `700 21px ${serif}`;
+    drawCanvasTextFit(ctx, partLabel, colMid(0), sumCy, colW(0) - 6, 'center');
+  }
+  ctx.font = `400 24.5px ${serif}`;
+  if (t.area > 0) drawCanvasTextFit(ctx, formatSurveyVal(t.area, 2), colMid(3), sumCy, colW(3) - 10, 'center');
+  if (t.matDo !== null) drawCanvasTextFit(ctx, formatSurveyVal(t.matDo, 0), colMid(4), sumCy, colW(4) - 10, 'center');
+  if (kgCayStr) drawCanvasTextFit(ctx, kgCayStr, colMid(5), sumCy, colW(5) - 10, 'center');
+  if (t.kgHa !== null) drawCanvasTextFit(ctx, formatSurveyVal(t.kgHa, 0), colMid(6), sumCy, colW(6) - 10, 'center');
+
+  // Draw Col 9: Tapping Panel SVG Diagram
+  const diagX = colXs[8], diagY = bodyTop, diagW = colW(8), diagH = tblBot - bodyTop;
+  if (page.diagramEntries.length) {
+    try {
+      const svgStr = renderTappingSVG(page.diagramEntries, -1, 'void');
+      const img = await svgStringToImage(svgStr);
+      const pad = 12;
+      const availW = diagW - pad * 2;
+      const availH = diagH - pad * 2;
+      const scale = Math.min(availW / img.width, availH / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = diagX + (diagW - dw) / 2;
+      const dy = diagY + (diagH - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } catch (e) {
+      console.warn('SVG draw warning:', e);
+    }
+  } else {
+    ctx.fillStyle = '#666666';
+    ctx.font = `italic 22px ${serif}`;
+    drawCanvasTextFit(ctx, '(Chưa có bảng cạo)', diagX + diagW / 2, diagY + diagH / 2, diagW - 20, 'center');
+    ctx.fillStyle = '#000000';
+  }
+
+  // Draw Col 10: Chế độ khai thác (top-left aligned, clean wrapping)
+  const regX = colXs[9] + 16;
+  const regMaxW = colW(9) - 32;
+  ctx.fillStyle = '#000000';
+  ctx.font = `400 26px ${serif}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  const regLines = wrapCanvasTextLines(ctx, page.regimeText, regMaxW);
+  regLines.slice(0, 22).forEach((ln, li) => {
+    ctx.fillText(ln, regX, bodyTop + 14 + li * 36, regMaxW);
+  });
+
+  // Draw Solid Main Table Borders
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 2.0;
+  ctx.strokeRect(ml, tblTop, W, tblBot - tblTop);
+  ctx.lineWidth = 1.6;
+  // Header bottom solid line
+  ctx.beginPath();
+  ctx.moveTo(ml, bodyTop);
+  ctx.lineTo(ml + W, bodyTop);
+  // Summary top solid line (Cols 0..7 only)
+  ctx.moveTo(ml, sumTop);
+  ctx.lineTo(colXs[8], sumTop);
+  // All vertical column dividers
+  for (let ci = 1; ci < colXs.length - 1; ci++) {
+    ctx.moveTo(colXs[ci], tblTop);
+    ctx.lineTo(colXs[ci], tblBot);
+  }
+  ctx.stroke();
+
+  // 4. Bottom Status Box ("HIỆN TRẠNG VƯỜN CÂY:")
+  const stTop = tblBot;
+  const stRowH = 44;
+  const stRows = 4;
+  const stH = stRowH * stRows;
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 2.0;
+  ctx.strokeRect(ml, stTop, W, stH);
+
+  // Underlined title on Row 1
+  const stTitle = 'HIỆN TRẠNG VƯỜN CÂY:';
+  ctx.fillStyle = '#000000';
+  ctx.font = `400 25px ${serif}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const stTitleY = stTop + stRowH / 2 + 1;
+  ctx.fillText(stTitle, ml + 12, stTitleY);
+  const stTitleW = ctx.measureText(stTitle).width;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(ml + 12, stTitleY + 12);
+  ctx.lineTo(ml + 12 + stTitleW, stTitleY + 12);
+  ctx.stroke();
+
+  // Optional field note lines on Rows 2..4
+  if (page.noteLines && page.noteLines.length) {
+    ctx.font = `400 23px ${serif}`;
+    const wrappedNotes = wrapCanvasTextLines(ctx, page.noteLines.join(' • '), W - 28).slice(0, 3);
+    wrappedNotes.forEach((ln, idx) => {
+      ctx.fillText(ln, ml + 14, stTop + (idx + 1) * stRowH + stRowH / 2 + 1, W - 28);
+    });
+  }
+
+  // Dotted horizontal lines inside status box
+  for (let sr = 1; sr < stRows; sr++) {
+    const sy = stTop + sr * stRowH;
+    ctx.save();
+    ctx.strokeStyle = '#444444';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(ml, sy);
+    ctx.lineTo(ml + W, sy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Subtle Page Footer when multi-page
+  if (totalPages > 1) {
+    ctx.fillStyle = '#444444';
+    ctx.font = `400 20px ${serif}`;
+    ctx.textBaseline = 'alphabetic';
+    const footY = Math.min(CH - 16, stTop + stH + 28);
+    ctx.textAlign = 'left';
+    ctx.fillText(`${page.company}${page.farmTeam ? ` — ${page.farmTeam}` : ''}`, ml, footY, W * 0.72);
+    ctx.textAlign = 'right';
+    ctx.fillText(`Trang ${pageNum} / ${totalPages}`, ml + W, footY);
+  }
+
+  // Convert canvas to JPEG Uint8Array
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.90));
+  const buf = await blob.arrayBuffer();
+  return { bytes: new Uint8Array(buf), width: CW, height: CH };
+}
+
+function buildPdfBlobFromJpegPages(jpegPages) {
+  const chunks = [];
+  let pos = 0;
+  const pushAscii = str => {
+    const arr = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i++) arr[i] = str.charCodeAt(i) & 0xff;
+    chunks.push(arr);
+    pos += arr.length;
+  };
+  const pushBytes = u8 => {
+    chunks.push(u8);
+    pos += u8.length;
+  };
+
+  pushAscii('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const n = jpegPages.length;
+  const totalObjs = 2 + n * 3;
+  const offsets = new Array(totalObjs + 1).fill(0);
+
+  offsets[1] = pos;
+  pushAscii('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  const kids = [];
+  for (let i = 0; i < n; i++) kids.push(`${3 + i * 3} 0 R`);
+  offsets[2] = pos;
+  pushAscii(`2 0 obj\n<< /Type /Pages /Kids [ ${kids.join(' ')} ] /Count ${n} >>\nendobj\n`);
+
+  const pw = '841.89';
+  const ph = '595.28';
+  for (let i = 0; i < n; i++) {
+    const pg = jpegPages[i];
+    const pId = 3 + i * 3;
+    const imId = 4 + i * 3;
+    const cId = 5 + i * 3;
+
+    offsets[pId] = pos;
+    pushAscii(
+      `${pId} 0 obj\n` +
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] ` +
+      `/Resources << /XObject << /Im0 ${imId} 0 R >> >> ` +
+      `/Contents ${cId} 0 R >>\nendobj\n`
+    );
+
+    offsets[imId] = pos;
+    pushAscii(
+      `${imId} 0 obj\n` +
+      `<< /Type /XObject /Subtype /Image /Width ${pg.width} /Height ${pg.height} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.bytes.length} >>\n` +
+      `stream\n`
+    );
+    pushBytes(pg.bytes);
+    pushAscii('\nendstream\nendobj\n');
+
+    const streamStr = `q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
+    offsets[cId] = pos;
+    pushAscii(`${cId} 0 obj\n<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream\nendobj\n`);
+  }
+
+  const xrefPos = pos;
+  pushAscii(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+  for (let oid = 1; oid <= totalObjs; oid++) {
+    pushAscii(`${String(offsets[oid]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushAscii(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+  return new Blob(chunks, { type: 'application/pdf' });
+}
+
+async function downloadSurveyPdfDirect() {
+  refreshSurveyPdfPlan(false);
+  const pages = _surveyPdfPagesCache;
+  if (!pages.length) {
+    showToast('Không có dữ liệu lô nào để xuất PDF.', 'error');
+    return;
+  }
+  const btn = document.getElementById('btnDownloadSurveyPdf');
+  if (btn) btn.disabled = true;
+  setLoading(true, `Đang tạo Phiếu PDF (0/${pages.length} trang)...`);
+  try {
+    const jpegPages = [];
+    for (let i = 0; i < pages.length; i++) {
+      setLoading(true, `Đang xuất Phiếu PDF (${i + 1}/${pages.length} trang)...`);
+      // Yield briefly to keep UI responsive on mobile
+      await new Promise(r => setTimeout(r, 10));
+      const jpg = await renderSurveyPageToJpegBytes(pages[i], i + 1, pages.length);
+      jpegPages.push(jpg);
+    }
+    const pdfBlob = buildPdfBlobFromJpegPages(jpegPages);
+    const filename = buildSurveyPdfFilename(pages);
+    const url = URL.createObjectURL(pdfBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`Đã tải xuống ${filename} (${pages.length} trang A4 ngang)!`, 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Lỗi tạo file PDF: ' + err.message, 'error');
+  } finally {
+    setLoading(false);
+    if (btn) btn.disabled = false;
+  }
+}
 
 window.addEventListener('DOMContentLoaded', async () => {
   // Restore saved AMOLED Dark/Light theme
