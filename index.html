@@ -909,6 +909,17 @@
     border-collapse: separate;
     border-spacing: 0;
   }
+  #dashTableWrap th,
+  #dashTableWrap td,
+  #dashTableWrap th.num,
+  #dashTableWrap td.num,
+  #allDataTableWrap th,
+  #allDataTableWrap td,
+  #allDataTableWrap th.num,
+  #allDataTableWrap td.num {
+    text-align: center;
+    vertical-align: middle;
+  }
   #dashTableWrap thead th:first-child {
     position: sticky;
     left: 0;
@@ -10805,7 +10816,7 @@ function renderDashTable() {
           <td class="num">${r.so_nam_con_lai ?? ''}</td>
           <td>${escHtml(r.cach_thiet_ke)}</td>
           <td>${formatCoordBadgeHtml(r)}</td>
-          <td style="display:flex; gap:5px;"><button class="btn btn-sm" onclick="pinTappingLot(${origIdx})" title="Xem bản vẽ kỹ thuật Bảng cạo hiện tại">Sơ đồ</button><button class="btn btn-sm" onclick="openNoteForLot(${origIdx})" title="Tạo ghi chú hiện trường điền sẵn lô này">Ghi chú</button><button class="btn btn-sm" onclick="openLotModal(${origIdx})">Sửa</button></td>
+          <td style="display:flex; gap:5px; justify-content:center; align-items:center;"><button class="btn btn-sm" onclick="pinTappingLot(${origIdx})" title="Xem bản vẽ kỹ thuật Bảng cạo hiện tại">Sơ đồ</button><button class="btn btn-sm" onclick="openNoteForLot(${origIdx})" title="Tạo ghi chú hiện trường điền sẵn lô này">Ghi chú</button><button class="btn btn-sm" onclick="openLotModal(${origIdx})">Sửa</button></td>
         </tr>`;
       }).join('');
     }
@@ -10928,7 +10939,7 @@ function renderAllDataTable() {
           <td class="num">${r.so_nam_con_lai ?? ''}</td>
           <td>${escHtml(r.cach_thiet_ke)}</td>
           <td>${formatCoordBadgeHtml(r)}</td>
-          <td style="display:flex; gap:5px;">
+          <td style="display:flex; gap:5px; justify-content:center; align-items:center;">
             <button class="btn btn-sm" onclick="openNoteForLot(${idx})" title="Tạo ghi chú cho lô này">Ghi chú</button>
             <button class="btn btn-sm" onclick="openLotModal(${idx})">Sửa</button>
             <button class="btn btn-danger btn-sm" onclick="deleteLot(${idx})">Xóa</button>
@@ -13425,7 +13436,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v39)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v40)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
