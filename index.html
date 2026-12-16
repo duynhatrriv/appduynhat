@@ -13425,7 +13425,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v38)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v39)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
@@ -14020,10 +14020,16 @@ function refreshSurveyPdfPlan(updateBadge = true) {
 
 function formatSurveyVal(val, decimals = 0) {
   if (val === null || val === undefined || val === '' || isNaN(val)) return '';
-  if (decimals === 0) return Math.round(val).toLocaleString('vi-VN');
-  const s = Number(val).toFixed(decimals);
-  // Keep clean Vietnamese comma decimal (trim trailing .0 for kg/cây summary if integer, keep 2 decimals for area)
-  return s.replace('.', ',');
+  const num = Number(val);
+  if (!Number.isFinite(num)) return '';
+  const sign = num < 0 ? '-' : '';
+  const absNum = Math.abs(num);
+  if (decimals === 0) {
+    return sign + String(Math.round(absNum)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  const parts = absNum.toFixed(decimals).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return sign + parts.join(',');
 }
 
 function buildSurveySheetHtml(page, pageNum, totalPages) {
@@ -14046,7 +14052,7 @@ function buildSurveySheetHtml(page, pageNum, totalPages) {
         <td>${r.dien_tich !== null ? formatSurveyVal(r.dien_tich, 2) : ''}</td>
         <td>${r.mat_do !== null ? formatSurveyVal(r.mat_do, 0) : ''}</td>
         <td>${r.kg_cay !== null ? formatSurveyVal(r.kg_cay, 1) : ''}</td>
-        <td>${r.kg_ha !== null ? formatSurveyVal(r.kg_ha, 1) : ''}</td>
+        <td>${r.kg_ha !== null ? formatSurveyVal(r.kg_ha, 0) : ''}</td>
         <td>${r.nam_tc !== null && r.nam_tc >= 1990 ? escHtml(String(r.nam_tc)) : ''}</td>
         ${mergeCols}
       </tr>`;
@@ -14347,7 +14353,7 @@ async function renderSurveyPageToJpegBytes(page, pageNum, totalPages) {
         r.dien_tich !== null ? formatSurveyVal(r.dien_tich, 2) : '',
         r.mat_do !== null ? formatSurveyVal(r.mat_do, 0) : '',
         r.kg_cay !== null ? formatSurveyVal(r.kg_cay, 1) : '',
-        r.kg_ha !== null ? formatSurveyVal(r.kg_ha, 1) : '',
+        r.kg_ha !== null ? formatSurveyVal(r.kg_ha, 0) : '',
         r.nam_tc !== null && r.nam_tc >= 1990 ? String(r.nam_tc) : ''
       ];
       vals.forEach((v, ci) => {
