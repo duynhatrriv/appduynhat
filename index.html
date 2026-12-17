@@ -486,7 +486,7 @@
 
   /* Loading overlay */
   .loading-overlay {
-    position: fixed; inset: 0; background: rgba(255,255,255,0.82); z-index: 1000;
+    position: fixed; inset: 0; background: rgba(255,255,255,0.86); z-index: 2500;
     display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
   }
   .loading-overlay.show { display: flex; }
@@ -3933,9 +3933,144 @@
     display: none !important;
   }
 
+
+  /* =====================================================================
+     v45 MANDATORY LOGIN GATE (Full-screen branded lock screen)
+     ===================================================================== */
+  body.auth-locked {
+    overflow: hidden !important;
+  }
+  .auth-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: linear-gradient(145deg, #064e3b 0%, #0f766e 48%, #0f172a 100%);
+    overflow-y: auto;
+  }
+  .auth-gate.open {
+    display: flex;
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 410px;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 18px;
+    padding: 26px 24px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .auth-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 16px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e8e3e, #0f9d58);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 14.5px;
+    letter-spacing: 0.2px;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    margin-bottom: 10px;
+  }
+  .auth-brand-owner {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .auth-brand-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+  .auth-pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .auth-pw-wrap .input {
+    padding-right: 40px;
+  }
+  .auth-pw-toggle {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-pw-toggle:hover {
+    background: var(--bg);
+    color: var(--text);
+  }
+  .auth-foot-note {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.45;
+  }
+
 </style>
 </head>
-<body>
+<body class="auth-locked">
+
+<!-- MANDATORY LOGIN GATE (v45 — Hardcoded Supabase, 1-time login) -->
+<div id="authGate" class="auth-gate open" role="dialog" aria-modal="true" aria-labelledby="authBrandOwner">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-brand-pill">Quản lý vườn cây</div>
+      <div id="authBrandOwner" class="auth-brand-owner">NGUYỄN VĂN DUY NHẤT</div>
+      <div class="auth-brand-sub">Đăng nhập tài khoản được cấp để đồng bộ dữ liệu theo phân quyền (chỉ cần đăng nhập <b>1 lần duy nhất</b> trên thiết bị).</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:11px;">
+      <div class="form-group">
+        <label for="gate_email">Email tài khoản</label>
+        <input id="gate_email" type="email" class="input" placeholder="Nhập email được cấp..." autocomplete="username" onkeydown="if(event.key==='Enter') document.getElementById('gate_password').focus()">
+      </div>
+      <div class="form-group">
+        <label for="gate_password">Mật khẩu</label>
+        <div class="auth-pw-wrap">
+          <input id="gate_password" type="password" class="input" placeholder="Nhập mật khẩu..." autocomplete="current-password" onkeydown="if(event.key==='Enter') loginFromAuthGate()">
+          <button type="button" class="auth-pw-toggle" onclick="toggleGatePasswordVis()" title="Hiện/ẩn mật khẩu" aria-label="Hiện/ẩn mật khẩu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="gateLoginError" style="display:none; padding:8px 10px; border-radius:8px; background:var(--red-light); color:var(--red); font-size:12.5px; font-weight:600; line-height:1.4;"></div>
+      <button id="btnGateLoginSubmit" type="button" class="btn btn-green" style="width:100%; justify-content:center; padding:11px 16px; font-size:14.5px; border-radius:10px; margin-top:4px;" onclick="loginFromAuthGate()">
+        Đăng nhập &amp; Vào ứng dụng
+      </button>
+    </div>
+    <div class="auth-foot-note">
+      Phiên đăng nhập tự động lưu trên máy • Sau lần đầu, bạn vẫn mở app xem sơ đồ &amp; định vị GPS bình thường khi vào lô mất sóng 4G.
+    </div>
+  </div>
+</div>
+
 
 <!-- Loading -->
 <div id="loadingOverlay" class="loading-overlay">
@@ -5558,23 +5693,15 @@
       <button type="button" class="btn btn-sm" onclick="closeModal('modalCloud')">Đóng</button>
     </div>
     <div class="modal-body">
-      <!-- Logged OUT form -->
+      <!-- Logged OUT form (hardcoded Supabase backend) -->
       <div id="cloudLoginPanel">
         <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-          Đăng nhập <b>1 lần duy nhất</b> trên thiết bị để đồng bộ dữ liệu tức thì giữa các thành viên (vẫn hỗ trợ chạy Offline khi vào lô mất sóng).
+          Đăng nhập <b>1 lần duy nhất</b> trên thiết bị để đồng bộ dữ liệu tức thì (vẫn hỗ trợ chạy Offline khi vào lô mất sóng).
         </p>
         <div class="form-grid">
-          <div class="form-group full">
-            <label>Supabase Project URL</label>
-            <input id="sb_url" type="url" class="input" placeholder="https://xxxxxxxxxxxx.supabase.co">
-          </div>
-          <div class="form-group full">
-            <label>Supabase Publishable Key (hoặc anon key)</label>
-            <input id="sb_key" type="text" class="input" placeholder="sb_publishable_...">
-          </div>
           <div class="form-group">
             <label>Email tài khoản *</label>
-            <input id="sb_email" type="email" class="input" placeholder="duynhat.rriv@gmail.com" autocomplete="username">
+            <input id="sb_email" type="email" class="input" placeholder="Nhập email..." autocomplete="username">
           </div>
           <div class="form-group">
             <label>Mật khẩu *</label>
@@ -5584,7 +5711,6 @@
         <div id="cloudLoginError" style="display:none; margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--red-light); color:var(--red); font-size:12.5px; font-weight:600;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
           <button id="btnCloudLoginSubmit" type="button" class="btn btn-green" style="flex:1; justify-content:center;" onclick="loginSupabase()">Đăng nhập &amp; Đồng bộ ngay</button>
-          <button type="button" class="btn" onclick="closeModal('modalCloud')">Dùng cục bộ</button>
         </div>
       </div>
 
@@ -14002,8 +14128,20 @@ function updateOnlineOfflineUI() {
     netEl.style.color = isOnline ? 'var(--green)' : 'var(--orange)';
   }
   updateCloudStatusUI();
-  if (isOnline && cloudState.session && cloudState.client && !cloudState.syncing) {
-    setTimeout(() => { syncCloudNow({ silent: true }); }, 600);
+  if (isOnline && isCloudLoggedIn() && cloudState.client && !cloudState.syncing) {
+    setTimeout(async () => {
+      if (!cloudState.session && cloudState.offlineUnlocked) {
+        try {
+          const { data } = await cloudState.client.auth.getSession();
+          if (data && data.session) {
+            cloudState.session = data.session;
+            cloudState.offlineUnlocked = false;
+            subscribeCloudRealtime();
+          }
+        } catch (_) {}
+      }
+      if (cloudState.session) syncCloudNow({ silent: true });
+    }, 600);
   }
 }
 
@@ -14055,7 +14193,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v44)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v45)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
@@ -15252,6 +15390,8 @@ async function downloadSurveyPdfDirect() {
 /* =========================================================================
    15. SUPABASE CLOUD SYNC, OFFLINE QUEUE, REALTIME & ROLE PERMISSIONS (v43)
    ========================================================================= */
+const DEFAULT_SUPABASE_URL = 'https://cnhxtehzqqcdcidsaqwa.supabase.co';
+const DEFAULT_SUPABASE_KEY = 'sb_publishable_op4N9eirASameh1nCFEULw_M7mVE0wf';
 const CLOUD_LS_URL = 'vc_sb_url';
 const CLOUD_LS_KEY = 'vc_sb_key';
 const CLOUD_LS_EMAIL = 'vc_sb_last_email';
@@ -15267,9 +15407,10 @@ const CLOUD_ALL_VIEWS = [
 
 const cloudState = {
   client: null,
-  url: '',
-  key: '',
+  url: DEFAULT_SUPABASE_URL,
+  key: DEFAULT_SUPABASE_KEY,
   session: null,
+  offlineUnlocked: false,
   user: null,
   perm: null,
   queue: [],
@@ -15290,7 +15431,27 @@ function syncExcelModeChoice(val) {
 }
 
 function isCloudLoggedIn() {
-  return !!(cloudState.session && cloudState.user);
+  return !!((cloudState.session || cloudState.offlineUnlocked) && cloudState.user);
+}
+
+function setAuthGateVisible(show) {
+  const gate = document.getElementById('authGate');
+  if (gate) gate.classList.toggle('open', !!show);
+  document.body.classList.toggle('auth-locked', !!show);
+  if (show) {
+    const emailEl = document.getElementById('gate_email');
+    const pwEl = document.getElementById('gate_password');
+    const errEl = document.getElementById('gateLoginError');
+    if (errEl) errEl.style.display = 'none';
+    if (emailEl && !emailEl.value) emailEl.value = localStorage.getItem(CLOUD_LS_EMAIL) || '';
+    if (pwEl) pwEl.value = '';
+  }
+}
+
+function toggleGatePasswordVis() {
+  const pw = document.getElementById('gate_password');
+  if (!pw) return;
+  pw.type = pw.type === 'password' ? 'text' : 'password';
 }
 
 function canUserAdmin() {
@@ -15523,12 +15684,12 @@ function updateCloudStatusUI() {
 }
 
 function openCloudModal() {
-  const urlEl = document.getElementById('sb_url');
-  const keyEl = document.getElementById('sb_key');
+  if (!isCloudLoggedIn()) {
+    setAuthGateVisible(true);
+    return;
+  }
   const emailEl = document.getElementById('sb_email');
   const errEl = document.getElementById('cloudLoginError');
-  if (urlEl) urlEl.value = cloudState.url || localStorage.getItem(CLOUD_LS_URL) || '';
-  if (keyEl) keyEl.value = cloudState.key || localStorage.getItem(CLOUD_LS_KEY) || '';
   if (emailEl && !emailEl.value) emailEl.value = localStorage.getItem(CLOUD_LS_EMAIL) || '';
   if (errEl) errEl.style.display = 'none';
   updateCloudStatusUI();
@@ -15575,23 +15736,22 @@ async function fetchMyCloudPermissions() {
   return cloudState.perm;
 }
 
-async function loginSupabase() {
-  const url = toStr(document.getElementById('sb_url')?.value);
-  const key = toStr(document.getElementById('sb_key')?.value);
-  const email = toStr(document.getElementById('sb_email')?.value);
-  const password = document.getElementById('sb_password')?.value || '';
-  const errEl = document.getElementById('cloudLoginError');
-  const btn = document.getElementById('btnCloudLoginSubmit');
-
+async function performSupabaseLogin(email, password, errEl, btn, defaultBtnText) {
+  const url = DEFAULT_SUPABASE_URL;
+  const key = DEFAULT_SUPABASE_KEY;
   if (errEl) errEl.style.display = 'none';
-  if (!url || !key || !email || !password) {
-    if (errEl) { errEl.textContent = 'Vui lòng nhập đầy đủ Project URL, Publishable Key, Email và Mật khẩu.'; errEl.style.display = 'block'; }
+  if (!email || !password) {
+    if (errEl) { errEl.textContent = 'Vui lòng nhập đầy đủ Email và Mật khẩu.'; errEl.style.display = 'block'; }
+    return;
+  }
+  if (!navigator.onLine) {
+    if (errEl) { errEl.textContent = 'Cần có kết nối mạng (Wi-Fi/4G) cho lần đăng nhập đầu tiên.'; errEl.style.display = 'block'; }
     return;
   }
 
   try {
     if (btn) { btn.disabled = true; btn.textContent = 'Đang đăng nhập...'; }
-    localStorage.setItem(CLOUD_LS_URL, url.replace(/\/+$/, ''));
+    localStorage.setItem(CLOUD_LS_URL, url);
     localStorage.setItem(CLOUD_LS_KEY, key);
     localStorage.setItem(CLOUD_LS_EMAIL, email);
 
@@ -15600,7 +15760,9 @@ async function loginSupabase() {
     if (error) throw error;
 
     cloudState.session = data.session;
+    cloudState.offlineUnlocked = false;
     cloudState.user = data.user;
+    await dbSet('cloudUserCache', { id: data.user.id, email: data.user.email });
     await fetchMyCloudPermissions();
 
     // If non-admin logs in on a device that had previous local data, clear stale local cache before pulling their allowed scope
@@ -15611,25 +15773,45 @@ async function loginSupabase() {
       await saveStateToDB(['lots', 'notes', 'yields', 'contracts']);
     }
 
+    setAuthGateVisible(false);
     applyPermissionsToUI();
     updateCloudStatusUI();
     subscribeCloudRealtime();
     closeModal('modalCloud');
 
     await syncCloudNow({ manual: true, full: true });
-    if (canUserAdmin() && state.activeView === 'sync') {
+    if (canUserAdmin()) {
       loadAdminPermissionsList();
     }
     showToast(`Đăng nhập thành công (${email})!`, 'success');
   } catch (err) {
     console.error(err);
+    const msg = /invalid login credentials/i.test(err?.message || '')
+      ? 'Sai email hoặc mật khẩu. Vui lòng kiểm tra lại.'
+      : (err.message || String(err));
     if (errEl) {
-      errEl.textContent = 'Đăng nhập thất bại: ' + (err.message || String(err));
+      errEl.textContent = 'Đăng nhập thất bại: ' + msg;
       errEl.style.display = 'block';
     }
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Đăng nhập & Đồng bộ ngay'; }
+    if (btn) { btn.disabled = false; btn.textContent = defaultBtnText; }
   }
+}
+
+async function loginFromAuthGate() {
+  const email = toStr(document.getElementById('gate_email')?.value);
+  const password = document.getElementById('gate_password')?.value || '';
+  const errEl = document.getElementById('gateLoginError');
+  const btn = document.getElementById('btnGateLoginSubmit');
+  await performSupabaseLogin(email, password, errEl, btn, 'Đăng nhập & Vào ứng dụng');
+}
+
+async function loginSupabase() {
+  const email = toStr(document.getElementById('sb_email')?.value);
+  const password = document.getElementById('sb_password')?.value || '';
+  const errEl = document.getElementById('cloudLoginError');
+  const btn = document.getElementById('btnCloudLoginSubmit');
+  await performSupabaseLogin(email, password, errEl, btn, 'Đăng nhập & Đồng bộ ngay');
 }
 
 async function logoutSupabase() {
@@ -15644,10 +15826,12 @@ async function logoutSupabase() {
   } catch (e) { console.warn(e); }
 
   cloudState.session = null;
+  cloudState.offlineUnlocked = false;
   cloudState.user = null;
   cloudState.perm = null;
   cloudState.realtimeChannel = null;
   cloudState.cursors = {};
+  await dbSet('cloudUserCache', null);
   await dbSet('cloudPermCache', null);
   await dbSet('cloudCursors', {});
 
@@ -15662,7 +15846,8 @@ async function logoutSupabase() {
   updateCloudStatusUI();
   refreshAllUI();
   closeModal('modalCloud');
-  showToast('Đã đăng xuất khỏi Cloud.', 'info');
+  setAuthGateVisible(true);
+  showToast('Đã đăng xuất. Vui lòng đăng nhập lại để sử dụng.', 'info');
 }
 
 /* ---------- OFFLINE PENDING QUEUE (Deduplicated by table:rowId) ---------- */
@@ -16105,21 +16290,14 @@ function subscribeCloudRealtime() {
 
 /* ---------- INVITE LINK & ADMIN PERMISSIONS MANAGER ---------- */
 function copyCloudInviteLink() {
-  const url = cloudState.url || localStorage.getItem(CLOUD_LS_URL) || '';
-  const key = cloudState.key || localStorage.getItem(CLOUD_LS_KEY) || '';
-  if (!url || !key) {
-    showToast('Chưa có Project URL / Publishable Key.', 'error');
-    return;
-  }
-  const base = location.origin + location.pathname;
-  const invite = `${base}?sb_url=${encodeURIComponent(url)}&sb_key=${encodeURIComponent(key)}`;
+  const invite = location.origin + location.pathname;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(invite).then(
-      () => showToast('Đã copy link mời! Gửi link này + email/mật khẩu cho thành viên để mở là đăng nhập luôn.', 'success'),
-      () => prompt('Copy link mời dưới đây để gửi cho thành viên:', invite)
+      () => showToast('Đã copy link gọn của app! Chỉ cần gửi link này + Email & Mật khẩu cho thành viên.', 'success'),
+      () => prompt('Copy đường link dưới đây để gửi cho thành viên:', invite)
     );
   } else {
-    prompt('Copy link mời dưới đây để gửi cho thành viên:', invite);
+    prompt('Copy đường link dưới đây để gửi cho thành viên:', invite);
   }
 }
 
@@ -16521,48 +16699,56 @@ async function deleteMemberAccount(idx) {
   }
 }
 
-/* ---------- CLOUD BOOTSTRAP ON APP START ---------- */
+/* ---------- CLOUD BOOTSTRAP ON APP START (v45 Hardcoded + Mandatory 1-Time Login + Offline Keep-Session) ---------- */
 async function initSupabaseCloudOnBoot() {
+  let cachedUser = null;
   try {
-    const [q, cur, cachedPerm] = await Promise.all([
-      dbGet('cloudQueue'), dbGet('cloudCursors'), dbGet('cloudPermCache')
+    const [q, cur, cachedPerm, cUser] = await Promise.all([
+      dbGet('cloudQueue'), dbGet('cloudCursors'), dbGet('cloudPermCache'), dbGet('cloudUserCache')
     ]);
     if (Array.isArray(q)) cloudState.queue = q;
     if (cur && typeof cur === 'object') cloudState.cursors = cur;
     if (cachedPerm && typeof cachedPerm === 'object') cloudState.perm = cachedPerm;
+    if (cUser && cUser.id) cachedUser = cUser;
   } catch (e) { console.warn(e); }
 
-  let openedFromInvite = false;
+  // Strip legacy invite query params cleanly if someone opens an older invite link
   try {
     const params = new URLSearchParams(location.search);
-    const iUrl = toStr(params.get('sb_url'));
-    const iKey = toStr(params.get('sb_key'));
-    if (iUrl && iKey) {
-      localStorage.setItem(CLOUD_LS_URL, iUrl.replace(/\/+$/, ''));
-      localStorage.setItem(CLOUD_LS_KEY, iKey);
-      openedFromInvite = true;
+    if (params.has('sb_url') || params.has('sb_key')) {
       history.replaceState({}, document.title, location.pathname);
     }
   } catch (_) {}
 
-  const savedUrl = localStorage.getItem(CLOUD_LS_URL) || '';
-  const savedKey = localStorage.getItem(CLOUD_LS_KEY) || '';
-  cloudState.url = savedUrl;
-  cloudState.key = savedKey;
+  cloudState.url = DEFAULT_SUPABASE_URL;
+  cloudState.key = DEFAULT_SUPABASE_KEY;
+  localStorage.setItem(CLOUD_LS_URL, DEFAULT_SUPABASE_URL);
+  localStorage.setItem(CLOUD_LS_KEY, DEFAULT_SUPABASE_KEY);
 
-  if (!savedUrl || !savedKey || typeof window.supabase === 'undefined') {
-    applyPermissionsToUI();
-    updateCloudStatusUI();
+  // Offline fallback if Supabase JS CDN was not cached yet, but user ALREADY logged in earlier on this device
+  if (typeof window.supabase === 'undefined') {
+    if (cachedUser) {
+      cloudState.user = cachedUser;
+      cloudState.offlineUnlocked = true;
+      setAuthGateVisible(false);
+      applyPermissionsToUI();
+      updateCloudStatusUI();
+    } else {
+      setAuthGateVisible(true);
+    }
     return;
   }
 
   try {
-    const client = createSupabaseClient(savedUrl, savedKey);
+    const client = createSupabaseClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_KEY);
     const { data } = await client.auth.getSession();
     if (data && data.session) {
       cloudState.session = data.session;
+      cloudState.offlineUnlocked = false;
       cloudState.user = data.session.user;
+      await dbSet('cloudUserCache', { id: data.session.user.id, email: data.session.user.email });
       await fetchMyCloudPermissions();
+      setAuthGateVisible(false);
       applyPermissionsToUI();
       updateCloudStatusUI();
       if (navigator.onLine) {
@@ -16572,18 +16758,30 @@ async function initSupabaseCloudOnBoot() {
       if (canUserAdmin()) {
         loadAdminPermissionsList();
       }
-    } else {
+    } else if (!navigator.onLine && cachedUser) {
+      // Already logged in before and currently offline in the field -> let straight in!
+      cloudState.user = cachedUser;
+      cloudState.offlineUnlocked = true;
+      setAuthGateVisible(false);
       applyPermissionsToUI();
       updateCloudStatusUI();
-      if (openedFromInvite) {
-        openCloudModal();
-        showToast('Đã tự điền kết nối Cloud — hãy nhập Email & Mật khẩu để đăng nhập!', 'info');
-      }
+    } else {
+      // Mandatory login screen for unauthenticated visitors
+      setAuthGateVisible(true);
+      updateCloudStatusUI();
     }
   } catch (err) {
-    console.warn('Supabase boot skipped (offline or invalid config):', err);
-    applyPermissionsToUI();
-    updateCloudStatusUI();
+    console.warn('Supabase boot check failed:', err);
+    if (cachedUser && !navigator.onLine) {
+      cloudState.user = cachedUser;
+      cloudState.offlineUnlocked = true;
+      setAuthGateVisible(false);
+      applyPermissionsToUI();
+      updateCloudStatusUI();
+    } else {
+      setAuthGateVisible(true);
+      updateCloudStatusUI();
+    }
   }
 }
 
@@ -16595,19 +16793,20 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   syncListModeButtons();
   setupDropzone();
-  setLoading(true, 'Đang khởi động dữ liệu cục bộ...');
+  setLoading(true, 'Đang khởi động ứng dụng...');
   try {
     await loadStateFromDB();
+    await initSupabaseCloudOnBoot();
     refreshAllUI();
+    applyPermissionsToUI();
     updateMobileFab(state.activeView);
   } catch (e) {
     console.error(e);
-    showToast('Lỗi mở IndexedDB: ' + e.message, 'error');
+    showToast('Lỗi khởi động: ' + e.message, 'error');
   } finally {
     setLoading(false);
   }
   initOfflineServiceWorker();
-  initSupabaseCloudOnBoot();
 });
 </script>
 </body>
