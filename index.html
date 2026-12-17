@@ -4069,6 +4069,40 @@
     display: none !important;
   }
 
+
+  /* =====================================================================
+     v48 UNIVERSAL OFFLINE PWA PANEL INSIDE CLOUD ACCOUNT MODAL (All Users)
+     ===================================================================== */
+  .cloud-pwa-box {
+    margin-top: 14px;
+    padding: 12px 13px;
+    border-radius: 11px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .cloud-pwa-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .cloud-pwa-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .cloud-pwa-meta {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+  .cloud-pwa-meta b {
+    color: var(--text);
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -5794,6 +5828,19 @@
           <div style="display:flex; gap:7px; margin-top:10px;">
             <button id="btnMyPwSave" type="button" class="btn btn-green btn-sm" onclick="submitChangeMyPassword()">Lưu mật khẩu mới</button>
             <button type="button" class="btn btn-sm" onclick="toggleChangeMyPasswordBox(false)">Hủy</button>
+          </div>
+        </div>
+
+        <!-- Universal Offline PWA Status & Refresh (visible to ALL users even when Excel & Sao lưu tab is hidden) -->
+        <div id="mCloudPwaBox" class="cloud-pwa-box">
+          <div class="cloud-pwa-head">
+            <span class="cloud-pwa-title">📡 Chế độ chạy Offline 100% (PWA)</span>
+            <span id="mPwaReadyBadge" class="tag tag-orange">Đang kiểm tra...</span>
+          </div>
+          <div id="mPwaStatusDetail" class="cloud-pwa-meta">Đang kiểm tra bộ nhớ đệm trên thiết bị...</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button id="btnRefreshOfflineCacheModal" type="button" class="btn btn-green btn-sm" onclick="refreshOfflineCacheNow()">Lưu đệm &amp; Kiểm tra Offline ngay</button>
+            <button type="button" class="btn btn-sm" onclick="checkOfflinePwaStatus()">Kiểm tra lại</button>
           </div>
         </div>
       </div>
@@ -14244,18 +14291,28 @@ async function checkOfflinePwaStatus() {
   const badge = document.getElementById('pwaReadyBadge');
   const swEl = document.getElementById('pwaSwState');
   const detEl = document.getElementById('pwaCacheDetail');
+  const mBadge = document.getElementById('mPwaReadyBadge');
+  const mDet = document.getElementById('mPwaStatusDetail');
+  const isOnline = navigator.onLine !== false;
+  const netTxt = isOnline ? 'Trực tuyến (Có mạng)' : 'Ngoại tuyến (Không có mạng)';
   const isHttps = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
+  const applyAllPwaUI = (badgeCls, badgeTxt, swTxt, detTxt) => {
+    if (badge) { badge.className = badgeCls; badge.textContent = badgeTxt; }
+    if (swEl) swEl.textContent = swTxt;
+    if (detEl) detEl.textContent = detTxt;
+    if (mBadge) { mBadge.className = badgeCls; mBadge.textContent = badgeTxt; }
+    if (mDet) {
+      mDet.innerHTML = `Kết nối: <b>${escHtml(netTxt)}</b> • Bộ đệm: <b>${escHtml(swTxt)}</b><br>Đã lưu: <b>${escHtml(detTxt)}</b>`;
+    }
+  };
+
   if (!isHttps) {
-    if (badge) { badge.className = 'tag tag-orange'; badge.textContent = 'Mở file cục bộ'; }
-    if (swEl) swEl.textContent = 'Cần mở qua link HTTPS (GitHub Pages)';
-    if (detEl) detEl.textContent = 'Không kích hoạt sw.js trên file://';
+    applyAllPwaUI('tag tag-orange', 'Mở file cục bộ', 'Cần mở qua link HTTPS (GitHub Pages)', 'Không kích hoạt sw.js trên file://');
     return;
   }
   if (!('serviceWorker' in navigator)) {
-    if (badge) { badge.className = 'tag tag-red'; badge.textContent = 'Trình duyệt không hỗ trợ'; }
-    if (swEl) swEl.textContent = 'Không hỗ trợ Service Worker';
-    if (detEl) detEl.textContent = '—';
+    applyAllPwaUI('tag tag-red', 'Trình duyệt không hỗ trợ', 'Không hỗ trợ Service Worker', '—');
     return;
   }
 
@@ -14289,34 +14346,23 @@ async function checkOfflinePwaStatus() {
     const activeSw = !!(reg && (reg.active || navigator.serviceWorker.controller));
     const fullReady = activeSw && hasIndex && hasXlsx && hasChart && hasSupabase;
 
-    if (swEl) {
-      swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v47)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
-        : 'Chưa tìm thấy file sw.js cùng thư mục';
-    }
-    if (detEl) {
-      const items = [];
-      if (hasIndex) items.push('Giao diện');
-      if (hasManifest) items.push('PWA');
-      if (hasXlsx) items.push('Excel');
-      if (hasChart) items.push('Biểu đồ');
-      if (hasSupabase) items.push('Cloud');
-      detEl.textContent = items.length ? `${items.join(' + ')} (${cachedCount} tệp)` : 'Chưa lưu bộ nhớ đệm';
-    }
-    if (badge) {
-      if (fullReady) {
-        badge.className = 'tag tag-green';
-        badge.textContent = '✓ Sẵn sàng chạy Offline 100%';
-      } else if (activeSw) {
-        badge.className = 'tag tag-blue';
-        badge.textContent = 'Đang hoàn tất lưu đệm...';
-      } else {
-        badge.className = 'tag tag-orange';
-        badge.textContent = 'Chưa có sw.js';
-      }
-    }
+    const swTxt = activeSw
+      ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v48)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+      : 'Chưa tìm thấy file sw.js cùng thư mục';
+
+    const items = [];
+    if (hasIndex) items.push('Giao diện');
+    if (hasManifest) items.push('PWA');
+    if (hasXlsx) items.push('Excel');
+    if (hasChart) items.push('Biểu đồ');
+    if (hasSupabase) items.push('Cloud');
+    const detTxt = items.length ? `${items.join(' + ')} (${cachedCount} tệp)` : 'Chưa lưu bộ nhớ đệm';
+
+    const badgeCls = fullReady ? 'tag tag-green' : (activeSw ? 'tag tag-blue' : 'tag tag-orange');
+    const badgeTxt = fullReady ? '✓ Sẵn sàng chạy Offline 100%' : (activeSw ? 'Đang hoàn tất lưu đệm...' : 'Chưa có sw.js');
+    applyAllPwaUI(badgeCls, badgeTxt, swTxt, detTxt);
   } catch (err) {
-    if (swEl) swEl.textContent = 'Lỗi kiểm tra: ' + err.message;
+    applyAllPwaUI('tag tag-orange', 'Lỗi kiểm tra', 'Lỗi kiểm tra: ' + err.message, '—');
   }
 }
 
@@ -14359,8 +14405,11 @@ async function refreshOfflineCacheNow() {
     showToast('Đang không có mạng — chỉ có thể làm mới bộ nhớ đệm khi đang có 4G/Wi-Fi.', 'error');
     return;
   }
-  const btn = document.getElementById('btnRefreshOfflineCache');
-  if (btn) btn.disabled = true;
+  const btns = [
+    document.getElementById('btnRefreshOfflineCache'),
+    document.getElementById('btnRefreshOfflineCacheModal')
+  ].filter(Boolean);
+  btns.forEach(b => { b.disabled = true; });
   try {
     let reg = _swRegistration || (await navigator.serviceWorker.getRegistration('./'));
     if (!reg) {
@@ -14380,11 +14429,11 @@ async function refreshOfflineCacheNow() {
       });
     }
     await checkOfflinePwaStatus();
-    showToast('Đã lưu đầy đủ bộ nhớ đệm Offline (Giao diện + Excel + Biểu đồ)!', 'success');
+    showToast('Đã lưu đầy đủ bộ nhớ đệm Offline (Giao diện + PWA + Excel + Biểu đồ + Cloud)!', 'success');
   } catch (err) {
-    showToast('Chưa tải được file sw.js. Hãy kiểm tra đã upload cả 2 file index.html và sw.js lên GitHub chưa.', 'error');
+    showToast('Chưa tải được file sw.js. Hãy kiểm tra đã upload đủ các tệp lên GitHub chưa.', 'error');
   } finally {
-    if (btn) btn.disabled = false;
+    btns.forEach(b => { b.disabled = false; });
   }
 }
 
@@ -15842,6 +15891,7 @@ function openCloudModal() {
   if (errEl) errEl.style.display = 'none';
   toggleChangeMyPasswordBox(false);
   updateCloudStatusUI();
+  checkOfflinePwaStatus();
   openModal('modalCloud');
 }
 
