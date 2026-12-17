@@ -1,8 +1,9 @@
-/* Service Worker — Quản lý vườn cây (v45 Offline-First PWA + Supabase Cloud) */
-const CACHE_NAME = 'vuoncay-pwa-v45';
+/* Service Worker — Quản lý vườn cây (v46 Offline-First PWA + Supabase Cloud) */
+const CACHE_NAME = 'vuoncay-pwa-v46';
 const CORE_LOCAL = [
   './',
-  './index.html'
+  './index.html',
+  './manifest.json'
 ];
 const CDN_LIBS = [
   'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
