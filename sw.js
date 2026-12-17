@@ -1,5 +1,5 @@
-/* Service Worker — Quản lý vườn cây (v49 Offline-First PWA + Supabase Cloud) */
-const CACHE_NAME = 'vuoncay-pwa-v49';
+/* Service Worker — Quản lý vườn cây (v50 Offline-First PWA + Supabase Cloud) */
+const CACHE_NAME = 'vuoncay-pwa-v50';
 const CORE_LOCAL = [
   './',
   './index.html',

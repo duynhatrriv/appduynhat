@@ -4105,7 +4105,7 @@
 
 
   /* =====================================================================
-     v49 CLEAN MOBILE & TABLET TOPBAR (Zero Name Clipping, Zero Clutter)
+     v50 SYMMETRIC CENTERED MOBILE TOPBAR & POLISHED AUTH SCREEN
      ===================================================================== */
   .topbar-cloud-btn {
     position: relative;
@@ -4116,6 +4116,24 @@
   }
   .topbar-cloud-btn .cloud-mob-badge {
     display: none !important;
+  }
+
+  .auth-logo-mark {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1e8e3e, #0f9d58);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.32);
+  }
+  .auth-card {
+    text-align: center;
+  }
+  .auth-card .form-group {
+    text-align: left;
   }
 
   /* Medium laptop safety: prevent 3-column grid squeeze */
@@ -4134,71 +4152,82 @@
     }
   }
 
-  /* Tablet & Mobile (<= 900px): Bottom nav already provides Menu, so topbar stays ultra-clean */
+  /* Tablet & Mobile (<= 900px): Symmetric 3-column centered header [Cloud] | [Brand Center] | [GPS][Theme] */
   @media (max-width: 900px) {
+    :root {
+      --header-h: 58px;
+    }
     .topbar {
-      display: flex !important;
+      display: grid !important;
+      grid-template-columns: 76px minmax(0, 1fr) 76px !important;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: env(safe-area-inset-top) 12px 0 12px !important;
+      gap: 4px !important;
+      padding: env(safe-area-inset-top) 10px 0 10px !important;
     }
     .topbar-left {
       display: none !important;
     }
     .topbar-center {
-      flex: 1 1 auto;
+      grid-column: 2;
+      justify-self: center !important;
+      align-items: center !important;
+      text-align: center !important;
       min-width: 0;
-      align-items: flex-start !important;
-      text-align: left !important;
-      justify-self: auto;
-      border-left: 3.5px solid var(--green);
-      padding-left: 9px;
-      overflow: hidden;
+      width: 100%;
+      border-left: none !important;
+      padding-left: 0 !important;
+      overflow: visible !important;
     }
     .topbar-app-sub {
       display: block !important;
       font-size: 13px !important;
       font-weight: 800;
       color: var(--green);
-      line-height: 1.15;
+      line-height: 1.25 !important;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
+      overflow: visible !important;
     }
     .topbar-owner-name {
       display: block !important;
       font-size: 12.5px !important;
       font-weight: 800;
-      letter-spacing: 0.35px;
+      letter-spacing: 0.25px;
       color: var(--text);
-      line-height: 1.2;
-      margin-top: 2px;
+      line-height: 1.35 !important;
+      padding-top: 1px;
+      margin-top: 0 !important;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
+      overflow: visible !important;
     }
     .topbar-right {
-      flex: 0 0 auto;
+      grid-column: 3;
+      justify-self: end !important;
       gap: 6px !important;
     }
-  }
-
-  /* Phone (<= 680px): 3 crisp 34x34 icon buttons on right, 100% unobstructed owner name on left */
-  @media (max-width: 680px) {
     #dataStatusBadge,
     .topbar-export-btn,
     .topbar-import-btn {
       display: none !important;
     }
+    .topbar-locate-btn {
+      width: 34px !important;
+      padding: 0 !important;
+      justify-content: center;
+    }
+    .topbar-locate-btn .loc-lbl {
+      display: none !important;
+    }
+    /* Pin Cloud status icon cleanly to the top-left slot to balance [GPS][Theme] on the right */
     .topbar-cloud-btn {
+      position: absolute !important;
+      left: 10px;
+      top: calc(env(safe-area-inset-top) + 12px);
       width: 34px !important;
       height: 34px !important;
       padding: 0 !important;
       justify-content: center;
       border-radius: 9px;
+      z-index: 2;
     }
     .topbar-cloud-btn .cloud-ico {
       display: block;
@@ -4237,6 +4266,9 @@
     .topbar-cloud-btn .cloud-mob-badge[style*="display: none"] {
       display: none !important;
     }
+  }
+
+  @media (max-width: 680px) {
     .kpi-card {
       display: flex;
       flex-direction: column;
@@ -4255,6 +4287,17 @@
     }
   }
 
+  @media (max-width: 365px) {
+    .topbar {
+      grid-template-columns: 70px minmax(0, 1fr) 70px !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
+    .topbar-cloud-btn { left: 8px; }
+    .topbar-app-sub { font-size: 12px !important; }
+    .topbar-owner-name { font-size: 11.2px !important; letter-spacing: 0.15px; }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -4263,6 +4306,9 @@
 <div id="authGate" class="auth-gate open" role="dialog" aria-modal="true" aria-labelledby="authBrandOwner">
   <div class="auth-card">
     <div class="auth-brand">
+      <div class="auth-logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="36" height="36"><path d="M32 10c-12 9.5-16.5 20-16.5 29.5a16.5 16.5 0 0 0 33 0C48.5 30 44 19.5 32 10z" fill="#e6f4ea"/><path d="M32 20v31M32 34l-8-5.5M32 41.5l8-5.5" stroke="#1e8e3e" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>
+      </div>
       <div class="auth-brand-pill">Quản lý vườn cây</div>
       <div id="authBrandOwner" class="auth-brand-owner">NGUYỄN VĂN DUY NHẤT</div>
       <div class="auth-brand-sub">Đăng nhập tài khoản được cấp để đồng bộ dữ liệu theo phân quyền (chỉ cần đăng nhập <b>1 lần duy nhất</b> trên thiết bị).</div>
@@ -14501,7 +14547,7 @@ async function checkOfflinePwaStatus() {
     const fullReady = activeSw && hasIndex && hasXlsx && hasChart && hasSupabase;
 
     const swTxt = activeSw
-      ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v49)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+      ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v50)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
       : 'Chưa tìm thấy file sw.js cùng thư mục';
 
     const items = [];

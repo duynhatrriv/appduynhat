@@ -1,13 +1,13 @@
 {
-  "name": "Quản lý vườn cây — NGUYỄN VĂN DUY NHẤT",
+  "name": "Quản lý vườn cây",
   "short_name": "Vườn Cây",
   "description": "Ứng dụng quản lý vườn cây cao su, sơ đồ bảng cạo, tra cứu năng suất, ghi chú hiện trường và hợp đồng — đồng bộ Realtime & chạy Offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#064e3b",
-  "theme_color": "#1e8e3e",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "vi",
   "icons": [
     {
