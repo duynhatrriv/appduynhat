@@ -4777,7 +4777,10 @@
       <div id="cloudAdminPermSection" class="cloud-admin-box" style="display:none;">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <b style="font-size:13.5px;">Quản lý phân quyền thành viên &amp; giới hạn Công ty (Admin)</b>
-          <button type="button" class="btn btn-sm" onclick="loadAdminPermissionsList()">Tải lại danh sách thành viên</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-green btn-sm" onclick="openAddMemberModal()">+ Thêm thành viên mới</button>
+            <button type="button" class="btn btn-sm" onclick="loadAdminPermissionsList()">Tải lại danh sách</button>
+          </div>
         </div>
         <div id="cloudAdminPermList" style="font-size:12.5px; color:var(--muted);">Bấm "Tải lại danh sách thành viên" để cấu hình quyền từng tài khoản.</div>
       </div>
@@ -5618,6 +5621,68 @@
   </div>
 </div>
 
+<!-- MODAL: ADD NEW MEMBER DIRECTLY FROM WEB APP (Admin via Edge Function) -->
+<div id="modalAddMember" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalAddMember')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3>+ Thêm thành viên mới</h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal('modalAddMember')">Đóng</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <button type="button" class="btn btn-sm" onclick="applyAddMemberPreset('viewer_1co')">Mẫu: Khách 1 Công ty</button>
+        <button type="button" class="btn btn-sm" onclick="applyAddMemberPreset('editor')">Mẫu: Cộng tác viên</button>
+        <button type="button" class="btn btn-sm" onclick="applyAddMemberPreset('admin')">Mẫu: Admin</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Email đăng nhập * (không cần email thật)</label>
+          <input id="nm_email" type="email" class="input" placeholder="VD: quasa@vuoncay.vn">
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu * (tối thiểu 6 ký tự)</label>
+          <input id="nm_password" type="text" class="input" placeholder="VD: 123456">
+        </div>
+        <div class="form-group">
+          <label>Tên hiển thị</label>
+          <input id="nm_name" type="text" class="input" placeholder="VD: Cán bộ Quasa">
+        </div>
+        <div class="form-group">
+          <label>Vai trò</label>
+          <select id="nm_role" class="input">
+            <option value="viewer">Khách chỉ xem (viewer)</option>
+            <option value="editor">Cộng tác viên (editor)</option>
+            <option value="admin">Quản trị viên (admin)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:11px;">
+        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;">Công ty được phép xem / đồng bộ:</div>
+        <div id="nm_companies_wrap" class="perm-chips-grid"></div>
+      </div>
+
+      <div style="margin-top:11px;">
+        <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;">Các mục được phép hiển thị trên App:</div>
+        <div id="nm_views_wrap" class="perm-chips-grid"></div>
+      </div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:11px; padding-top:8px; border-top:1px dashed var(--border);">
+        <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" id="nm_can_edit"> Cho sửa / thêm dữ liệu</label>
+        <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" id="nm_can_pdf"> Cho xuất Phiếu PDF</label>
+        <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" id="nm_can_excel"> Cho xuất Excel</label>
+      </div>
+
+      <div id="nm_error_box" style="display:none; margin-top:10px; padding:9px 11px; border-radius:8px; background:var(--red-light); color:var(--red); font-size:12.5px; line-height:1.45;"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn" onclick="closeModal('modalAddMember')">Hủy</button>
+      <button id="btnSubmitAddMember" type="button" class="btn btn-green" onclick="submitAddMember()">Tạo tài khoản ngay</button>
+    </div>
+  </div>
+</div>
+
 <div id="toastWrap" class="toast-wrap"></div>
 
 <script>
@@ -6141,6 +6206,31 @@ async function saveStateToDB(keys = ['lots', 'notes', 'yields', 'contracts', 'me
   }
 }
 
+function ensureUniqueRecordIds(arr, prefix = 'REC') {
+  if (!Array.isArray(arr) || !arr.length) return 0;
+  const seen = new Set();
+  let fixed = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const item = arr[i];
+    if (!item || typeof item !== 'object') continue;
+    let baseId = toStr(item.id);
+    if (!baseId) {
+      baseId = `${prefix}_${i + 1}`;
+      fixed++;
+    }
+    let finalId = baseId;
+    if (seen.has(finalId)) {
+      let k = 2;
+      while (seen.has(`${baseId}__${k}`)) k++;
+      finalId = `${baseId}__${k}`;
+      fixed++;
+    }
+    item.id = finalId;
+    seen.add(finalId);
+  }
+  return fixed;
+}
+
 async function loadStateFromDB() {
   await openDB();
   const [lots, notes, yields, contracts, meta] = await Promise.all([
@@ -6150,6 +6240,17 @@ async function loadStateFromDB() {
   if (Array.isArray(notes)) state.notes = notes;
   if (Array.isArray(yields)) state.yields = yields;
   if (Array.isArray(contracts)) state.contracts = contracts;
+
+  // Auto-heal any duplicate IDs in local cache so Supabase upsert never hits ON CONFLICT duplicate-row error
+  const fixedLots = ensureUniqueRecordIds(state.lots, 'LOT');
+  const fixedNotes = ensureUniqueRecordIds(state.notes, 'N');
+  const fixedYields = ensureUniqueRecordIds(state.yields, 'Y');
+  const fixedContracts = ensureUniqueRecordIds(state.contracts, 'HD');
+  if (fixedLots) await dbSet('lots', state.lots);
+  if (fixedNotes) await dbSet('notes', state.notes);
+  if (fixedYields) await dbSet('yields', state.yields);
+  if (fixedContracts) await dbSet('contracts', state.contracts);
+
   if (meta) {
     if (Array.isArray(meta.bangChinh) && meta.bangChinh.length) state.bangChinh = meta.bangChinh;
     if (Array.isArray(meta.bangPhu) && meta.bangPhu.length) state.bangPhu = meta.bangPhu;
@@ -6299,6 +6400,14 @@ async function processExcelFile(file) {
     if (!importedSheets.length) {
       showToast('Không tìm thấy sheet chuẩn (DATA_VUON_CAY, GHI_CHU, TRA_CUU_NANG_SUAT, HOP_DONG) trong file!', 'error');
     } else {
+      const dupFixTotal =
+        ensureUniqueRecordIds(state.lots, 'LOT') +
+        ensureUniqueRecordIds(state.notes, 'N') +
+        ensureUniqueRecordIds(state.yields, 'Y') +
+        ensureUniqueRecordIds(state.contracts, 'HD');
+      if (dupFixTotal > 0) {
+        importedSheets.push(`đã tự tách ${dupFixTotal} ID trùng`);
+      }
       await saveStateToDB();
       closeModal('modalImport');
       refreshAllUI();
@@ -13946,7 +14055,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v43)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v44)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
@@ -15659,13 +15768,17 @@ async function flushCloudQueue({ silent = false } = {}) {
     const CHUNK = 400;
     for (let i = 0; i < ops.length; i += CHUNK) {
       const slice = ops.slice(i, i + CHUNK);
-      const payload = slice.map(op => ({
-        id: op.rowId,
-        cong_ty: toStr(op.cong_ty || op.data?.cong_ty),
-        data: op.data || {},
-        deleted: !!op.deleted,
-        updated_by: authorTag
-      }));
+      const dedupMap = new Map();
+      slice.forEach(op => {
+        dedupMap.set(String(op.rowId), {
+          id: String(op.rowId),
+          cong_ty: toStr(op.cong_ty || op.data?.cong_ty),
+          data: op.data || {},
+          deleted: !!op.deleted,
+          updated_by: authorTag
+        });
+      });
+      const payload = Array.from(dedupMap.values());
       const { error } = await cloudState.client.from(table).upsert(payload, { onConflict: 'id' });
       if (error) {
         console.error(`Cloud push error (${table}):`, error);
@@ -15836,6 +15949,13 @@ async function pushTableBulkToCloud(table, items, { replaceAll = false, replaceC
     }
   }
 
+  // Bảo đảm 100% không trùng khóa chính id trong toàn mảng (tránh lỗi PostgreSQL ON CONFLICT affecting row twice)
+  const prefixMap = { lots: 'LOT', notes: 'N', yields: 'Y', contracts: 'HD' };
+  const fixedBulk = ensureUniqueRecordIds(items, prefixMap[table] || 'REC');
+  if (fixedBulk > 0 && Array.isArray(state[table])) {
+    await dbSet(table, state[table]);
+  }
+
   const CHUNK = 500;
   for (let i = 0; i < items.length; i += CHUNK) {
     const slice = items.slice(i, i + CHUNK);
@@ -15845,13 +15965,18 @@ async function pushTableBulkToCloud(table, items, { replaceAll = false, replaceC
         slice[k] = await uploadNoteBase64IfNeeded(slice[k]);
       }
     }
-    const payload = slice.map(it => ({
-      id: String(it.id),
-      cong_ty: toStr(it.cong_ty),
-      data: it,
-      deleted: false,
-      updated_by: authorTag
-    }));
+    const dedupMap = new Map();
+    slice.forEach((it, idx2) => {
+      const uid = toStr(it.id) || `${prefixMap[table] || 'REC'}_${i + idx2 + 1}`;
+      dedupMap.set(uid, {
+        id: uid,
+        cong_ty: toStr(it.cong_ty),
+        data: { ...it, id: uid },
+        deleted: false,
+        updated_by: authorTag
+      });
+    });
+    const payload = Array.from(dedupMap.values());
     const { error } = await cloudState.client.from(table).upsert(payload, { onConflict: 'id' });
     if (error) throw error;
   }
@@ -16099,7 +16224,11 @@ function renderAdminPermissionsList() {
           <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" class="perm-flag-pdf" ${u.can_export_pdf ? 'checked' : ''}> Cho xuất Phiếu PDF</label>
           <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" class="perm-flag-excel" ${u.can_export_excel ? 'checked' : ''}> Cho xuất Excel</label>
         </div>
-        <button type="button" class="btn btn-green btn-sm" onclick="saveAdminUserPerm(${idx})">Lưu quyền tài khoản này</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${!isMe ? `<button type="button" class="btn btn-sm" onclick="resetMemberPassword(${idx})">Đổi MK</button>` : ''}
+          ${!isMe ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteMemberAccount(${idx})">Xóa TK</button>` : ''}
+          <button type="button" class="btn btn-green btn-sm" onclick="saveAdminUserPerm(${idx})">Lưu quyền tài khoản này</button>
+        </div>
       </div>
     </div>`;
   }).join('');
@@ -16185,6 +16314,210 @@ async function saveAdminUserPerm(idx) {
     showToast(`Đã lưu phân quyền cho ${u.email}! Máy người đó sẽ tự áp dụng ngay.`, 'success');
   } catch (err) {
     showToast('Lỗi lưu quyền: ' + err.message, 'error');
+  }
+}
+
+
+/* ---------- IN-APP MEMBER CREATION / PASSWORD RESET / DELETE (via Supabase Edge Function admin-users) ---------- */
+function getSupabaseProjectRef() {
+  const url = cloudState.url || localStorage.getItem(CLOUD_LS_URL) || '';
+  const m = url.match(/^https?:\/\/([a-z0-9-]+)\.supabase\.co/i);
+  return m ? m[1] : '';
+}
+
+function getKnownCompaniesSorted() {
+  return [...new Set([
+    ...state.lots.map(r => toStr(r.cong_ty)),
+    ...state.contracts.map(r => toStr(r.cong_ty))
+  ].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+}
+
+function openAddMemberModal() {
+  if (!isCloudLoggedIn() || !canUserAdmin()) {
+    showToast('Chỉ tài khoản Admin mới được thêm thành viên.', 'error');
+    return;
+  }
+  document.getElementById('nm_email').value = '';
+  document.getElementById('nm_password').value = '';
+  document.getElementById('nm_name').value = '';
+  document.getElementById('nm_role').value = 'viewer';
+  const errBox = document.getElementById('nm_error_box');
+  if (errBox) { errBox.style.display = 'none'; errBox.innerHTML = ''; }
+
+  const cos = getKnownCompaniesSorted();
+  const coWrap = document.getElementById('nm_companies_wrap');
+  if (coWrap) {
+    coWrap.innerHTML = `
+      <label class="perm-chk-pill" style="border-color:var(--green);">
+        <input type="checkbox" id="nm_co_all" onchange="onNewMemberAllCoToggle(this.checked)">
+        <span>* Tất cả Công ty</span>
+      </label>
+      ${cos.map(co => `
+        <label class="perm-chk-pill">
+          <input type="checkbox" class="nm-co-chk" value="${escHtml(co)}">
+          <span>${escHtml(co)}</span>
+        </label>
+      `).join('')}
+    `;
+  }
+
+  const vwWrap = document.getElementById('nm_views_wrap');
+  if (vwWrap) {
+    vwWrap.innerHTML = CLOUD_ALL_VIEWS.map(v => `
+      <label class="perm-chk-pill">
+        <input type="checkbox" class="nm-view-chk" value="${v.id}" ${v.id === 'dashboard' ? 'checked' : ''}>
+        <span>${escHtml(v.label)}</span>
+      </label>
+    `).join('');
+  }
+
+  document.getElementById('nm_can_edit').checked = false;
+  document.getElementById('nm_can_pdf').checked = false;
+  document.getElementById('nm_can_excel').checked = false;
+  openModal('modalAddMember');
+}
+
+function onNewMemberAllCoToggle(checked) {
+  document.querySelectorAll('#nm_companies_wrap .nm-co-chk').forEach(cb => {
+    cb.disabled = checked;
+    if (checked) cb.checked = false;
+  });
+}
+
+function applyAddMemberPreset(preset) {
+  const roleEl = document.getElementById('nm_role');
+  const allCoEl = document.getElementById('nm_co_all');
+  const editEl = document.getElementById('nm_can_edit');
+  const pdfEl = document.getElementById('nm_can_pdf');
+  const xlEl = document.getElementById('nm_can_excel');
+  if (preset === 'viewer_1co') {
+    roleEl.value = 'viewer';
+    if (allCoEl) { allCoEl.checked = false; onNewMemberAllCoToggle(false); }
+    document.querySelectorAll('#nm_views_wrap .nm-view-chk').forEach(cb => { cb.checked = (cb.value === 'dashboard'); });
+    editEl.checked = false; pdfEl.checked = false; xlEl.checked = false;
+  } else if (preset === 'editor') {
+    roleEl.value = 'editor';
+    if (allCoEl) { allCoEl.checked = true; onNewMemberAllCoToggle(true); }
+    const edViews = ['home', 'dashboard', 'data', 'yield', 'notes', 'sync'];
+    document.querySelectorAll('#nm_views_wrap .nm-view-chk').forEach(cb => { cb.checked = edViews.includes(cb.value); });
+    editEl.checked = true; pdfEl.checked = true; xlEl.checked = true;
+  } else if (preset === 'admin') {
+    roleEl.value = 'admin';
+    if (allCoEl) { allCoEl.checked = true; onNewMemberAllCoToggle(true); }
+    document.querySelectorAll('#nm_views_wrap .nm-view-chk').forEach(cb => { cb.checked = true; });
+    editEl.checked = true; pdfEl.checked = true; xlEl.checked = true;
+  }
+}
+
+async function invokeAdminUsersFn(payload) {
+  if (!cloudState.client || !isCloudLoggedIn()) throw new Error('Chưa đăng nhập Cloud.');
+  const { data: sessData } = await cloudState.client.auth.getSession();
+  const accessToken = sessData?.session?.access_token;
+  if (!accessToken) throw new Error('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.');
+
+  const res = await fetch(`${cloudState.url}/functions/v1/admin-users`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': cloudState.key,
+      'Authorization': `Bearer ${accessToken}`
+    },
+    body: JSON.stringify(payload)
+  });
+  let body = {};
+  try { body = await res.json(); } catch (_) {}
+  if (!res.ok || body.error) {
+    const err = new Error(body.error || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+async function submitAddMember() {
+  const email = toStr(document.getElementById('nm_email')?.value).toLowerCase();
+  const password = document.getElementById('nm_password')?.value || '';
+  const displayName = toStr(document.getElementById('nm_name')?.value) || email.split('@')[0];
+  const role = document.getElementById('nm_role')?.value || 'viewer';
+  const allCo = !!document.getElementById('nm_co_all')?.checked;
+  const selCos = allCo
+    ? ['*']
+    : Array.from(document.querySelectorAll('#nm_companies_wrap .nm-co-chk:checked')).map(cb => cb.value);
+  const selViews = Array.from(document.querySelectorAll('#nm_views_wrap .nm-view-chk:checked')).map(cb => cb.value);
+  if (!selViews.length) selViews.push('dashboard');
+
+  const errBox = document.getElementById('nm_error_box');
+  const btn = document.getElementById('btnSubmitAddMember');
+  if (errBox) { errBox.style.display = 'none'; errBox.innerHTML = ''; }
+
+  if (!email || !email.includes('@')) {
+    if (errBox) { errBox.textContent = 'Vui lòng nhập email hợp lệ (VD: quasa@vuoncay.vn).'; errBox.style.display = 'block'; }
+    return;
+  }
+  if (password.length < 6) {
+    if (errBox) { errBox.textContent = 'Mật khẩu phải có ít nhất 6 ký tự.'; errBox.style.display = 'block'; }
+    return;
+  }
+
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo tài khoản...'; }
+    await invokeAdminUsersFn({
+      action: 'create',
+      email,
+      password,
+      display_name: displayName,
+      role,
+      allowed_companies: role === 'admin' ? ['*'] : selCos,
+      allowed_views: role === 'admin' ? CLOUD_ALL_VIEWS.map(v => v.id) : selViews,
+      can_edit: role === 'admin' ? true : !!document.getElementById('nm_can_edit')?.checked,
+      can_export_pdf: role === 'admin' ? true : !!document.getElementById('nm_can_pdf')?.checked,
+      can_export_excel: role === 'admin' ? true : !!document.getElementById('nm_can_excel')?.checked
+    });
+    closeModal('modalAddMember');
+    await loadAdminPermissionsList();
+    showToast(`Đã tạo thành công tài khoản ${email}! Bạn có thể bấm "Tạo link mời" gửi cho họ.`, 'success');
+  } catch (err) {
+    console.error(err);
+    const ref = getSupabaseProjectRef();
+    const fnUrl = ref ? `https://supabase.com/dashboard/project/${ref}/functions` : 'https://supabase.com/dashboard';
+    const usrUrl = ref ? `https://supabase.com/dashboard/project/${ref}/auth/users` : 'https://supabase.com/dashboard';
+    const isNotDeployed = !err.status || err.status === 404 || /failed to fetch|network|cors/i.test(err.message);
+    if (errBox) {
+      errBox.innerHTML = isNotDeployed
+        ? `<b>Chưa cài Edge Function <code>admin-users</code> trên Supabase.</b><br>
+           Để tạo thành viên ngay trên web, bạn dán tệp <code>admin-users-edge-function.ts</code> vào <a href="${fnUrl}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">Supabase → Edge Functions</a> (tên hàm: <b>admin-users</b>) — hoặc tạo nhanh trong <a href="${usrUrl}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">Supabase → Users</a> rồi quay lại bấm "Tải lại danh sách".`
+        : `Lỗi tạo tài khoản: ${escHtml(err.message)}`;
+      errBox.style.display = 'block';
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Tạo tài khoản ngay'; }
+  }
+}
+
+async function resetMemberPassword(idx) {
+  const u = _adminPermsCache[idx];
+  if (!u) return;
+  const pw = prompt(`Nhập mật khẩu mới cho tài khoản ${u.email} (tối thiểu 6 ký tự):`);
+  if (!pw) return;
+  if (pw.length < 6) { showToast('Mật khẩu phải có ít nhất 6 ký tự.', 'error'); return; }
+  try {
+    await invokeAdminUsersFn({ action: 'reset_password', user_id: u.user_id, password: pw });
+    showToast(`Đã đổi mật khẩu mới cho ${u.email}!`, 'success');
+  } catch (err) {
+    showToast('Chưa cài Edge Function admin-users hoặc lỗi đổi mật khẩu: ' + err.message, 'error');
+  }
+}
+
+async function deleteMemberAccount(idx) {
+  const u = _adminPermsCache[idx];
+  if (!u) return;
+  if (!confirm(`Xóa vĩnh viễn tài khoản ${u.email}? Người này sẽ không còn đăng nhập được nữa.`)) return;
+  try {
+    await invokeAdminUsersFn({ action: 'delete', user_id: u.user_id });
+    await loadAdminPermissionsList();
+    showToast(`Đã xóa tài khoản ${u.email}.`, 'success');
+  } catch (err) {
+    showToast('Chưa cài Edge Function admin-users hoặc lỗi xóa tài khoản: ' + err.message, 'error');
   }
 }
 
