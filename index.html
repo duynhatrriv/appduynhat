@@ -8483,6 +8483,8 @@ function aggregateMetricsBy(rows, keyOrFn, { sortMode = 'desc', sortMetric = 'ar
     const r = rows[i];
     const area = r.dien_tich || 0;
     const prod = r.san_luong || 0;
+    const trees = r.cay_cao || 0;
+    const md = r.mat_do;
     totalAreaAll += area;
     totalLotsAll += 1;
     const raw = getter(r);
@@ -8493,16 +8495,30 @@ function aggregateMetricsBy(rows, keyOrFn, { sortMode = 'desc', sortMetric = 'ar
       continue;
     }
     const k = isBlank ? '(Trống)' : String(raw);
-    if (!map[k]) map[k] = { label: k, area: 0, prod: 0, lots: 0 };
+    if (!map[k]) map[k] = { label: k, area: 0, prod: 0, lots: 0, densityTrees: 0, densityArea: 0, matDoSum: 0, matDoCnt: 0 };
     map[k].area += area;
     map[k].prod += prod;
     map[k].lots += 1;
+    if (trees > 0 && area > 0) {
+      map[k].densityTrees += trees;
+      map[k].densityArea += area;
+    } else if (md !== null && md !== undefined && md > 0 && area > 0) {
+      map[k].densityTrees += md * area;
+      map[k].densityArea += area;
+    }
+    if (md !== null && md !== undefined && md > 0) {
+      map[k].matDoSum += md;
+      map[k].matDoCnt += 1;
+    }
   }
 
   let items = Object.values(map).map(it => ({
     ...it,
     area: Number(it.area.toFixed(2)),
-    avgYield: it.area > 0 && it.prod > 0 ? Math.round(it.prod / it.area) : null
+    avgYield: it.area > 0 && it.prod > 0 ? Math.round(it.prod / it.area) : null,
+    avgDensity: it.densityArea > 0 && it.densityTrees > 0
+      ? Math.round(it.densityTrees / it.densityArea)
+      : (it.matDoCnt > 0 ? Math.round(it.matDoSum / it.matDoCnt) : null)
   }));
 
   if (sortMode === 'numeric') {
@@ -8538,12 +8554,23 @@ function aggregateMetricsBy(rows, keyOrFn, { sortMode = 'desc', sortMetric = 'ar
       const otherArea = Number(rest.reduce((s, x) => s + x.area, 0).toFixed(2));
       const otherProd = rest.reduce((s, x) => s + x.prod, 0);
       const otherLots = rest.reduce((s, x) => s + x.lots, 0);
+      const otherDTrees = rest.reduce((s, x) => s + (x.densityTrees || 0), 0);
+      const otherDArea = rest.reduce((s, x) => s + (x.densityArea || 0), 0);
+      const otherMdSum = rest.reduce((s, x) => s + (x.matDoSum || 0), 0);
+      const otherMdCnt = rest.reduce((s, x) => s + (x.matDoCnt || 0), 0);
       top.push({
         label: 'Khác',
         area: otherArea,
         prod: otherProd,
         lots: otherLots,
-        avgYield: otherArea > 0 && otherProd > 0 ? Math.round(otherProd / otherArea) : null
+        densityTrees: otherDTrees,
+        densityArea: otherDArea,
+        matDoSum: otherMdSum,
+        matDoCnt: otherMdCnt,
+        avgYield: otherArea > 0 && otherProd > 0 ? Math.round(otherProd / otherArea) : null,
+        avgDensity: otherDArea > 0 && otherDTrees > 0
+          ? Math.round(otherDTrees / otherDArea)
+          : (otherMdCnt > 0 ? Math.round(otherMdSum / otherMdCnt) : null)
       });
     }
     items = top;
@@ -8619,8 +8646,8 @@ function renderDockedReadoutHtml(el, item, { totalArea = 0, totalLots = 0, prima
   if (item.avgYield !== null && item.avgYield !== undefined) {
     metrics.push(`<span class="cro-item accent-blue"><span>NS BQ:</span><b>${fmtNum(item.avgYield, 0)} kg/ha</b></span>`);
   }
-  if (item.prod > 0) {
-    metrics.push(`<span class="cro-item accent-amber"><span>SL:</span><b>${fmtNum(item.prod / 1000, 1)} tấn</b></span>`);
+  if (item.avgDensity !== null && item.avgDensity !== undefined) {
+    metrics.push(`<span class="cro-item accent-amber"><span>Mật độ bình quân:</span><b>${fmtNum(item.avgDensity, 0)} cây/ha</b></span>`);
   }
   const badgeHtml = isSel
     ? '<span class="cro-badge">Đang lọc ✓</span>'
