@@ -4103,6 +4103,158 @@
     color: var(--text);
   }
 
+
+  /* =====================================================================
+     v49 CLEAN MOBILE & TABLET TOPBAR (Zero Name Clipping, Zero Clutter)
+     ===================================================================== */
+  .topbar-cloud-btn {
+    position: relative;
+  }
+  .topbar-cloud-btn .cloud-ico {
+    display: none;
+    flex-shrink: 0;
+  }
+  .topbar-cloud-btn .cloud-mob-badge {
+    display: none !important;
+  }
+
+  /* Medium laptop safety: prevent 3-column grid squeeze */
+  @media (min-width: 901px) and (max-width: 1180px) {
+    .topbar {
+      grid-template-columns: auto 1fr auto;
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .topbar-owner-name {
+      font-size: 15px;
+      letter-spacing: 0.4px;
+    }
+    .topbar-right {
+      gap: 6px;
+    }
+  }
+
+  /* Tablet & Mobile (<= 900px): Bottom nav already provides Menu, so topbar stays ultra-clean */
+  @media (max-width: 900px) {
+    .topbar {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: env(safe-area-inset-top) 12px 0 12px !important;
+    }
+    .topbar-left {
+      display: none !important;
+    }
+    .topbar-center {
+      flex: 1 1 auto;
+      min-width: 0;
+      align-items: flex-start !important;
+      text-align: left !important;
+      justify-self: auto;
+      border-left: 3.5px solid var(--green);
+      padding-left: 9px;
+      overflow: hidden;
+    }
+    .topbar-app-sub {
+      display: block !important;
+      font-size: 13px !important;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .topbar-owner-name {
+      display: block !important;
+      font-size: 12.5px !important;
+      font-weight: 800;
+      letter-spacing: 0.35px;
+      color: var(--text);
+      line-height: 1.2;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .topbar-right {
+      flex: 0 0 auto;
+      gap: 6px !important;
+    }
+  }
+
+  /* Phone (<= 680px): 3 crisp 34x34 icon buttons on right, 100% unobstructed owner name on left */
+  @media (max-width: 680px) {
+    #dataStatusBadge,
+    .topbar-export-btn,
+    .topbar-import-btn {
+      display: none !important;
+    }
+    .topbar-cloud-btn {
+      width: 34px !important;
+      height: 34px !important;
+      padding: 0 !important;
+      justify-content: center;
+      border-radius: 9px;
+    }
+    .topbar-cloud-btn .cloud-ico {
+      display: block;
+    }
+    .topbar-cloud-btn #topbarCloudLabel {
+      display: none !important;
+    }
+    .topbar-cloud-btn .cloud-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 7.5px;
+      height: 7.5px;
+      border: 1.5px solid var(--card);
+      box-shadow: none !important;
+    }
+    .topbar-cloud-btn .cloud-mob-badge {
+      display: inline-flex !important;
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 10px;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      border: 1.5px solid var(--card);
+    }
+    .topbar-cloud-btn .cloud-mob-badge[style*="display:none"],
+    .topbar-cloud-btn .cloud-mob-badge[style*="display: none"] {
+      display: none !important;
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .home-hero {
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .home-hero h2 {
+      font-size: 17.5px;
+    }
+    .home-hero p {
+      font-size: 12px;
+      line-height: 1.38;
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -4168,8 +4320,10 @@
   <div class="topbar-right">
     <div id="dataStatusBadge" class="badge-status empty">Chưa nạp dữ liệu Excel</div>
     <button id="topbarCloudBtn" class="topbar-cloud-btn" onclick="openCloudModal()" title="Đồng bộ Online (Supabase) &amp; Tài khoản">
+      <svg class="cloud-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
       <span class="cloud-dot"></span>
       <span id="topbarCloudLabel">Cloud</span>
+      <span id="topbarCloudMobBadge" class="cloud-mob-badge" style="display:none;"></span>
     </button>
     <button id="topbarLocateBtn" class="topbar-locate-btn" onclick="openLocateLotModal(true)" title="Định vị lô đang đứng (1 chạm GPS)">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -14347,7 +14501,7 @@ async function checkOfflinePwaStatus() {
     const fullReady = activeSw && hasIndex && hasXlsx && hasChart && hasSupabase;
 
     const swTxt = activeSw
-      ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v48)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+      ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v49)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
       : 'Chưa tìm thấy file sw.js cùng thư mục';
 
     const items = [];
@@ -15777,8 +15931,10 @@ function updateCloudStatusUI() {
   const qLen = cloudState.queue.length;
   const isAdmin = canUserAdmin();
 
+  const mobBadge = document.getElementById('topbarCloudMobBadge');
   if (topBtn && topLbl) {
     topBtn.classList.remove('is-synced', 'is-pending', 'is-syncing', 'is-error');
+    if (mobBadge) { mobBadge.style.display = 'none'; mobBadge.textContent = ''; }
     if (!logged) {
       topLbl.textContent = 'Cloud';
     } else if (cloudState.syncing) {
@@ -15787,6 +15943,10 @@ function updateCloudStatusUI() {
     } else if (qLen > 0) {
       topBtn.classList.add('is-pending');
       topLbl.textContent = `Chờ đẩy (${qLen})`;
+      if (mobBadge) {
+        mobBadge.textContent = qLen > 99 ? '99+' : String(qLen);
+        mobBadge.style.display = 'inline-flex';
+      }
     } else if (!isOnline) {
       topBtn.classList.add('is-pending');
       topLbl.textContent = 'Offline';
