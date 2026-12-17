@@ -4059,6 +4059,16 @@
     opacity: 0.72;
   }
 
+
+  /* =====================================================================
+     v47 SINGLE-COMPANY LOCK MODE (Auto-hide Công ty controls for 1-company users)
+     ===================================================================== */
+  body.single-company-mode .co-field-hideable,
+  body.single-company-mode .col-cong-ty,
+  body.single-company-mode #dashFiltersGrid .filter-field[data-filter-key="cong_ty"] {
+    display: none !important;
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -4701,7 +4711,7 @@
           <thead>
             <tr>
               <th class="th-sort" data-sort="ten_lo" onclick="toggleTableSort('dash','ten_lo')">Tên lô<span class="sort-ind">⇅</span></th>
-              <th class="th-sort" data-sort="cong_ty" onclick="toggleTableSort('dash','cong_ty')">Công ty<span class="sort-ind">⇅</span></th>
+              <th class="th-sort col-cong-ty" data-sort="cong_ty" onclick="toggleTableSort('dash','cong_ty')">Công ty<span class="sort-ind">⇅</span></th>
               <th class="th-sort" data-sort="nong_truong" onclick="toggleTableSort('dash','nong_truong')">Nông trường<span class="sort-ind">⇅</span></th>
               <th class="th-sort" data-sort="to_khu_vuc" onclick="toggleTableSort('dash','to_khu_vuc')">Tổ/KV<span class="sort-ind">⇅</span></th>
               <th class="th-sort" data-sort="giong" onclick="toggleTableSort('dash','giong')">Giống<span class="sort-ind">⇅</span></th>
@@ -4751,7 +4761,7 @@
           <thead>
             <tr>
               <th class="th-sort" data-sort="id" onclick="toggleTableSort('data','id')">ID<span class="sort-ind">⇅</span></th>
-              <th class="th-sort" data-sort="cong_ty" onclick="toggleTableSort('data','cong_ty')">Công ty<span class="sort-ind">⇅</span></th>
+              <th class="th-sort col-cong-ty" data-sort="cong_ty" onclick="toggleTableSort('data','cong_ty')">Công ty<span class="sort-ind">⇅</span></th>
               <th class="th-sort" data-sort="nong_truong" onclick="toggleTableSort('data','nong_truong')">Nông trường<span class="sort-ind">⇅</span></th>
               <th class="th-sort" data-sort="to_khu_vuc" onclick="toggleTableSort('data','to_khu_vuc')">Tổ/KV<span class="sort-ind">⇅</span></th>
               <th class="th-sort" data-sort="ten_lo" onclick="toggleTableSort('data','ten_lo')">Tên lô<span class="sort-ind">⇅</span></th>
@@ -4794,7 +4804,7 @@
           <label>Khu vực</label>
           <select id="ylKhuVuc" class="input" onchange="onYieldKhuVucChange()"></select>
         </div>
-        <div class="form-group">
+        <div class="form-group co-field-hideable">
           <label>Công ty</label>
           <select id="ylCongTy" class="input" onchange="onYieldCongTyChange()"></select>
         </div>
@@ -4825,7 +4835,7 @@
           <thead>
             <tr>
               <th>Ngày tạo</th>
-              <th>Công ty</th>
+              <th class="col-cong-ty">Công ty</th>
               <th>Nông trường</th>
               <th>Tổ/KV</th>
               <th class="num">Tuổi cạo</th>
@@ -5059,7 +5069,7 @@
       <input type="hidden" id="lotEditIndex">
       <div class="form-grid">
         <div class="form-group"><label>ID lô</label><input id="f_id" class="input"></div>
-        <div class="form-group"><label>Công ty *</label><input id="f_cong_ty" class="input" required></div>
+        <div class="form-group co-field-hideable"><label>Công ty *</label><input id="f_cong_ty" class="input" required></div>
         <div class="form-group"><label>Nông trường *</label><input id="f_nong_truong" class="input" required></div>
         <div class="form-group"><label>Tổ / Khu vực</label><input id="f_to_khu_vuc" class="input"></div>
         <div class="form-group"><label>Tên lô *</label><input id="f_ten_lo" class="input" required></div>
@@ -5117,7 +5127,7 @@
     <div class="modal-body">
       <input type="hidden" id="noteEditIdx">
       <div class="form-grid">
-        <div class="form-group">
+        <div class="form-group co-field-hideable">
           <label>Công ty *</label>
           <select id="n_cong_ty" class="input" onchange="onNoteCoChange()"></select>
         </div>
@@ -5204,7 +5214,7 @@
             <option value="Đông Nam Bộ"><option value="Lào"><option value="Tây Nguyên"><option value="Campuchia"><option value="Duyên hải miền Trung"><option value="Miền núi phía Bắc">
           </datalist>
         </div>
-        <div class="form-group"><label>Tên Công ty *</label><input id="ct_cong_ty" class="input"></div>
+        <div class="form-group co-field-hideable"><label>Tên Công ty *</label><input id="ct_cong_ty" class="input"></div>
         <div class="form-group"><label>Loại hợp đồng</label><input id="ct_loai" class="input" value="Tư vấn kỹ thuật"></div>
         <div class="form-group"><label>Số hợp đồng</label><input id="ct_so_hd" class="input"></div>
         <div class="form-group"><label>Ngày ký hợp đồng</label><input id="ct_ngay_ky" type="date" class="input"></div>
@@ -5380,7 +5390,7 @@
         </div>
 
         <div id="locateFilterGrid" class="locate-filter-grid">
-          <div class="locate-filter-cell">
+          <div class="locate-filter-cell co-field-hideable">
             <label>Công ty</label>
             <select id="locF_cong_ty" class="input" onchange="onLocateFilterSelectChange('cong_ty', this.value)"></select>
           </div>
@@ -5600,7 +5610,7 @@
           </div>
         </div>
         <div id="pdfPickOrgRow" class="form-grid" style="margin-top:8px; display:none;">
-          <div class="form-group">
+          <div class="form-group co-field-hideable">
             <label>Công ty</label>
             <select id="pdfPickCo" class="input" onchange="onPdfPickOrgChange('co')"></select>
           </div>
@@ -7262,11 +7272,15 @@ function refreshAllUI() {
   document.getElementById('navCountNotes').textContent = state.notes.length.toLocaleString('vi-VN');
   document.getElementById('navCountContracts').textContent = state.contracts.length.toLocaleString('vi-VN');
 
+  const lockedCo = typeof getLockedSingleCompany === 'function' ? getLockedSingleCompany() : '';
+
   // Topbar status
   const badge = document.getElementById('dataStatusBadge');
   if (state.lots.length > 0) {
     badge.className = 'badge-status';
-    badge.textContent = `${state.lots.length.toLocaleString('vi-VN')} lô • ${new Set(state.lots.map(r=>r.cong_ty).filter(Boolean)).size} công ty`;
+    badge.textContent = lockedCo
+      ? `${state.lots.length.toLocaleString('vi-VN')} lô • ${lockedCo}`
+      : `${state.lots.length.toLocaleString('vi-VN')} lô • ${new Set(state.lots.map(r=>r.cong_ty).filter(Boolean)).size} công ty`;
   } else {
     badge.className = 'badge-status empty';
     badge.textContent = 'Chưa nạp dữ liệu Excel';
@@ -7279,7 +7293,7 @@ function refreshAllUI() {
   const coCount = new Set(state.lots.map(r => r.cong_ty).filter(Boolean)).size;
 
   document.getElementById('homeKpiLots').textContent = fmtNum(state.lots.length);
-  document.getElementById('homeKpiCos').textContent = `${coCount} công ty`;
+  document.getElementById('homeKpiCos').textContent = lockedCo ? lockedCo : `${coCount} công ty`;
   document.getElementById('homeKpiArea').textContent = fmtNum(totalArea, 2);
   document.getElementById('homeKpiYield').textContent = `NS bình quân: ${fmtNum(avgYield, 0)} kg/ha`;
   document.getElementById('homeKpiNotes').textContent = fmtNum(state.notes.length);
@@ -7401,7 +7415,7 @@ function scrollToPageTop() {
 function buildFilterGrid(containerId, defs, filterObj, onChangeFn, prefix) {
   const container = document.getElementById(containerId);
   container.innerHTML = defs.map(def => `
-    <div class="filter-field">
+    <div class="filter-field" data-filter-key="${def.key}">
       <label>${def.label}</label>
       <div class="ms-wrap" id="${prefix}_wrap_${def.key}">
         <div class="ms-trigger" id="${prefix}_trig_${def.key}" onclick="toggleMsDropdown(event, '${prefix}_dd_${def.key}')">
@@ -7513,9 +7527,12 @@ function filterMsOptions(listId, q, clearBtnId = '') {
 
 function getDependentOptions(defs, filterObj, targetKey) {
   // Filter state.lots by all OTHER selected filters to produce cascading options!
+  const lockedCo = typeof getLockedSingleCompany === 'function' ? getLockedSingleCompany() : '';
+  const lockedCoLower = lockedCo.toLowerCase();
   const set = new Set();
   for (let i = 0; i < state.lots.length; i++) {
     const r = state.lots[i];
+    if (lockedCoLower && toStr(r.cong_ty).toLowerCase() !== lockedCoLower) continue;
     let ok = true;
     for (let j = 0; j < defs.length; j++) {
       const k = defs[j].key;
@@ -7670,9 +7687,12 @@ function lotMatchesTapYearFilter(lot) {
 }
 
 function getDashRowsExcluding(excludeKey = null) {
+  const lockedCo = typeof getLockedSingleCompany === 'function' ? getLockedSingleCompany() : '';
+  const lockedCoLower = lockedCo.toLowerCase();
   const out = [];
   for (let i = 0; i < state.lots.length; i++) {
     const r = state.lots[i];
+    if (lockedCoLower && toStr(r.cong_ty).toLowerCase() !== lockedCoLower) continue;
     let ok = true;
     for (let j = 0; j < DASH_FILTER_DEFS.length; j++) {
       const k = DASH_FILTER_DEFS[j].key;
@@ -11569,7 +11589,7 @@ function renderDashTable() {
         const yrCell = formatLotYearlyTagsHtml(r);
         return `<tr>
           <td title="${escHtml(r.ten_lo)}"><b>${escHtml(r.ten_lo)}</b></td>
-          <td><b>${escHtml(r.cong_ty)}</b></td>
+          <td class="col-cong-ty"><b>${escHtml(r.cong_ty)}</b></td>
           <td>${escHtml(r.nong_truong)}</td>
           <td>${escHtml(r.to_khu_vuc)}</td>
           <td>${escHtml(r.giong)}</td>
@@ -11600,7 +11620,8 @@ function renderLotCardsHtml(rows, allowDelete = false) {
   }
   return rows.map(r => {
     const idx = state.lots.indexOf(r);
-    const subParts = [r.cong_ty, r.nong_truong ? `NT ${r.nong_truong}` : '', r.to_khu_vuc ? `Tổ ${r.to_khu_vuc}` : ''].filter(Boolean).join(' • ');
+    const hideCo = typeof isSingleCompanyLocked === 'function' && isSingleCompanyLocked();
+    const subParts = [hideCo ? '' : r.cong_ty, r.nong_truong ? `NT ${r.nong_truong}` : '', r.to_khu_vuc ? `Tổ ${r.to_khu_vuc}` : ''].filter(Boolean).join(' • ');
     const yrTags = formatLotYearlyTagsHtml(r);
     const extraTags = [
       r.cach_thiet_ke ? `<span class="tag tag-orange">Thiết kế: ${escHtml(r.cach_thiet_ke)}</span>` : '',
@@ -11692,7 +11713,7 @@ function renderAllDataTable() {
         const idx = state.lots.indexOf(r);
         return `<tr>
           <td style="color:var(--muted); font-size:12px;">${escHtml(r.id)}</td>
-          <td><b>${escHtml(r.cong_ty)}</b></td>
+          <td class="col-cong-ty"><b>${escHtml(r.cong_ty)}</b></td>
           <td>${escHtml(r.nong_truong)}</td>
           <td>${escHtml(r.to_khu_vuc)}</td>
           <td><b>${escHtml(r.ten_lo)}</b></td>
@@ -11727,8 +11748,9 @@ function openLotModal(idx) {
   document.getElementById('lotEditIndex').value = isEdit ? idx : -1;
   const r = isEdit ? state.lots[idx] : {};
 
+  const lockedCo = getLockedSingleCompany();
   document.getElementById('f_id').value = r.id || `LOT_${Date.now()}`;
-  document.getElementById('f_cong_ty').value = r.cong_ty || '';
+  document.getElementById('f_cong_ty').value = lockedCo || r.cong_ty || '';
   document.getElementById('f_nong_truong').value = r.nong_truong || '';
   document.getElementById('f_to_khu_vuc').value = r.to_khu_vuc || '';
   document.getElementById('f_ten_lo').value = r.ten_lo || '';
@@ -11765,7 +11787,8 @@ function openLotModal(idx) {
 }
 
 async function saveLotForm() {
-  const ct = toStr(document.getElementById('f_cong_ty').value);
+  const lockedCo = getLockedSingleCompany();
+  const ct = lockedCo || toStr(document.getElementById('f_cong_ty').value);
   const lo = toStr(document.getElementById('f_ten_lo').value);
   if (!ct || !lo) { showToast('Vui lòng nhập ít nhất Công ty và Tên lô.', 'error'); return; }
 
@@ -11946,6 +11969,8 @@ function getLocateActiveFilterCount() {
 }
 
 function lotMatchesLocateFilters(lot, excludeKey = null) {
+  const lockedCo = getLockedSingleCompany();
+  if (lockedCo && toStr(lot.cong_ty).toLowerCase() !== lockedCo.toLowerCase()) return false;
   for (let i = 0; i < LOCATE_FILTER_KEYS.length; i++) {
     const k = LOCATE_FILTER_KEYS[i].key;
     if (k === excludeKey) continue;
@@ -11974,8 +11999,9 @@ function lotMatchesLocateFilters(lot, excludeKey = null) {
 }
 
 function syncLocateFiltersFromDashboard() {
+  const lockedCo = getLockedSingleCompany();
   LOCATE_FILTER_KEYS.forEach(d => {
-    _locateState.filters[d.key] = [...(state.dashFilters[d.key] || [])];
+    _locateState.filters[d.key] = (lockedCo && d.key === 'cong_ty') ? [] : [...(state.dashFilters[d.key] || [])];
   });
   const extra = {};
   ['nhom_tuoi_cao', 'nam_tc', 'so_nam_con_lai', 'ten_lo'].forEach(k => {
@@ -12109,8 +12135,9 @@ function clearLocateFilters(rerunGpsIfReady = false) {
 }
 
 function pushLocateFiltersToDashboard() {
+  const lockedCo = getLockedSingleCompany();
   LOCATE_FILTER_KEYS.forEach(d => {
-    state.dashFilters[d.key] = [...(_locateState.filters[d.key] || [])];
+    state.dashFilters[d.key] = (lockedCo && d.key === 'cong_ty') ? [] : [...(_locateState.filters[d.key] || [])];
   });
   ['nhom_tuoi_cao', 'nam_tc', 'so_nam_con_lai', 'ten_lo'].forEach(k => {
     state.dashFilters[k] = [...(_locateState.extraDashFilters[k] || [])];
@@ -12814,12 +12841,19 @@ function initYieldLookup() {
 function onYieldKhuVucChange(autoPickFirst = false) {
   const kv = document.getElementById('ylKhuVuc').value;
   const ctSel = document.getElementById('ylCongTy');
+  const lockedCo = getLockedSingleCompany();
   const prev = ctSel.value;
   const cts = [...new Set(state.yields.filter(r => !kv || r.khu_vuc === kv).map(r => r.cong_ty).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'vi'));
-  ctSel.innerHTML = '<option value="">-- Tất cả công ty --</option>' + cts.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
-  if (prev && cts.includes(prev)) ctSel.value = prev;
-  else if (autoPickFirst && cts.length) ctSel.value = cts[0];
-  else ctSel.value = '';
+  if (lockedCo) {
+    const matched = cts.find(v => v.toLowerCase() === lockedCo.toLowerCase()) || lockedCo;
+    ctSel.innerHTML = `<option value="${escHtml(matched)}">${escHtml(matched)}</option>`;
+    ctSel.value = matched;
+  } else {
+    ctSel.innerHTML = '<option value="">-- Tất cả công ty --</option>' + cts.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
+    if (prev && cts.includes(prev)) ctSel.value = prev;
+    else if (autoPickFirst && cts.length) ctSel.value = cts[0];
+    else ctSel.value = '';
+  }
   onYieldCongTyChange();
 }
 
@@ -12862,8 +12896,10 @@ function focusYieldRow(kv, ct, g) {
 
 function getBaseYieldMatches() {
   const kv = document.getElementById('ylKhuVuc').value;
-  const ct = document.getElementById('ylCongTy').value;
-  return state.yields.filter(r => (!kv || r.khu_vuc === kv) && (!ct || r.cong_ty === ct));
+  const lockedCo = getLockedSingleCompany();
+  const ct = lockedCo || document.getElementById('ylCongTy').value;
+  const ctLower = toStr(ct).toLowerCase();
+  return state.yields.filter(r => (!kv || r.khu_vuc === kv) && (!ctLower || toStr(r.cong_ty).toLowerCase() === ctLower));
 }
 
 function getFilteredYieldMatches() {
@@ -13400,7 +13436,7 @@ function renderNotesTable() {
         ch += `<div class="m-card">
           <div class="m-card-top">
             <div>
-              <div class="m-card-title">${escHtml(n.cong_ty)}${n.ten_lo ? ` — Lô ${escHtml(n.ten_lo)}` : ''}</div>
+              <div class="m-card-title">${isSingleCompanyLocked() ? escHtml(n.ten_lo ? `Lô ${n.ten_lo}` : (n.nong_truong ? `NT ${n.nong_truong}` : 'Ghi chú hiện trường')) : `${escHtml(n.cong_ty)}${n.ten_lo ? ` — Lô ${escHtml(n.ten_lo)}` : ''}`}</div>
               <div class="m-card-sub">${escHtml(meta || 'Ghi chú chung')}</div>
             </div>
             ${n.kg_ha ? `<span class="tag tag-green">${fmtNum(n.kg_ha, 0)} kg/ha</span>` : ''}
@@ -13443,7 +13479,7 @@ function renderNotesTable() {
       }
       html += `<tr>
         <td style="font-size:12px; color:var(--muted);">${escHtml(fmtDateVN(n.ngay_tao))}</td>
-        <td><b>${escHtml(n.cong_ty)}</b></td>
+        <td class="col-cong-ty"><b>${escHtml(n.cong_ty)}</b></td>
         <td>${escHtml(n.nong_truong)}</td>
         <td>${escHtml(n.to_khu_vuc)}</td>
         <td class="num">${n.tuoi_cao ?? ''}</td>
@@ -13495,11 +13531,12 @@ function openNoteModal(idx, presetLot = null) {
     kg_ha: presetLot.kg_ha ?? null
   } : {});
 
-  // Populate Công ty from lots + notes
-  const cos = [...new Set([...state.lots.map(r=>r.cong_ty), ...state.notes.map(r=>r.cong_ty)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+  // Populate Công ty from lots + notes (auto-locked when 1-company user)
+  const lockedCo = getLockedSingleCompany();
+  const cos = [...new Set([...state.lots.map(r=>r.cong_ty), ...state.notes.map(r=>r.cong_ty), lockedCo].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
   const coSel = document.getElementById('n_cong_ty');
   coSel.innerHTML = '<option value="">-- Chọn công ty --</option>' + cos.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
-  coSel.value = n.cong_ty || '';
+  coSel.value = lockedCo || n.cong_ty || '';
   onNoteCoChange(n.nong_truong, n.tuoi_cao, n.giong);
 
   document.getElementById('n_ten_lo').value = n.ten_lo || '';
@@ -13713,7 +13750,8 @@ function snapLiveCameraPhoto() {
 }
 
 async function saveNoteForm() {
-  const co = toStr(document.getElementById('n_cong_ty').value);
+  const lockedCo = getLockedSingleCompany();
+  const co = lockedCo || toStr(document.getElementById('n_cong_ty').value);
   const txt = toStr(document.getElementById('n_ghi_chu').value);
   if (!co) { showToast('Vui lòng chọn Công ty.', 'error'); return; }
 
@@ -14015,8 +14053,9 @@ function openContractModal(idx) {
   document.getElementById('contractEditIdx').value = isEdit ? idx : -1;
   const c = isEdit ? state.contracts[idx] : {};
 
+  const lockedCo = getLockedSingleCompany();
   document.getElementById('ct_khu_vuc').value = c.khu_vuc || 'Đông Nam Bộ';
-  document.getElementById('ct_cong_ty').value = c.cong_ty || '';
+  document.getElementById('ct_cong_ty').value = lockedCo || c.cong_ty || '';
   document.getElementById('ct_loai').value = c.loai_hd || 'Tư vấn kỹ thuật';
   document.getElementById('ct_so_hd').value = c.so_hd || '';
   document.getElementById('ct_ngay_ky').value = fmtDateInput(c.ngay_ky);
@@ -14035,7 +14074,8 @@ function openContractModal(idx) {
 }
 
 async function saveContractForm() {
-  const ct = toStr(document.getElementById('ct_cong_ty').value);
+  const lockedCo = getLockedSingleCompany();
+  const ct = lockedCo || toStr(document.getElementById('ct_cong_ty').value);
   if (!ct) { showToast('Vui lòng nhập Tên Công ty.', 'error'); return; }
   const idx = Number(document.getElementById('contractEditIdx').value);
   const obj = {
@@ -14251,7 +14291,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v46)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v47)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
@@ -14455,10 +14495,13 @@ function openSurveyPdfModal() {
 function populatePdfOrgPickers() {
   const coSel = document.getElementById('pdfPickCo');
   if (!coSel) return;
-  const cos = [...new Set(state.lots.map(r => toStr(r.cong_ty)).filter(Boolean))]
+  const lockedCo = getLockedSingleCompany();
+  const cos = [...new Set([...state.lots.map(r => toStr(r.cong_ty)), lockedCo].filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
   coSel.innerHTML = '<option value="">Tất cả Công ty</option>' + cos.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
-  if (state.dashFilters.cong_ty && state.dashFilters.cong_ty.length === 1 && cos.includes(state.dashFilters.cong_ty[0])) {
+  if (lockedCo) {
+    coSel.value = lockedCo;
+  } else if (state.dashFilters.cong_ty && state.dashFilters.cong_ty.length === 1 && cos.includes(state.dashFilters.cong_ty[0])) {
     coSel.value = state.dashFilters.cong_ty[0];
   }
   onPdfPickOrgChange('co', false);
@@ -14525,7 +14568,8 @@ function autoFillPdfOrgHeaderInputs() {
   const nts = [...new Set(lots.map(r => toStr(r.nong_truong)).filter(Boolean))];
   const tos = [...new Set(lots.map(r => toStr(r.to_khu_vuc)).filter(Boolean))];
 
-  coInp.value = cos.length === 1 ? cos[0] : '';
+  const lockedCo = getLockedSingleCompany();
+  coInp.value = cos.length === 1 ? cos[0] : (lockedCo || '');
   if (nts.length === 1 && tos.length === 1) {
     ftInp.value = formatSurveyFarmTeam(nts[0], tos[0]);
   } else if (nts.length === 1 && tos.length === 0) {
@@ -15549,6 +15593,25 @@ function canAccessView(viewId) {
   return getAllowedViewsList().includes(viewId);
 }
 
+function getLockedSingleCompany() {
+  if (!isCloudLoggedIn() || canUserAdmin()) return '';
+  const perm = cloudState.perm;
+  if (!perm || !Array.isArray(perm.allowed_companies)) return '';
+  if (perm.allowed_companies.includes('*')) return '';
+  const clean = perm.allowed_companies.map(x => toStr(x)).filter(Boolean);
+  if (clean.length !== 1) return '';
+  const targetLower = clean[0].toLowerCase();
+  const hit = state.lots.find(r => toStr(r.cong_ty).toLowerCase() === targetLower)
+    || state.yields.find(r => toStr(r.cong_ty).toLowerCase() === targetLower)
+    || state.notes.find(r => toStr(r.cong_ty).toLowerCase() === targetLower)
+    || state.contracts.find(r => toStr(r.cong_ty).toLowerCase() === targetLower);
+  return hit ? toStr(hit.cong_ty) : clean[0];
+}
+
+function isSingleCompanyLocked() {
+  return !!getLockedSingleCompany();
+}
+
 function requireEditPermission() {
   if (canUserEdit()) return true;
   showToast('Tài khoản của bạn đang ở chế độ Chỉ xem (không có quyền chỉnh sửa).', 'error');
@@ -15563,10 +15626,18 @@ function applyPermissionsToUI() {
   const canExcel = canUserExportExcel();
   const allowedViews = getAllowedViewsList();
 
+  const lockedCo = getLockedSingleCompany();
   document.body.classList.toggle('perm-no-edit', !canEdit);
   document.body.classList.toggle('perm-no-pdf', !canPdf);
   document.body.classList.toggle('perm-no-excel', !canExcel);
   document.body.classList.toggle('perm-no-admin', !isAdmin);
+  document.body.classList.toggle('single-company-mode', !!lockedCo);
+  if (lockedCo) {
+    state.dashFilters.cong_ty = [];
+    if (typeof _locateState !== 'undefined' && _locateState.filters) {
+      _locateState.filters.cong_ty = [];
+    }
+  }
 
   // Sidebar items
   document.querySelectorAll('.sidebar .nav-item[data-view]').forEach(btn => {
