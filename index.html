@@ -13,6 +13,7 @@
 <!-- Thư viện SheetJS (đọc/xuất Excel) & Chart.js (vẽ biểu đồ) — Tự động lưu đệm Offline qua sw.js -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <style>
   :root {
     --primary: #1a73e8;
@@ -3755,6 +3756,183 @@
     }
   }
 
+
+  /* =====================================================================
+     v43 SUPABASE CLOUD SYNC, OFFLINE QUEUE & ROLE/COMPANY PERMISSIONS
+     ===================================================================== */
+  .topbar-cloud-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .topbar-cloud-btn:hover { background: var(--bg); }
+  .topbar-cloud-btn .cloud-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+  }
+  .topbar-cloud-btn.is-synced {
+    background: var(--green-light);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: var(--green);
+  }
+  .topbar-cloud-btn.is-synced .cloud-dot {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  }
+  .topbar-cloud-btn.is-pending {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #b45309;
+  }
+  .topbar-cloud-btn.is-pending .cloud-dot { background: #f59e0b; }
+  .topbar-cloud-btn.is-syncing {
+    background: #eff6ff;
+    border-color: #60a5fa;
+    color: #1d4ed8;
+  }
+  .topbar-cloud-btn.is-syncing .cloud-dot { background: #3b82f6; }
+  .topbar-cloud-btn.is-error {
+    background: var(--red-light);
+    border-color: rgba(217, 48, 37, 0.45);
+    color: var(--red);
+  }
+  .topbar-cloud-btn.is-error .cloud-dot { background: var(--red); }
+  body.dark-mode .topbar-cloud-btn.is-pending {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fcd34d;
+  }
+  body.dark-mode .topbar-cloud-btn.is-syncing {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+  }
+  @media (max-width: 680px) {
+    .topbar-cloud-btn { padding: 0 8px; font-size: 11.5px; gap: 4px; }
+    .topbar-cloud-btn .cloud-lbl-long { display: none; }
+  }
+
+  .perm-scope-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 13px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .perm-scope-banner.show { display: flex; }
+  body.dark-mode .perm-scope-banner {
+    background: rgba(56, 189, 248, 0.13);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+  }
+
+  .cloud-admin-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+  .perm-user-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .perm-user-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .perm-chips-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .perm-chk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .perm-chk-pill input { width: 14px; height: 14px; accent-color: var(--green); cursor: pointer; margin: 0; }
+  .excel-mode-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+  .excel-mode-box label.radio-opt {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .excel-mode-box input[type="radio"] { accent-color: var(--green); width: 15px; height: 15px; }
+
+  /* Permission-based UI enforcement classes */
+  body.perm-no-edit .perm-edit-only,
+  body.perm-no-edit #tappingEditBtn,
+  body.perm-no-edit #tappingApplyAllBtn,
+  body.perm-no-edit #btnDashBatchTap,
+  body.perm-no-edit #btnDashClearTap,
+  body.perm-no-edit #dashBatchBanner,
+  body.perm-no-edit #mobileFab {
+    display: none !important;
+  }
+  body.perm-no-pdf .perm-pdf-only {
+    display: none !important;
+  }
+  body.perm-no-excel .perm-excel-only,
+  body.perm-no-excel .topbar-export-btn {
+    display: none !important;
+  }
+  body.perm-no-admin .perm-admin-only,
+  body.perm-no-admin .topbar-import-btn {
+    display: none !important;
+  }
+
 </style>
 </head>
 <body>
@@ -3785,6 +3963,10 @@
   </div>
   <div class="topbar-right">
     <div id="dataStatusBadge" class="badge-status empty">Chưa nạp dữ liệu Excel</div>
+    <button id="topbarCloudBtn" class="topbar-cloud-btn" onclick="openCloudModal()" title="Đồng bộ Online (Supabase) &amp; Tài khoản">
+      <span class="cloud-dot"></span>
+      <span id="topbarCloudLabel">Cloud</span>
+    </button>
     <button id="topbarLocateBtn" class="topbar-locate-btn" onclick="openLocateLotModal(true)" title="Định vị lô đang đứng (1 chạm GPS)">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
       <span class="loc-lbl">Định vị lô</span>
@@ -3863,9 +4045,9 @@
       </div>
       <div class="home-hero-actions">
         <button class="btn btn-hero-white" onclick="openLocateLotModal(true)">📍 Định vị lô đang đứng</button>
-        <button class="btn btn-hero-ghost" onclick="openImportModal()">+ Nạp Excel</button>
-        <button class="btn btn-hero-ghost" onclick="openNoteModal(null)">+ Ghi chú mới</button>
-        <button class="btn btn-hero-ghost" onclick="exportJsonBackup()">Sao lưu JSON</button>
+        <button class="btn btn-hero-ghost perm-admin-only" onclick="openImportModal()">+ Nạp Excel</button>
+        <button class="btn btn-hero-ghost perm-edit-only" data-req-view="notes" onclick="openNoteModal(null)">+ Ghi chú mới</button>
+        <button class="btn btn-hero-ghost perm-excel-only" onclick="exportJsonBackup()">Sao lưu JSON</button>
       </div>
     </div>
 
@@ -3896,25 +4078,25 @@
 
     <div class="home-section-title">1. Data vườn cây <span class="pill">4</span></div>
     <div class="home-grid">
-      <div class="home-card" onclick="switchView('data')">
+      <div class="home-card" data-home-view="data" onclick="switchView('data')">
         <div class="home-card-icon" style="background:#e8f0fe; color:#1a73e8;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
         </div>
         <div><h3>Dữ liệu vườn cây các Công ty</h3><p>Xem, tìm kiếm, thêm/sửa từng lô</p></div>
       </div>
-      <div class="home-card" onclick="switchView('dashboard')">
+      <div class="home-card" data-home-view="dashboard" onclick="switchView('dashboard')">
         <div class="home-card-icon" style="background:#e6f4ea; color:#1e8e3e;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
         </div>
         <div><h3>Dashboard</h3><p>Lọc đa điều kiện, biểu đồ, bảng cạo & cập nhật hàng loạt</p></div>
       </div>
-      <div class="home-card" onclick="switchView('yield')">
+      <div class="home-card" data-home-view="yield" onclick="switchView('yield')">
         <div class="home-card-icon" style="background:#f3e8fd; color:#7b1fa2;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
         <div><h3>Tra cứu năng suất theo tuổi cạo</h3><p>Theo Khu vực, Công ty & Giống</p></div>
       </div>
-      <div class="home-card" onclick="switchView('notes')">
+      <div class="home-card" data-home-view="notes" onclick="switchView('notes')">
         <div class="home-card-icon" style="background:#fef7e0; color:#e37400;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         </div>
@@ -3924,13 +4106,13 @@
 
     <div class="home-section-title">2. Hợp đồng & Quản trị dữ liệu <span class="pill">2</span></div>
     <div class="home-grid">
-      <div class="home-card" onclick="switchView('contracts')">
+      <div class="home-card" data-home-view="contracts" onclick="switchView('contracts')">
         <div class="home-card-icon" style="background:#fce8e6; color:#d93025;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
         </div>
         <div><h3>Quản lý các hợp đồng</h3><p>Tiến độ công tác & cảnh báo quá hạn</p></div>
       </div>
-      <div class="home-card" onclick="switchView('sync')">
+      <div class="home-card" data-home-view="sync" onclick="switchView('sync')">
         <div class="home-card-icon" style="background:#eceff1; color:#455a64;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
         </div>
@@ -3941,6 +4123,7 @@
 
   <!-- VIEW: DASHBOARD -->
   <section id="view-dashboard" class="view">
+    <div id="dashPermScopeBanner" class="perm-scope-banner"></div>
     <div class="card">
       <div class="card-header">
         <div class="card-title" style="flex-wrap:wrap;">
@@ -3955,19 +4138,19 @@
             </div>
             Hủy lọc
           </button>
-          <button class="circle-btn" onclick="exportFilteredExcel()" style="color:var(--purple);">
+          <button class="circle-btn perm-excel-only" onclick="exportFilteredExcel()" style="color:var(--purple);">
             <div class="ico" style="background:var(--purple);">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </div>
             Xuất file Excel
           </button>
-          <button class="circle-btn" onclick="exportSummaryExcel()" style="color:var(--primary);">
+          <button class="circle-btn perm-excel-only" onclick="exportSummaryExcel()" style="color:var(--primary);">
             <div class="ico" style="background:var(--primary);">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
             </div>
             Xuất Tổng hợp
           </button>
-          <button class="circle-btn" onclick="openSurveyPdfModal()" style="color:var(--red);">
+          <button class="circle-btn perm-pdf-only" onclick="openSurveyPdfModal()" style="color:var(--red);">
             <div class="ico" style="background:var(--red);">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             </div>
@@ -4246,9 +4429,9 @@
         <div class="tapping-head-actions">
           <button type="button" class="btn btn-primary btn-sm" onclick="openTappingFullscreen()" title="Phóng to toàn màn hình & Zoom chi tiết">Phóng to / Zoom</button>
           <button id="tappingEditBtn" type="button" class="btn btn-sm" onclick="toggleTappingYearEditor()">+ Sửa năm cạo</button>
-          <button id="tappingQuickNoteBtn" type="button" class="btn btn-sm" style="display:none;" onclick="openNoteForActiveTappingLot()" title="Tạo ghi chú hiện trường điền sẵn thông tin lô này">+ Ghi chú lô</button>
+          <button id="tappingQuickNoteBtn" type="button" class="btn btn-sm perm-edit-only" data-req-view="notes" style="display:none;" onclick="openNoteForActiveTappingLot()" title="Tạo ghi chú hiện trường điền sẵn thông tin lô này">+ Ghi chú lô</button>
           <button id="tappingApplyAllBtn" type="button" class="btn btn-green btn-sm" style="display:none;" onclick="applyCurrentLotToFiltered()">Áp dụng cho danh sách lọc</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Quy hoạch vỏ cạo ra file PDF">Xuất Phiếu PDF</button>
+          <button type="button" class="btn btn-danger btn-sm perm-pdf-only" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Quy hoạch vỏ cạo ra file PDF">Xuất Phiếu PDF</button>
           <button type="button" class="btn btn-purple btn-sm" onclick="downloadTappingPng()">Tải PNG</button>
           <label class="toggle-pill" style="font-size:12px;">
             <input type="checkbox" id="optTappingAutoHistory" checked onchange="renderDashTappingDiagram()">
@@ -4300,7 +4483,7 @@
             <span>Dữ liệu đang vẽ</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <span id="tappingSourceHint" style="font-size:11px; color:var(--muted); font-weight:500;"></span>
-              <button type="button" class="chart-icon-btn" onclick="openTappingEditorDirect()" title="Mở khung sửa kèm toàn bộ lịch sử tự suy">Sửa lịch sử</button>
+              <button type="button" class="chart-icon-btn perm-edit-only" onclick="openTappingEditorDirect()" title="Mở khung sửa kèm toàn bộ lịch sử tự suy">Sửa lịch sử</button>
             </div>
           </div>
           <div class="tapping-data-table-wrap">
@@ -4347,8 +4530,8 @@
           <input id="dashQuickSearch" class="input" style="width:220px;" placeholder="Tìm nhanh trong kết quả..." oninput="debouncedDashTable()">
           <button id="btnDashBatchTap" type="button" class="btn btn-green btn-sm" onclick="openBatchTappingModal()">Cập nhật BC chung</button>
           <button id="btnDashClearTap" type="button" class="btn btn-danger btn-sm" style="display:none;" onclick="openBatchTappingModal(-1, true)" title="Xóa trắng bảng cạo theo từng năm (2026, 2027, 2028...) của các lô đang lọc">Xóa BC năm</button>
-          <button type="button" class="btn btn-danger btn-sm" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Khuyến cáo chế độ khai thác (PDF)">Xuất Phiếu PDF</button>
-          <button class="btn btn-purple btn-sm" onclick="exportFilteredExcel()">Xuất Excel</button>
+          <button type="button" class="btn btn-danger btn-sm perm-pdf-only" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Khuyến cáo chế độ khai thác (PDF)">Xuất Phiếu PDF</button>
+          <button class="btn btn-purple btn-sm perm-excel-only" onclick="exportFilteredExcel()">Xuất Excel</button>
         </div>
       </div>
       <div id="dashBatchBanner" class="batch-tapping-bar"></div>
@@ -4398,8 +4581,8 @@
           <select id="dataSortSelect" class="sort-select-compact" title="Sắp xếp dữ liệu vườn cây" onchange="onSortSelectChange('data', this.value)"><option value="">Sắp xếp: Mặc định</option><option value="kg_ha:desc">Năng suất (kg/ha) cao → thấp</option><option value="kg_ha:asc">Năng suất (kg/ha) thấp → cao</option><option value="dien_tich:desc">Diện tích lớn → nhỏ</option><option value="san_luong:desc">Sản lượng cao → thấp</option><option value="tuoi_cao:asc">Tuổi cạo nhỏ → lớn</option><option value="tuoi_cao:desc">Tuổi cạo lớn → nhỏ</option><option value="ten_lo:asc">Tên lô A → Z</option></select>
           <input id="dataSearchInput" class="input" style="width:260px;" placeholder="Tìm công ty, nông trường, lô, giống..." oninput="debouncedDataTable()">
           <button class="btn btn-sm" onclick="openLocateLotModal(true)" title="Xác định lô hiện tại bằng GPS hoặc dán tọa độ">Định vị lô</button>
-          <button class="btn btn-green btn-sm" onclick="openLotModal(null)">+ Thêm lô</button>
-          <button class="btn btn-purple btn-sm" onclick="exportAllLotsExcel()">Xuất Excel</button>
+          <button class="btn btn-green btn-sm perm-edit-only" onclick="openLotModal(null)">+ Thêm lô</button>
+          <button class="btn btn-purple btn-sm perm-excel-only" onclick="exportAllLotsExcel()">Xuất Excel</button>
         </div>
       </div>
       <div id="allDataCardsWrap" class="mobile-card-list"></div>
@@ -4442,8 +4625,8 @@
         <div class="card-title">Tra cứu năng suất theo tuổi cạo <span id="ylMatchCount" class="tag tag-green">0 dòng</span></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-sm" onclick="resetYieldLookup()">Xem tất cả</button>
-          <button class="btn btn-green btn-sm" onclick="document.getElementById('excelFileInput').click()">Nạp Excel Năng suất</button>
-          <button class="btn btn-purple btn-sm" onclick="exportYieldLookupExcel()">Xuất kết quả Excel</button>
+          <button class="btn btn-green btn-sm perm-admin-only" onclick="document.getElementById('excelFileInput').click()">Nạp Excel Năng suất</button>
+          <button class="btn btn-purple btn-sm perm-excel-only" onclick="exportYieldLookupExcel()">Xuất kết quả Excel</button>
         </div>
       </div>
       <div class="form-grid" style="margin-bottom:14px;">
@@ -4472,8 +4655,8 @@
             <button id="sw_notes_table" type="button" onclick="setListMode('notes','table')">Bảng</button>
           </div>
           <input id="notesSearch" class="input" style="width:240px;" placeholder="Tìm công ty, lô, nội dung ghi chú..." oninput="renderNotesTable()">
-          <button class="btn btn-green btn-sm" onclick="openNoteModal(null)">+ Tạo ghi chú</button>
-          <button class="btn btn-purple btn-sm" onclick="exportNotesExcel()">Xuất Excel</button>
+          <button class="btn btn-green btn-sm perm-edit-only" onclick="openNoteModal(null)">+ Tạo ghi chú</button>
+          <button class="btn btn-purple btn-sm perm-excel-only" onclick="exportNotesExcel()">Xuất Excel</button>
         </div>
       </div>
       <div id="notesCardsWrap" class="mobile-card-list"></div>
@@ -4511,9 +4694,9 @@
             <button id="sw_contracts_table" type="button" onclick="setListMode('contracts','table')">Bảng</button>
           </div>
           <input id="contractSearch" class="input" style="width:210px;" placeholder="Tìm công ty, số hợp đồng..." oninput="renderContractsTable()">
-          <button class="btn btn-green btn-sm" onclick="openContractModal(null)">+ Thêm HĐ</button>
-          <button class="btn btn-sm" onclick="downloadContractTemplate()">Mẫu HĐ</button>
-          <button class="btn btn-purple btn-sm" onclick="exportContractsExcel()">Xuất Excel</button>
+          <button class="btn btn-green btn-sm perm-edit-only" onclick="openContractModal(null)">+ Thêm HĐ</button>
+          <button class="btn btn-sm perm-excel-only" onclick="downloadContractTemplate()">Mẫu HĐ</button>
+          <button class="btn btn-purple btn-sm perm-excel-only" onclick="exportContractsExcel()">Xuất Excel</button>
         </div>
       </div>
       <div id="contractsKpiMini" class="contract-kpi-mini"></div>
@@ -4561,7 +4744,52 @@
   <!-- VIEW: SYNC / EXCEL / BACKUP -->
   <section id="view-sync" class="view">
     <div class="card">
+      <div class="card-header">
+        <div class="card-title">0. Đồng bộ Online Realtime &amp; Phân quyền nhóm (Supabase)</div>
+        <span id="cloudSyncBadge" class="tag tag-orange">Chế độ cục bộ</span>
+      </div>
+      <div class="pwa-status-grid">
+        <div class="pwa-stat-box">
+          <span>Tài khoản &amp; Vai trò</span>
+          <b id="cloudUserSummary">Chưa đăng nhập Cloud</b>
+        </div>
+        <div class="pwa-stat-box">
+          <span>Phạm vi Công ty / Mục</span>
+          <b id="cloudScopeSummary">Toàn bộ dữ liệu trên máy</b>
+        </div>
+        <div class="pwa-stat-box">
+          <span>Đồng bộ &amp; Hàng đợi Offline</span>
+          <b id="cloudQueueSummary">0 thay đổi chờ đẩy</b>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="openCloudModal()">Cài đặt / Đăng nhập Cloud</button>
+        <button id="btnCloudSyncNow" type="button" class="btn btn-green btn-sm" style="display:none;" onclick="syncCloudNow({ manual: true })">Đồng bộ ngay (Kéo &amp; Đẩy)</button>
+        <button id="btnCloudPushAll" type="button" class="btn btn-purple btn-sm perm-admin-only" style="display:none;" onclick="pushAllLocalToCloud()">Đẩy toàn bộ máy lên Cloud</button>
+        <button id="btnCloudInvite" type="button" class="btn btn-sm perm-admin-only" style="display:none;" onclick="copyCloudInviteLink()">Tạo link mời thành viên</button>
+        <button id="btnCloudLogoutSync" type="button" class="btn btn-danger btn-sm" style="display:none;" onclick="logoutSupabase()">Đăng xuất</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+        Đi lô mất sóng vẫn nhập bảng cạo &amp; chụp ảnh bình thường — dữ liệu xếp vào <b>Hàng đợi Offline</b> và tự động đẩy lên Supabase ngay khi có 4G/Wi-Fi. Mọi thành viên trong nhóm nhận thay đổi tức thì (&lt; 1 giây).
+      </p>
+
+      <!-- Admin-only User Permissions Manager -->
+      <div id="cloudAdminPermSection" class="cloud-admin-box" style="display:none;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <b style="font-size:13.5px;">Quản lý phân quyền thành viên &amp; giới hạn Công ty (Admin)</b>
+          <button type="button" class="btn btn-sm" onclick="loadAdminPermissionsList()">Tải lại danh sách thành viên</button>
+        </div>
+        <div id="cloudAdminPermList" style="font-size:12.5px; color:var(--muted);">Bấm "Tải lại danh sách thành viên" để cấu hình quyền từng tài khoản.</div>
+      </div>
+    </div>
+
+    <div class="card perm-admin-only">
       <div class="card-header"><div class="card-title">1. Nạp hoặc Cập nhật dữ liệu từ file Excel (.xlsx / .xls)</div></div>
+      <div class="excel-mode-box">
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase;">Chế độ nạp bảng DATA_VUON_CAY:</div>
+        <label class="radio-opt"><input type="radio" name="syncExcelMode" value="merge_company" checked onchange="syncExcelModeChoice(this.value)"> Cập nhật theo Công ty có trong file Excel (giữ nguyên các Công ty khác — khuyên dùng)</label>
+        <label class="radio-opt"><input type="radio" name="syncExcelMode" value="replace_all" onchange="syncExcelModeChoice(this.value)"> Ghi đè toàn bộ danh sách lô hiện có</label>
+      </div>
       <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
         Tự động nhận diện các sheet chuẩn (<b>DATA_VUON_CAY</b>, <b>GHI_CHU</b>, <b>TRA_CUU_NANG_SUAT</b>, <b>Công thức các cột bảng DATA_VUO</b>, <b>HOP_DONG</b>) hoặc tự nhận diện file Excel Tra cứu năng suất tách riêng theo tên cột (<i>Khu vực, Công ty, Giống, Số lô, Diện tích (ha), Tuổi 1...</i>). Sheet nào có trong file sẽ được cập nhật vào bộ nhớ trình duyệt (IndexedDB), các sheet khác vẫn được giữ nguyên.
       </p>
@@ -4643,9 +4871,14 @@
       <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
         Chọn file <b>DATA_VUON_CAY.xlsx</b> (hoặc file Hợp đồng riêng). Hệ thống tự động đọc các sheet khớp tên và tính lại các cột công thức (<code>nhom_tuoi_cao</code>, <code>so_nam_con_lai</code>, <code>Bảng cạo theo năm</code>).
       </p>
+      <div class="excel-mode-box">
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase;">Chế độ nạp DATA_VUON_CAY:</div>
+        <label class="radio-opt"><input type="radio" name="modalExcelMode" value="merge_company" checked onchange="syncExcelModeChoice(this.value)"> Cập nhật theo Công ty trong file (giữ nguyên Công ty khác)</label>
+        <label class="radio-opt"><input type="radio" name="modalExcelMode" value="replace_all" onchange="syncExcelModeChoice(this.value)"> Ghi đè toàn bộ dữ liệu cũ</label>
+      </div>
       <div class="dropzone" onclick="document.getElementById('excelFileInput').click()">
         <div style="font-weight:700; color:var(--green); margin-bottom:4px;">Chọn file .xlsx từ máy tính</div>
-        <div style="font-size:12px; color:var(--muted);">Tự động lưu vào trình duyệt để lần sau mở lên dùng ngay</div>
+        <div style="font-size:12px; color:var(--muted);">Tự động lưu vào máy &amp; đẩy lên Cloud (nếu đã đăng nhập Admin)</div>
       </div>
     </div>
   </div>
@@ -5311,6 +5544,80 @@
 
 <div id="pdfPrintContainer" aria-hidden="true"></div>
 
+<!-- MODAL: SUPABASE CLOUD LOGIN & SYNC STATUS -->
+<div id="modalCloud" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalCloud')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 style="display:flex; align-items:center; gap:7px;">
+        <span>☁ Đồng bộ Online (Supabase) &amp; Tài khoản</span>
+      </h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal('modalCloud')">Đóng</button>
+    </div>
+    <div class="modal-body">
+      <!-- Logged OUT form -->
+      <div id="cloudLoginPanel">
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
+          Đăng nhập <b>1 lần duy nhất</b> trên thiết bị để đồng bộ dữ liệu tức thì giữa các thành viên (vẫn hỗ trợ chạy Offline khi vào lô mất sóng).
+        </p>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Supabase Project URL</label>
+            <input id="sb_url" type="url" class="input" placeholder="https://xxxxxxxxxxxx.supabase.co">
+          </div>
+          <div class="form-group full">
+            <label>Supabase Publishable Key (hoặc anon key)</label>
+            <input id="sb_key" type="text" class="input" placeholder="sb_publishable_...">
+          </div>
+          <div class="form-group">
+            <label>Email tài khoản *</label>
+            <input id="sb_email" type="email" class="input" placeholder="duynhat.rriv@gmail.com" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label>Mật khẩu *</label>
+            <input id="sb_password" type="password" class="input" placeholder="Nhập mật khẩu..." autocomplete="current-password" onkeydown="if(event.key==='Enter') loginSupabase()">
+          </div>
+        </div>
+        <div id="cloudLoginError" style="display:none; margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--red-light); color:var(--red); font-size:12.5px; font-weight:600;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+          <button id="btnCloudLoginSubmit" type="button" class="btn btn-green" style="flex:1; justify-content:center;" onclick="loginSupabase()">Đăng nhập &amp; Đồng bộ ngay</button>
+          <button type="button" class="btn" onclick="closeModal('modalCloud')">Dùng cục bộ</button>
+        </div>
+      </div>
+
+      <!-- Logged IN status panel -->
+      <div id="cloudAccountPanel" style="display:none;">
+        <div class="pwa-status-grid" style="margin-bottom:12px;">
+          <div class="pwa-stat-box">
+            <span>Tài khoản đang dùng</span>
+            <b id="mCloudEmail">—</b>
+          </div>
+          <div class="pwa-stat-box">
+            <span>Vai trò &amp; Quyền</span>
+            <b id="mCloudRole">—</b>
+          </div>
+          <div class="pwa-stat-box">
+            <span>Phạm vi Công ty</span>
+            <b id="mCloudCompanies">—</b>
+          </div>
+          <div class="pwa-stat-box">
+            <span>Hàng đợi Offline</span>
+            <b id="mCloudPending">0 thay đổi</b>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:12px;" id="mCloudLastSyncText"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-green" onclick="syncCloudNow({ manual: true })">Đồng bộ ngay</button>
+          <button type="button" class="btn btn-primary" onclick="syncCloudNow({ manual: true, full: true })">Tải lại toàn bộ từ Cloud</button>
+          <button id="mCloudAdminBtn" type="button" class="btn" style="display:none;" onclick="closeModal('modalCloud'); switchView('sync'); loadAdminPermissionsList();">Quản lý phân quyền</button>
+          <button id="mCloudInviteBtn" type="button" class="btn" style="display:none;" onclick="copyCloudInviteLink()">Copy link mời</button>
+          <button type="button" class="btn btn-danger" onclick="logoutSupabase()">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toastWrap" class="toast-wrap"></div>
 
 <script>
@@ -5882,13 +6189,28 @@ async function processExcelFile(file) {
         return headers.includes('cong_ty') && headers.includes('ten_lo');
       });
     }
+    let excelImportedLots = null;
+    let excelImportedCompanies = [];
+    let excelReplacedAllLots = false;
     if (dataSheetName) {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[dataSheetName], { defval: '' });
-      state.lots = rows.map((r, i) => normalizeLotRow(r, i)).filter(r => r.cong_ty || r.ten_lo);
+      const parsedLots = rows.map((r, i) => normalizeLotRow(r, i)).filter(r => r.cong_ty || r.ten_lo);
+      const mode = state.excelImportMode || 'merge_company';
+      if (mode === 'merge_company' && state.lots.length > 0 && parsedLots.length > 0) {
+        const incomingCos = [...new Set(parsedLots.map(r => toStr(r.cong_ty).toLowerCase()).filter(Boolean))];
+        excelImportedCompanies = [...new Set(parsedLots.map(r => toStr(r.cong_ty)).filter(Boolean))];
+        const keptOthers = state.lots.filter(r => !incomingCos.includes(toStr(r.cong_ty).toLowerCase()));
+        state.lots = [...keptOthers, ...parsedLots];
+        excelImportedLots = parsedLots;
+      } else {
+        state.lots = parsedLots;
+        excelImportedLots = parsedLots;
+        excelReplacedAllLots = true;
+      }
       state.dashTapYear = '';
       state.dashTapYearSelected = [];
-      const coordCnt = state.lots.filter(hasLotCoords).length;
-      importedSheets.push(`DATA_VUON_CAY (${state.lots.length} lô${coordCnt ? `, ${coordCnt} lô có tọa độ` : ''})`);
+      const coordCnt = parsedLots.filter(hasLotCoords).length;
+      importedSheets.push(`DATA_VUON_CAY (${parsedLots.length} lô${excelImportedCompanies.length ? ` • ghép theo ${excelImportedCompanies.length} CT` : ''}${coordCnt ? `, ${coordCnt} lô có tọa độ` : ''})`);
     }
 
     // 2. GHI_CHU
@@ -5980,6 +6302,17 @@ async function processExcelFile(file) {
       await saveStateToDB();
       closeModal('modalImport');
       refreshAllUI();
+      if (cloudState.session && canUserAdmin()) {
+        await pushExcelImportToCloud({
+          lots: excelImportedLots,
+          lotsCompanies: excelImportedCompanies,
+          lotsReplaceAll: excelReplacedAllLots,
+          notes: noteSheetName ? state.notes : null,
+          yields: yieldSheetName ? state.yields : null,
+          contracts: contractSheetName ? state.contracts : null,
+          meta: !!formulaSheetName
+        });
+      }
       showToast(`Đã nạp thành công: ${importedSheets.join(', ')}`, 'success');
     }
   } catch (err) {
@@ -6348,6 +6681,10 @@ function updateMobileFilterBadge(prefix, isOpenOverride = null) {
 }
 
 function switchView(viewId) {
+  if (!canAccessView(viewId)) {
+    const allowed = getAllowedViewsList();
+    viewId = allowed.includes('dashboard') ? 'dashboard' : (allowed[0] || 'dashboard');
+  }
   state.activeView = viewId;
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -8912,14 +9249,73 @@ function getDownwardSegments(entry) {
   return isRight ? [[0.50, 1.00]] : [[0.00, 0.50]];
 }
 
-/* ---------- AUTO-INFER PRIOR TAPPING HISTORY FROM EARLIEST YEAR & TIER ---------- */
+/* ---------- AUTO-INFER PRIOR TAPPING HISTORY FROM EARLIEST YEAR, TIER & TUỔI CẠO (v41) ---------- */
+function getSameTierPriorHO(primary, tier) {
+  const out = [];
+  if (!primary) return out;
+  if (primary.cutLen === 'S/4' && primary.hoNums && primary.hoNums.length === 1 && primary.hoNums[0] > 1) {
+    for (let q = 1; q < primary.hoNums[0]; q++) {
+      out.push(`S/4 HO-${q}.${tier}`);
+    }
+  } else if (primary.cutLen === 'S/3') {
+    if (primary.panel === 'HO-2,3' || primary.panel === 'HO-3,2') {
+      out.push(`S/3 HO-1,2.${tier}`);
+    } else if (primary.panel === 'HO-4,3') {
+      out.push(`S/3 HO-1,2.${tier}`, `S/3 HO-2,3.${tier}`);
+    } else if (primary.panel === 'HO-3,4') {
+      out.push(`S/3 HO-2,1.${tier}`);
+    } else if (primary.panel === 'HO-4,1' || primary.panel === 'HO-1,4') {
+      out.push(`S/3 HO-2,1.${tier}`, `S/3 HO-3,4.${tier}`);
+    }
+  } else if (primary.cutLen === 'S/2') {
+    if (primary.panel === 'HO-3,4' || primary.panel === 'HO-4,3') {
+      out.push(`S/2 HO-1,2.${tier}`);
+    } else if (primary.panel === 'HO-4,1' || primary.panel === 'HO-1,4') {
+      out.push(`S/2 HO-2,3.${tier}`);
+    }
+  }
+  return out;
+}
+
+function buildHoTierSequence(tierIdx, mode) {
+  if (mode === 'S/3') {
+    return [`S/3 HO-1,2.${tierIdx}`, `S/3 HO-2,3.${tierIdx}`, `S/3 HO-4,3.${tierIdx}`];
+  }
+  if (mode === 'S/2') {
+    return [`S/2 HO-1,2.${tierIdx}`, `S/2 HO-3,4.${tierIdx}`];
+  }
+  return [`S/4 HO-1.${tierIdx}`, `S/4 HO-2.${tierIdx}`, `S/4 HO-3.${tierIdx}`, `S/4 HO-4.${tierIdx}`];
+}
+
+function getActiveContextTappingAge(ctx) {
+  if (!ctx) return null;
+  if (ctx.mode === 'group' && ctx.lots && ctx.lots.length) {
+    const ages = [...new Set(ctx.lots.map(r => toNum(r.tuoi_cao)).filter(v => v !== null && v >= 1))];
+    return ages.length === 1 ? ages[0] : null;
+  }
+  if (ctx.lot) {
+    const a = toNum(ctx.lot.tuoi_cao);
+    return (a !== null && a >= 1) ? a : null;
+  }
+  return null;
+}
+
 function buildInferredPriorHistory(userEntries, opts = {}) {
   if (!userEntries.length) return [];
   const earliestYear = userEntries[0].yearNum;
   if (!earliestYear) return [];
 
-  const bo1Years = Math.max(0, Math.min(10, Number.isFinite(opts.bo1Years) ? opts.bo1Years : 6));
-  const bo2Years = Math.max(0, Math.min(10, Number.isFinite(opts.bo2Years) ? opts.bo2Years : 3));
+  const hasManualBo1 = Number.isFinite(opts.bo1Years);
+  const hasManualBo2 = Number.isFinite(opts.bo2Years);
+  const defaultBo1 = Math.max(0, Math.min(10, hasManualBo1 ? opts.bo1Years : 6));
+  const defaultBo2 = Math.max(0, Math.min(10, hasManualBo2 ? opts.bo2Years : 3));
+
+  const rawAge = toNum(opts.tuoiCao);
+  const curYr = new Date().getFullYear();
+  const ageAtEarliest = (rawAge !== null && rawAge >= 1)
+    ? Math.max(1, earliestYear < curYr ? (rawAge - (curYr - earliestYear)) : rawAge)
+    : null;
+  const targetPrior = (ageAtEarliest !== null) ? Math.max(0, ageAtEarliest - 1) : null;
 
   const firstYearEntries = userEntries.filter(e => e.yearNum === earliestYear);
   const primary = firstYearEntries.find(e => e.baseType === 'HO') || firstYearEntries[0];
@@ -8927,52 +9323,121 @@ function buildInferredPriorHistory(userEntries, opts = {}) {
   const secondaryBI = firstYearEntries.find(e => e !== primary && e.baseType === 'BI');
 
   const seq = [];
-  const firstTier = primary.tier || 1;
+  const cutLen = primary.cutLen || 'S/2';
+  const modeLen = { 'S/4': 4, 'S/3': 3, 'S/2': 2 };
 
   if (primary.baseType === 'BO' && primary.side === 1) {
-    for (let t = 1; t < firstTier; t++) seq.push(`S/2 BO-1.${t}`);
+    const effTier = primary.tier || (ageAtEarliest !== null ? Math.min(7, Math.max(1, ageAtEarliest)) : 1);
+    for (let t = 1; t < effTier; t++) seq.push(`${cutLen} BO-1.${t}`);
   } else if (primary.baseType === 'BO' && primary.side === 2) {
-    for (let t = 1; t <= bo1Years; t++) seq.push(`S/2 BO-1.${t}`);
-    for (let t = 1; t < firstTier; t++) seq.push(`S/2 BO-2.${t}`);
-  } else if (primary.baseType === 'BI' && primary.side === 1) {
-    for (let t = 1; t <= bo1Years; t++) seq.push(`S/2 BO-1.${t}`);
-    for (let t = 1; t <= bo2Years; t++) seq.push(`S/2 BO-2.${t}`);
-    for (let t = 1; t < firstTier; t++) seq.push(`S/2 BI-1.${t}`);
-  } else if (primary.baseType === 'BI' && primary.side === 2) {
-    for (let t = 1; t <= bo1Years; t++) seq.push(`S/2 BO-1.${t}`);
-    for (let t = 1; t <= bo2Years; t++) seq.push(`S/2 BO-2.${t}`);
-    for (let t = 1; t <= 3; t++) seq.push(`S/2 BI-1.${t}`);
-    for (let t = 1; t < firstTier; t++) seq.push(`S/2 BI-2.${t}`);
+    let bo1 = defaultBo1;
+    let bo2Prior = 0;
+    if (primary.tier) {
+      bo2Prior = primary.tier - 1;
+      if (!hasManualBo1 && targetPrior !== null) {
+        bo1 = Math.max(3, Math.min(7, targetPrior - bo2Prior));
+      }
+    } else if (targetPrior !== null) {
+      if (!hasManualBo1 && targetPrior < bo1) bo1 = Math.max(3, targetPrior);
+      bo2Prior = Math.max(0, Math.min(2, targetPrior - bo1));
+    }
+    for (let t = 1; t <= bo1; t++) seq.push(`S/2 BO-1.${t}`);
+    for (let t = 1; t <= bo2Prior; t++) seq.push(`${cutLen} BO-2.${t}`);
+  } else if (primary.baseType === 'BI' && (primary.side === 1 || primary.side === 2)) {
+    const biSamePrior = primary.tier ? (primary.tier - 1) : 0;
+    const bi1BeforeBi2 = primary.side === 2 ? 3 : 0;
+    let bo1 = defaultBo1;
+    let bo2 = defaultBo2;
+    const hoExtra = [];
+
+    if (!hasManualBo1 && !hasManualBo2 && targetPrior !== null) {
+      const rem = Math.max(0, targetPrior - biSamePrior - bi1BeforeBi2);
+      if (rem < 9) {
+        let diff = rem - 9;
+        while (diff < 0 && bo1 > 4) { bo1--; diff++; }
+        while (diff < 0 && bo2 > 2) { bo2--; diff++; }
+        while (diff < 0 && bo1 > 1) { bo1--; diff++; }
+      } else if (rem > 9) {
+        // Giữ nguyên mặc định 6 năm BO-1 + 3 năm BO-2 = 9 năm, không tự nới BO-2; phần dư suy tiếp S/4 HO từ tầng 1 (.1)
+        let hoNeed = rem - 9;
+        let tIdx = 1;
+        while (hoNeed > 0 && tIdx <= 3) {
+          for (let q = 1; q <= 4 && hoNeed > 0; q++) {
+            hoExtra.push(`S/4 HO-${q}.${tIdx}`);
+            hoNeed--;
+          }
+          tIdx++;
+        }
+      }
+    }
+    for (let t = 1; t <= bo1; t++) seq.push(`S/2 BO-1.${t}`);
+    for (let t = 1; t <= bo2; t++) seq.push(`S/2 BO-2.${t}`);
+    hoExtra.forEach(x => seq.push(x));
+    if (primary.side === 2) {
+      for (let t = 1; t <= bi1BeforeBi2; t++) seq.push(`S/2 BI-1.${t}`);
+    }
+    for (let t = 1; t <= biSamePrior; t++) seq.push(`${cutLen} BI-${primary.side}.${t}`);
   } else if (primary.baseType === 'HO') {
-    // BO-1 years + BO-2 years (stop BEFORE secondaryBO2.tier so there is NEVER a duplicate BO-2 slot!)
-    for (let t = 1; t <= bo1Years; t++) seq.push(`S/2 BO-1.${t}`);
-    const priorBo2Max = (secondaryBO2 && secondaryBO2.tier && secondaryBO2.tier >= 1)
+    const lockedBo2 = (secondaryBO2 && secondaryBO2.tier && secondaryBO2.tier >= 1)
       ? Math.max(0, secondaryBO2.tier - 1)
-      : bo2Years;
-    for (let t = 1; t <= priorBo2Max; t++) seq.push(`S/2 BO-2.${t}`);
-    for (let tierIdx = 1; tierIdx < firstTier; tierIdx++) {
-      for (let q = 1; q <= 4; q++) {
-        seq.push(`S/4 HO-${q}.${tierIdx}`);
+      : null;
+
+    let firstTier = primary.tier || 1;
+    if (!primary.tier && targetPrior !== null) {
+      const baseDown = defaultBo1 + (lockedBo2 !== null ? lockedBo2 : defaultBo2);
+      const sameLen = getSameTierPriorHO(primary, 1).length;
+      const prevBudget = targetPrior - baseDown - sameLen;
+      if (prevBudget <= 1) firstTier = 1;
+      else if (prevBudget <= 5) firstTier = 2;
+      else firstTier = 3;
+    }
+
+    let bo1 = defaultBo1;
+    let bo2 = lockedBo2 !== null ? lockedBo2 : defaultBo2;
+    // Default prior HO tiers: Tier 1 (.1) = S/4 (4 years), Tier 2 (.2) = S/4 (4 years)
+    const prevTierModes = [];
+    for (let tierIdx = 1; tierIdx < firstTier; tierIdx++) prevTierModes.push('S/4');
+    const sameTierPrior = getSameTierPriorHO(primary, firstTier);
+    const extraBI = [];
+
+    if (!hasManualBo1 && !hasManualBo2 && targetPrior !== null) {
+      const prevHoCount = prevTierModes.reduce((s, m) => s + (modeLen[m] || 4), 0);
+      let diff = targetPrior - (bo1 + bo2 + prevHoCount + sameTierPrior.length);
+      if (diff < 0) {
+        // 1. Shrink upper prior HO tiers (Tier 2+ first, preserving Tier 1 = S/4)
+        for (let idx = prevTierModes.length - 1; idx >= 1 && diff < 0; idx--) {
+          if (prevTierModes[idx] === 'S/4') { prevTierModes[idx] = 'S/3'; diff++; }
+          if (diff < 0 && prevTierModes[idx] === 'S/3') { prevTierModes[idx] = 'S/2'; diff++; }
+        }
+        // 2. Trim BO-1 (6 -> 4)
+        while (diff < 0 && bo1 > 4) { bo1--; diff++; }
+        // 3. Trim BO-2 (3 -> 2) if not locked by dual cut
+        if (lockedBo2 === null) {
+          while (diff < 0 && bo2 > 2) { bo2--; diff++; }
+        }
+        // 4. Last resort: adjust Tier 1 only if BO-1/BO-2 reached realistic minimum
+        if (diff < 0 && prevTierModes.length >= 1) {
+          if (prevTierModes[0] === 'S/4') { prevTierModes[0] = 'S/3'; diff++; }
+          if (diff < 0 && prevTierModes[0] === 'S/3') { prevTierModes[0] = 'S/2'; diff++; }
+        }
+      } else if (diff > 0) {
+        // Giữ nguyên mặc định 6 năm BO-1 và 3 năm BO-2 (không tự nới BO-2); chỉ bổ sung BI-1 / BI-2 nếu tuổi cạo vẫn lớn hơn
+        if (diff > 0 && (!secondaryBI || secondaryBI.side !== 1)) {
+          for (let t = 1; t <= 3 && diff > 0; t++) { extraBI.push(`S/2 BI-1.${t}`); diff--; }
+        }
+        if (diff > 0 && (!secondaryBI || secondaryBI.side !== 2)) {
+          for (let t = 1; t <= 3 && diff > 0; t++) { extraBI.push(`S/2 BI-2.${t}`); diff--; }
+        }
       }
     }
-    if (primary.cutLen === 'S/4' && primary.hoNums.length === 1 && primary.hoNums[0] > 1) {
-      for (let q = 1; q < primary.hoNums[0]; q++) {
-        seq.push(`S/4 HO-${q}.${firstTier}`);
-      }
-    }
-    if (primary.cutLen === 'S/3') {
-      if (primary.panel === 'HO-2,3' || primary.panel === 'HO-3,2') {
-        seq.push(`S/3 HO-1,2.${firstTier}`);
-      } else if (primary.panel === 'HO-4,3') {
-        seq.push(`S/3 HO-1,2.${firstTier}`);
-        seq.push(`S/3 HO-2,3.${firstTier}`);
-      } else if (primary.panel === 'HO-3,4') {
-        seq.push(`S/3 HO-2,1.${firstTier}`);
-      } else if (primary.panel === 'HO-4,1' || primary.panel === 'HO-1,4') {
-        seq.push(`S/3 HO-2,1.${firstTier}`);
-        seq.push(`S/3 HO-3,4.${firstTier}`);
-      }
-    }
+
+    for (let t = 1; t <= bo1; t++) seq.push(`S/2 BO-1.${t}`);
+    for (let t = 1; t <= bo2; t++) seq.push(`S/2 BO-2.${t}`);
+    prevTierModes.forEach((m, i) => {
+      buildHoTierSequence(i + 1, m).forEach(x => seq.push(x));
+    });
+    extraBI.forEach(x => seq.push(x));
+    sameTierPrior.forEach(x => seq.push(x));
   }
 
   const totalPrior = seq.length;
@@ -9282,9 +9747,11 @@ async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false
     .filter(y => /^(?:19|20)\d{2}$/.test(String(y)) && toStr(yearMap[y]))
     .sort((a, b) => Number(a) - Number(b));
 
+  if (!requireEditPermission()) return { updatedCount: 0, totalTargets: 0, years: [] };
   const targetRefSet = new Set(targets || []);
   const targetIdSet = new Set((targets || []).map(r => r && r.id).filter(Boolean));
   let updatedCount = 0;
+  const touchedLots = [];
 
   state.lots.forEach(lot => {
     if (!targetRefSet.has(lot) && !targetIdSet.has(lot.id)) return;
@@ -9302,12 +9769,14 @@ async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false
     }
     if (touched) {
       computeLotFormulas(lot);
+      touchedLots.push(lot);
       updatedCount++;
     }
   });
 
   state.pinnedTappingLotId = null;
   await saveStateToDB(['lots', 'meta']);
+  if (touchedLots.length) await enqueueCloudUpsertMany('lots', touchedLots);
   updateFilterOptions(DASH_FILTER_DEFS, state.dashFilters, 'dash');
   applyDashFilters();
   renderAllDataTable();
@@ -9559,7 +10028,7 @@ function buildEntriesFromYearMap(yearMap, customHistory = false, inferOpts = {})
   return { entries: allEntries, userCount: userEntries.length, priorCount: inferredPrior.length, sourceMode };
 }
 
-function buildEditableHistoryMap(savedMap, { forceInfer = false, customHistory = false, bo1Years = 6, bo2Years = 3 } = {}) {
+function buildEditableHistoryMap(savedMap, { forceInfer = false, customHistory = false, bo1Years = undefined, bo2Years = undefined, tuoiCao = null } = {}) {
   const cleanSaved = {};
   Object.keys(savedMap || {}).forEach(y => {
     const val = toStr(savedMap[y]);
@@ -9573,7 +10042,7 @@ function buildEditableHistoryMap(savedMap, { forceInfer = false, customHistory =
   if (shouldInfer && savedYears.length) {
     const userEntries = [];
     savedYears.forEach(y => parseTappingNotation(cleanSaved[y], y, false).forEach(p => userEntries.push(p)));
-    const priorEntries = buildInferredPriorHistory(userEntries, { bo1Years, bo2Years });
+    const priorEntries = buildInferredPriorHistory(userEntries, { bo1Years, bo2Years, tuoiCao });
     const byYear = {};
     priorEntries.forEach(e => {
       const y = String(e.year);
@@ -9731,7 +10200,7 @@ function renderDashTappingDiagram() {
     ].filter(Boolean).join(' ');
     document.getElementById('tappingLotMeta').innerHTML = metaParts;
 
-    built = buildEntriesFromYearMap(ctx.shared.sharedMap, !!ctx.shared.customHistory);
+    built = buildEntriesFromYearMap(ctx.shared.sharedMap, !!ctx.shared.customHistory, { tuoiCao: getActiveContextTappingAge(ctx) });
     built.sourceMode = ctx.shared.sourceMode;
   } else {
     const lot = ctx.lot;
@@ -9747,7 +10216,7 @@ function renderDashTappingDiagram() {
     ].filter(Boolean).join(' ');
     document.getElementById('tappingLotMeta').innerHTML = metaParts;
 
-    built = buildEntriesFromYearMap(lot.bang_cao_nam || {}, !!lot.custom_history);
+    built = buildEntriesFromYearMap(lot.bang_cao_nam || {}, !!lot.custom_history, { tuoiCao: lot.tuoi_cao });
   }
 
   const { entries, userCount, priorCount, sourceMode } = built;
@@ -9772,7 +10241,10 @@ function renderDashTappingDiagram() {
 
   const histNote = document.getElementById('tappingHistoryNote');
   if (histNote) {
-    histNote.textContent = priorCount > 0 ? `+${priorCount} năm tự suy (bấm Sửa để chỉnh)` : 'Đang vẽ đúng dữ liệu đã lưu';
+    const ctxAge = getActiveContextTappingAge(ctx);
+    histNote.textContent = priorCount > 0
+      ? `+${priorCount} năm tự suy${ctxAge ? ` (khớp tuổi ${ctxAge})` : ''} — bấm Sửa để chỉnh`
+      : 'Đang vẽ đúng dữ liệu đã lưu';
   }
 
   const tbody = document.getElementById('tappingDataBody');
@@ -9887,7 +10359,7 @@ function toggleTappingYearEditor() {
     isCustom = !!lot.custom_history;
   }
 
-  const built = buildEditableHistoryMap(baseMap, { customHistory: isCustom });
+  const built = buildEditableHistoryMap(baseMap, { customHistory: isCustom, tuoiCao: getActiveContextTappingAge(_currentTappingCtx) });
   _tappingEditorSavedSnapshot = { ...built.savedMap };
   _tappingEditorInitSavedYears = Object.keys(built.savedMap).sort((a, b) => Number(a) - Number(b));
   _tappingEditorHasInferred = built.inferredYearsSet.size > 0;
@@ -10021,7 +10493,7 @@ function renderTappingHistoryToolbar() {
   if (st.canResizeBO2) {
     parts.push(`<span class="tht-group">
       <span class="tht-lbl">Số năm BO-2:</span>
-      ${[2, 3, 4, 5].map(n => `<button type="button" class="tht-pill ${st.bo2PriorCount === n ? 'active' : ''}" onclick="resizeEditorPanelHistory('bo2', ${n})">${n} năm</button>`).join('')}
+      ${[2, 3, 4, 5, 6].map(n => `<button type="button" class="tht-pill ${st.bo2PriorCount === n ? 'active' : ''}" onclick="resizeEditorPanelHistory('bo2', ${n})">${n} năm</button>`).join('')}
     </span>`);
   }
 
@@ -10131,10 +10603,11 @@ function reinferEditorHistory() {
   const baseMap = Object.keys(_tappingEditorSavedSnapshot || {}).length
     ? _tappingEditorSavedSnapshot
     : readYearMapFromRows(container);
-  const built = buildEditableHistoryMap(baseMap, { forceInfer: true, customHistory: false });
+  const ctxAge = getActiveContextTappingAge(_currentTappingCtx);
+  const built = buildEditableHistoryMap(baseMap, { forceInfer: true, customHistory: false, tuoiCao: ctxAge });
   _tappingEditorKeepImplicit = false;
   renderTappingEditorRows(built.fullMap, built.inferredYearsSet);
-  showToast('Đã tạo lại lịch sử tự suy mặc định (6 năm BO-1). Bạn có thể chỉnh lại và bấm Lưu.', 'info');
+  showToast(`Đã tự suy lại lịch sử${ctxAge ? ` theo tuổi cạo ${ctxAge}` : ''} (mặc định 6 BO-1, 3 BO-2, tầng 1 S/4).`, 'info');
 }
 
 function keepOnlySavedYearsInEditor() {
@@ -10201,9 +10674,11 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
     if (removedYears.length && !confirm(`Bạn đã xóa bỏ năm ${removedYears.join(', ')}. Xác nhận cập nhật & xóa năm này cho toàn bộ ${targets.length} lô đang lọc?`)) {
       return;
     }
+    if (!requireEditPermission()) return;
     const targetRefSet = new Set(targets);
     const targetIdSet = new Set(targets.map(r => r && r.id).filter(Boolean));
     let updatedCount = 0;
+    const touchedLots = [];
     state.lots.forEach(lot => {
       if (!targetRefSet.has(lot) && !targetIdSet.has(lot.id)) return;
       if (!lot.bang_cao_nam || typeof lot.bang_cao_nam !== 'object') lot.bang_cao_nam = {};
@@ -10212,6 +10687,7 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
         lot.bang_cao_nam = { ...map };
         lot.custom_history = true;
         computeLotFormulas(lot);
+        touchedLots.push(lot);
         updatedCount++;
       } else {
         let touched = false;
@@ -10228,12 +10704,14 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
         lot.custom_history = false;
         if (touched) {
           computeLotFormulas(lot);
+          touchedLots.push(lot);
           updatedCount++;
         }
       }
     });
     state.pinnedTappingLotId = null;
     await saveStateToDB(['lots', 'meta']);
+    if (touchedLots.length) await enqueueCloudUpsertMany('lots', touchedLots);
     document.getElementById('tappingYearEditor')?.classList.remove('open');
     updateFilterOptions(DASH_FILTER_DEFS, state.dashFilters, 'dash');
     applyDashFilters();
@@ -10243,11 +10721,13 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
       : keptYears.join(', ');
     showToast(`Đã lưu lộ trình bảng cạo ${spanTxt} cho ${updatedCount}/${targets.length} lô!`, 'success');
   } else {
+    if (!requireEditPermission()) return;
     const lot = _currentTappingCtx.lot;
     lot.bang_cao_nam = map;
     lot.custom_history = saveCustomHistory && keptYears.length > 0;
     computeLotFormulas(lot);
     await saveStateToDB(['lots', 'meta']);
+    await enqueueCloudUpsertMany('lots', [lot]);
     document.getElementById('tappingYearEditor')?.classList.remove('open');
     updateFilterOptions(DASH_FILTER_DEFS, state.dashFilters, 'dash');
     applyDashFilters();
@@ -10575,9 +11055,11 @@ async function clearBatchTappingFiltered(clearAll = false) {
     : `năm ${yearsToClear.join(', ')}`;
   if (!confirm(`Xóa trắng Bảng cạo ${labelStr} của toàn bộ ${targets.length} lô đang lọc?`)) return;
 
+  if (!requireEditPermission()) return;
   const targetRefSet = new Set(targets);
   const targetIdSet = new Set(targets.map(r => r && r.id).filter(Boolean));
   let clearedLots = 0;
+  const touchedLots = [];
 
   state.lots.forEach(lot => {
     if (!targetRefSet.has(lot) && !targetIdSet.has(lot.id)) return;
@@ -10592,12 +11074,14 @@ async function clearBatchTappingFiltered(clearAll = false) {
     if (touched) {
       if (!Object.keys(lot.bang_cao_nam || {}).length) lot.custom_history = false;
       computeLotFormulas(lot);
+      touchedLots.push(lot);
       clearedLots++;
     }
   });
 
   state.pinnedTappingLotId = null;
   await saveStateToDB(['lots', 'meta']);
+  if (touchedLots.length) await enqueueCloudUpsertMany('lots', touchedLots);
   closeModal('modalBatchTapping');
   updateFilterOptions(DASH_FILTER_DEFS, state.dashFilters, 'dash');
   applyDashFilters();
@@ -10639,7 +11123,8 @@ function populateInferredInLotModal() {
     showToast('Vui lòng nhập ít nhất 1 năm bảng cạo hiện tại trước khi tự suy lịch sử.', 'error');
     return;
   }
-  const built = buildEditableHistoryMap(curMap, { forceInfer: true, customHistory: false });
+  const modalAge = toNum(document.getElementById('f_tuoi_cao')?.value);
+  const built = buildEditableHistoryMap(curMap, { forceInfer: true, customHistory: false, tuoiCao: modalAge });
   if (!built.inferredYearsSet.size) {
     showToast('Lô này đã bắt đầu từ tầng đầu tiên (BO-1.1) nên không còn năm lịch sử trước đó.', 'info');
     return;
@@ -10816,7 +11301,7 @@ function renderDashTable() {
           <td class="num">${r.so_nam_con_lai ?? ''}</td>
           <td>${escHtml(r.cach_thiet_ke)}</td>
           <td>${formatCoordBadgeHtml(r)}</td>
-          <td style="display:flex; gap:5px; justify-content:center; align-items:center;"><button class="btn btn-sm" onclick="pinTappingLot(${origIdx})" title="Xem bản vẽ kỹ thuật Bảng cạo hiện tại">Sơ đồ</button><button class="btn btn-sm" onclick="openNoteForLot(${origIdx})" title="Tạo ghi chú hiện trường điền sẵn lô này">Ghi chú</button><button class="btn btn-sm" onclick="openLotModal(${origIdx})">Sửa</button></td>
+          <td style="display:flex; gap:5px; justify-content:center; align-items:center;"><button class="btn btn-sm" onclick="pinTappingLot(${origIdx})" title="Xem bản vẽ kỹ thuật Bảng cạo hiện tại">Sơ đồ</button><button class="btn btn-sm perm-edit-only" data-req-view="notes" onclick="openNoteForLot(${origIdx})" title="Tạo ghi chú hiện trường điền sẵn lô này">Ghi chú</button><button class="btn btn-sm perm-edit-only" onclick="openLotModal(${origIdx})">Sửa</button></td>
         </tr>`;
       }).join('');
     }
@@ -10858,9 +11343,9 @@ function renderLotCardsHtml(rows, allowDelete = false) {
         <span>${r.san_luong ? `SL: ${fmtNum(r.san_luong, 0)} kg` : (r.nam_tc ? `Thanh lý: ${r.nam_tc}` : escHtml(r.id))}</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           ${!allowDelete ? `<button class="btn btn-sm" onclick="pinTappingLot(${idx})">Sơ đồ</button>` : ''}
-          <button class="btn btn-sm" onclick="openNoteForLot(${idx})">Ghi chú</button>
-          <button class="btn btn-sm" onclick="openLotModal(${idx})">Sửa</button>
-          ${allowDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteLot(${idx})">Xóa</button>` : ''}
+          <button class="btn btn-sm perm-edit-only" data-req-view="notes" onclick="openNoteForLot(${idx})">Ghi chú</button>
+          <button class="btn btn-sm perm-edit-only" onclick="openLotModal(${idx})">Sửa</button>
+          ${allowDelete ? `<button class="btn btn-danger btn-sm perm-admin-only" onclick="deleteLot(${idx})">Xóa</button>` : ''}
         </div>
       </div>
     </div>`;
@@ -10940,9 +11425,9 @@ function renderAllDataTable() {
           <td>${escHtml(r.cach_thiet_ke)}</td>
           <td>${formatCoordBadgeHtml(r)}</td>
           <td style="display:flex; gap:5px; justify-content:center; align-items:center;">
-            <button class="btn btn-sm" onclick="openNoteForLot(${idx})" title="Tạo ghi chú cho lô này">Ghi chú</button>
-            <button class="btn btn-sm" onclick="openLotModal(${idx})">Sửa</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteLot(${idx})">Xóa</button>
+            <button class="btn btn-sm perm-edit-only" data-req-view="notes" onclick="openNoteForLot(${idx})" title="Tạo ghi chú cho lô này">Ghi chú</button>
+            <button class="btn btn-sm perm-edit-only" onclick="openLotModal(${idx})">Sửa</button>
+            <button class="btn btn-danger btn-sm perm-admin-only" onclick="deleteLot(${idx})">Xóa</button>
           </td>
         </tr>`;
       }).join('');
@@ -11030,6 +11515,8 @@ async function saveLotForm() {
   const targets = getDashTargetLots();
   let broadcastCount = 0;
 
+  if (!requireEditPermission()) return;
+  const touchedLots = [norm];
   if (doBroadcast && yrKeys.length && targets.length > 1) {
     const targetRefSet = new Set(targets);
     const targetIdSet = new Set(targets.map(r => r && r.id).filter(Boolean));
@@ -11038,12 +11525,14 @@ async function saveLotForm() {
       if (!lot.bang_cao_nam || typeof lot.bang_cao_nam !== 'object') lot.bang_cao_nam = {};
       yrKeys.forEach(y => { lot.bang_cao_nam[y] = norm.bang_cao_nam[y]; });
       computeLotFormulas(lot);
+      if (lot !== norm) touchedLots.push(lot);
       broadcastCount++;
     });
     state.pinnedTappingLotId = null;
   }
 
   await saveStateToDB(['lots', 'meta']);
+  await enqueueCloudUpsertMany('lots', touchedLots);
   closeModal('modalLot');
   refreshAllUI();
   showToast(
@@ -11055,10 +11544,12 @@ async function saveLotForm() {
 }
 
 async function deleteLot(idx) {
+  if (!requireEditPermission()) return;
   const r = state.lots[idx];
   if (!r || !confirm(`Xóa lô ${r.ten_lo} (${r.cong_ty} - NT ${r.nong_truong})?`)) return;
   state.lots.splice(idx, 1);
   await saveStateToDB(['lots', 'meta']);
+  await enqueueCloudDelete('lots', r.id, r.cong_ty);
   refreshAllUI();
   showToast('Đã xóa lô.', 'info');
 }
@@ -11890,13 +12381,13 @@ function renderLocateInspectorUI() {
   const r = activeItem.lot;
 
   // Build Tapping Diagram for Active Lot
-  const builtTap = buildEntriesFromYearMap(r.bang_cao_nam || {}, !!r.custom_history);
+  const builtTap = buildEntriesFromYearMap(r.bang_cao_nam || {}, !!r.custom_history, { tuoiCao: r.tuoi_cao });
   _locateState.tappingEntries = builtTap.entries;
   const tapSvgHtml = builtTap.entries.length
     ? renderTappingSVG(builtTap.entries, _locateState.activeBandIdx, 'selectLocateTappingBand')
     : `<div style="padding:26px 14px; text-align:center; font-size:12.5px; color:var(--muted);">
          Lô <b>${escHtml(r.ten_lo)}</b> chưa có dữ liệu Bảng cạo theo năm.<br>
-         <button type="button" class="btn btn-green btn-sm" style="margin-top:8px;" onclick="closeModal('modalLocateLot'); switchView('dashboard'); pinTappingLot(${activeItem.origIdx}); openTappingEditorDirect();">+ Nhập bảng cạo ngay</button>
+         <button type="button" class="btn btn-green btn-sm perm-edit-only" style="margin-top:8px;" onclick="closeModal('modalLocateLot'); switchView('dashboard'); pinTappingLot(${activeItem.origIdx}); openTappingEditorDirect();">+ Nhập bảng cạo ngay</button>
        </div>`;
 
   // Build Map / Radar pane
@@ -11983,9 +12474,9 @@ function renderLocateInspectorUI() {
       </div>
 
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-green btn-sm" onclick="closeModal('modalLocateLot'); openNoteForLot(${activeItem.origIdx});">+ Ghi chú &amp; Chụp ảnh</button>
+        <button type="button" class="btn btn-green btn-sm perm-edit-only" data-req-view="notes" onclick="closeModal('modalLocateLot'); openNoteForLot(${activeItem.origIdx});">+ Ghi chú &amp; Chụp ảnh</button>
         <button type="button" class="btn btn-sm" onclick="closeModal('modalLocateLot'); switchView('dashboard'); pinTappingLot(${activeItem.origIdx});">Mở Sơ đồ lớn</button>
-        <button type="button" class="btn btn-sm" onclick="closeModal('modalLocateLot'); openLotModal(${activeItem.origIdx});">Sửa thông tin lô</button>
+        <button type="button" class="btn btn-sm perm-edit-only" onclick="closeModal('modalLocateLot'); openLotModal(${activeItem.origIdx});">Sửa thông tin lô</button>
         ${dirUrl ? `<a class="btn btn-primary btn-sm" href="${dirUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Chỉ đường Google Maps</a>` : ''}
         ${ranked.length > 1 ? `<button type="button" class="btn btn-sm" onclick="scrollLocateToList()">▲ Danh sách (${fmtNum(ranked.length)})</button>` : ''}
       </div>
@@ -12939,8 +13430,12 @@ async function saveNoteForm() {
 
   const idx = Number(document.getElementById('noteEditIdx').value);
   const dtVal = document.getElementById('n_ngay_tao').value;
+  if (!requireEditPermission()) return;
+  const authorName = (cloudState.perm && cloudState.perm.display_name)
+    ? cloudState.perm.display_name
+    : (cloudState.user ? cloudState.user.email.split('@')[0] : 'Duy Nhất');
   const obj = {
-    id: idx >= 0 ? state.notes[idx].id : `ID${state.notes.length + 1}`,
+    id: idx >= 0 ? state.notes[idx].id : `N_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     cong_ty: co,
     nong_truong: toStr(document.getElementById('n_nong_truong').value),
     to_khu_vuc: toStr(document.getElementById('n_to_khu_vuc').value),
@@ -12952,21 +13447,25 @@ async function saveNoteForm() {
     ghi_chu: txt,
     hinh_anh: state.tempNoteImage,
     ngay_tao: dtVal ? new Date(dtVal).toISOString() : new Date().toISOString(),
-    nguoi_tao: 'Duy Nhất'
+    nguoi_tao: idx >= 0 ? (state.notes[idx].nguoi_tao || authorName) : authorName
   };
   if (idx >= 0) state.notes[idx] = obj;
   else state.notes.unshift(obj);
 
   await saveStateToDB(['notes', 'meta']);
+  await enqueueCloudUpsertMany('notes', [obj]);
   closeModal('modalNote');
   refreshAllUI();
   showToast('Đã lưu ghi chú!', 'success');
 }
 
 async function deleteNote(idx) {
-  if (!confirm('Xóa ghi chú này?')) return;
+  if (!requireEditPermission()) return;
+  const n = state.notes[idx];
+  if (!n || !confirm('Xóa ghi chú này?')) return;
   state.notes.splice(idx, 1);
   await saveStateToDB(['notes', 'meta']);
+  await enqueueCloudDelete('notes', n.id, n.cong_ty);
   refreshAllUI();
   showToast('Đã xóa ghi chú.', 'info');
 }
@@ -13021,10 +13520,12 @@ function renderTripDateCell(contractIdx, tripNum, dateVal, isDone) {
 }
 
 async function toggleContractReport(contractIdx, tripNum, checked) {
+  if (!requireEditPermission()) { renderContractsTable(); return; }
   const c = state.contracts[contractIdx];
   if (!c) return;
   c[`bb_${tripNum}`] = !!checked;
   await saveStateToDB(['contracts', 'meta']);
+  await enqueueCloudUpsertMany('contracts', [c]);
   renderContractsTable();
   showToast(
     checked
@@ -13267,19 +13768,24 @@ async function saveContractForm() {
     bb_4: document.getElementById('ct_bb_4').checked,
     hoan_thanh: document.getElementById('ct_hoan_thanh').value
   };
+  if (!requireEditPermission()) return;
   if (idx >= 0) state.contracts[idx] = obj;
   else state.contracts.push(obj);
 
   await saveStateToDB(['contracts', 'meta']);
+  await enqueueCloudUpsertMany('contracts', [obj]);
   closeModal('modalContract');
   refreshAllUI();
   showToast('Đã lưu hợp đồng!', 'success');
 }
 
 async function deleteContract(idx) {
-  if (!confirm('Xóa hợp đồng này?')) return;
+  if (!requireEditPermission()) return;
+  const c = state.contracts[idx];
+  if (!c || !confirm('Xóa hợp đồng này?')) return;
   state.contracts.splice(idx, 1);
   await saveStateToDB(['contracts', 'meta']);
+  await enqueueCloudDelete('contracts', c.id, c.cong_ty);
   refreshAllUI();
   showToast('Đã xóa hợp đồng.', 'info');
 }
@@ -13386,6 +13892,10 @@ function updateOnlineOfflineUI() {
     netEl.textContent = isOnline ? 'Trực tuyến (Có mạng)' : 'Ngoại tuyến (Không có mạng)';
     netEl.style.color = isOnline ? 'var(--green)' : 'var(--orange)';
   }
+  updateCloudStatusUI();
+  if (isOnline && cloudState.session && cloudState.client && !cloudState.syncing) {
+    setTimeout(() => { syncCloudNow({ silent: true }); }, 600);
+  }
 }
 
 async function checkOfflinePwaStatus() {
@@ -13436,7 +13946,7 @@ async function checkOfflinePwaStatus() {
 
     if (swEl) {
       swEl.textContent = activeSw
-        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v40)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
+        ? (navigator.serviceWorker.controller ? 'Đang hoạt động (v43)' : 'Đã cài đặt — tải lại 1 lần để kích hoạt')
         : 'Chưa tìm thấy file sw.js cùng thư mục';
     }
     if (detEl) {
@@ -13938,7 +14448,7 @@ function buildSurveyPdfPages() {
     const userEntries = [];
     yrs.forEach(y => parseTappingNotation(bcn[y], y, false).forEach(p => userEntries.push(p)));
     const useAuto = autoHistory && !grp.reg.customHistory;
-    const priorEntries = (useAuto && userEntries.length) ? buildInferredPriorHistory(userEntries) : [];
+    const priorEntries = (useAuto && userEntries.length) ? buildInferredPriorHistory(userEntries, { tuoiCao: grp.tuoiCao }) : [];
     const diagramEntries = [...priorEntries, ...userEntries];
 
     // Regime text for right column
@@ -14629,6 +15139,1121 @@ async function downloadSurveyPdfDirect() {
   }
 }
 
+
+/* =========================================================================
+   15. SUPABASE CLOUD SYNC, OFFLINE QUEUE, REALTIME & ROLE PERMISSIONS (v43)
+   ========================================================================= */
+const CLOUD_LS_URL = 'vc_sb_url';
+const CLOUD_LS_KEY = 'vc_sb_key';
+const CLOUD_LS_EMAIL = 'vc_sb_last_email';
+const CLOUD_ALL_VIEWS = [
+  { id: 'home', label: 'Trang chủ' },
+  { id: 'dashboard', label: 'Dashboard & Định vị' },
+  { id: 'data', label: 'Dữ liệu vườn cây' },
+  { id: 'yield', label: 'Tra cứu năng suất' },
+  { id: 'notes', label: 'Ghi chú lô' },
+  { id: 'contracts', label: 'Hợp đồng' },
+  { id: 'sync', label: 'Excel & Sao lưu' }
+];
+
+const cloudState = {
+  client: null,
+  url: '',
+  key: '',
+  session: null,
+  user: null,
+  perm: null,
+  queue: [],
+  cursors: {},
+  syncing: false,
+  lastCloudSync: null,
+  realtimeChannel: null,
+  realtimeRefreshTimer: null,
+  flushTimer: null,
+  clientTag: `cli_${Math.random().toString(36).slice(2, 8)}`
+};
+
+function syncExcelModeChoice(val) {
+  state.excelImportMode = val === 'replace_all' ? 'replace_all' : 'merge_company';
+  document.querySelectorAll('input[name="syncExcelMode"], input[name="modalExcelMode"]').forEach(el => {
+    el.checked = (el.value === state.excelImportMode);
+  });
+}
+
+function isCloudLoggedIn() {
+  return !!(cloudState.session && cloudState.user);
+}
+
+function canUserAdmin() {
+  if (!isCloudLoggedIn()) return true; // Local-only mode = full control
+  return !!(cloudState.perm && cloudState.perm.role === 'admin');
+}
+
+function canUserEdit() {
+  if (!isCloudLoggedIn()) return true;
+  if (!cloudState.perm) return false;
+  return cloudState.perm.role === 'admin' || !!cloudState.perm.can_edit;
+}
+
+function canUserExportPdf() {
+  if (!isCloudLoggedIn()) return true;
+  if (!cloudState.perm) return true;
+  return cloudState.perm.role === 'admin' || !!cloudState.perm.can_export_pdf;
+}
+
+function canUserExportExcel() {
+  if (!isCloudLoggedIn()) return true;
+  if (!cloudState.perm) return false;
+  return cloudState.perm.role === 'admin' || !!cloudState.perm.can_export_excel;
+}
+
+function getAllowedViewsList() {
+  if (!isCloudLoggedIn()) return CLOUD_ALL_VIEWS.map(v => v.id);
+  if (!cloudState.perm) return ['dashboard'];
+  if (cloudState.perm.role === 'admin') return CLOUD_ALL_VIEWS.map(v => v.id);
+  const arr = Array.isArray(cloudState.perm.allowed_views) ? cloudState.perm.allowed_views : ['dashboard'];
+  return arr.length ? arr : ['dashboard'];
+}
+
+function canAccessView(viewId) {
+  return getAllowedViewsList().includes(viewId);
+}
+
+function requireEditPermission() {
+  if (canUserEdit()) return true;
+  showToast('Tài khoản của bạn đang ở chế độ Chỉ xem (không có quyền chỉnh sửa).', 'error');
+  return false;
+}
+
+function applyPermissionsToUI() {
+  const logged = isCloudLoggedIn();
+  const isAdmin = canUserAdmin();
+  const canEdit = canUserEdit();
+  const canPdf = canUserExportPdf();
+  const canExcel = canUserExportExcel();
+  const allowedViews = getAllowedViewsList();
+
+  document.body.classList.toggle('perm-no-edit', !canEdit);
+  document.body.classList.toggle('perm-no-pdf', !canPdf);
+  document.body.classList.toggle('perm-no-excel', !canExcel);
+  document.body.classList.toggle('perm-no-admin', !isAdmin);
+
+  // Sidebar items
+  document.querySelectorAll('.sidebar .nav-item[data-view]').forEach(btn => {
+    const v = btn.getAttribute('data-view');
+    btn.style.display = allowedViews.includes(v) ? '' : 'none';
+  });
+
+  // Bottom nav items
+  document.querySelectorAll('.bottom-nav .bnav-item[data-view]').forEach(btn => {
+    const v = btn.getAttribute('data-view');
+    if (v === 'menu') {
+      btn.style.display = allowedViews.length > 1 ? '' : 'none';
+    } else {
+      btn.style.display = allowedViews.includes(v) ? '' : 'none';
+    }
+  });
+
+  // Home view cards
+  document.querySelectorAll('.home-card[data-home-view]').forEach(card => {
+    const v = card.getAttribute('data-home-view');
+    card.style.display = allowedViews.includes(v) ? '' : 'none';
+  });
+
+  // Any element requiring a specific view (e.g. "Ghi chú" button when 'notes' view is disabled)
+  document.querySelectorAll('[data-req-view]').forEach(el => {
+    const rv = el.getAttribute('data-req-view');
+    if (!allowedViews.includes(rv)) el.style.display = 'none';
+  });
+
+  // Dashboard restricted scope banner
+  const scopeBanner = document.getElementById('dashPermScopeBanner');
+  if (scopeBanner) {
+    if (logged && !isAdmin && cloudState.perm) {
+      const cos = Array.isArray(cloudState.perm.allowed_companies) ? cloudState.perm.allowed_companies : [];
+      const coText = cos.includes('*') ? 'Tất cả công ty' : (cos.length ? cos.join(', ') : 'Chưa được cấp công ty');
+      const modeText = canEdit ? 'Cộng tác viên (được chỉnh sửa)' : 'Chế độ Chỉ xem & Định vị lô';
+      scopeBanner.classList.add('show');
+      scopeBanner.innerHTML = `
+        <span>👤 <b>${escHtml(cloudState.perm.display_name || cloudState.user.email)}</b> • Phạm vi: <b>${escHtml(coText)}</b> • ${escHtml(modeText)}</span>
+        <button type="button" class="btn btn-sm" onclick="openCloudModal()">Tài khoản / Đồng bộ</button>
+      `;
+    } else {
+      scopeBanner.classList.remove('show');
+      scopeBanner.innerHTML = '';
+    }
+  }
+
+  // Redirect if currently on a disallowed view
+  if (!allowedViews.includes(state.activeView)) {
+    const target = allowedViews.includes('dashboard') ? 'dashboard' : allowedViews[0];
+    if (target) switchView(target);
+  }
+  updateMobileFab(state.activeView);
+}
+
+function updateCloudStatusUI() {
+  const topBtn = document.getElementById('topbarCloudBtn');
+  const topLbl = document.getElementById('topbarCloudLabel');
+  const syncBadge = document.getElementById('cloudSyncBadge');
+  const userSum = document.getElementById('cloudUserSummary');
+  const scopeSum = document.getElementById('cloudScopeSummary');
+  const queueSum = document.getElementById('cloudQueueSummary');
+  const btnSync = document.getElementById('btnCloudSyncNow');
+  const btnPush = document.getElementById('btnCloudPushAll');
+  const btnInv = document.getElementById('btnCloudInvite');
+  const btnOut = document.getElementById('btnCloudLogoutSync');
+  const adminSec = document.getElementById('cloudAdminPermSection');
+
+  const logged = isCloudLoggedIn();
+  const isOnline = navigator.onLine !== false;
+  const qLen = cloudState.queue.length;
+  const isAdmin = canUserAdmin();
+
+  if (topBtn && topLbl) {
+    topBtn.classList.remove('is-synced', 'is-pending', 'is-syncing', 'is-error');
+    if (!logged) {
+      topLbl.textContent = 'Cloud';
+    } else if (cloudState.syncing) {
+      topBtn.classList.add('is-syncing');
+      topLbl.textContent = 'Đang đồng bộ...';
+    } else if (qLen > 0) {
+      topBtn.classList.add('is-pending');
+      topLbl.textContent = `Chờ đẩy (${qLen})`;
+    } else if (!isOnline) {
+      topBtn.classList.add('is-pending');
+      topLbl.textContent = 'Offline';
+    } else {
+      topBtn.classList.add('is-synced');
+      topLbl.innerHTML = 'Cloud<span class="cloud-lbl-long"> ✓</span>';
+    }
+  }
+
+  if (syncBadge) {
+    if (!logged) {
+      syncBadge.className = 'tag tag-orange';
+      syncBadge.textContent = 'Chế độ cục bộ';
+    } else if (cloudState.syncing) {
+      syncBadge.className = 'tag tag-blue';
+      syncBadge.textContent = 'Đang đồng bộ...';
+    } else if (qLen > 0) {
+      syncBadge.className = 'tag tag-orange';
+      syncBadge.textContent = `Chờ đẩy (${qLen} thay đổi)`;
+    } else if (!isOnline) {
+      syncBadge.className = 'tag tag-orange';
+      syncBadge.textContent = 'Đang Offline (đã lưu phiên)';
+    } else {
+      syncBadge.className = 'tag tag-green';
+      syncBadge.textContent = '✓ Realtime Online';
+    }
+  }
+
+  const roleLabels = { admin: 'Admin (Toàn quyền)', editor: 'Cộng tác viên', viewer: 'Khách chỉ xem' };
+  const p = cloudState.perm;
+  if (userSum) {
+    userSum.textContent = logged
+      ? `${cloudState.user.email} (${roleLabels[p?.role] || 'Thành viên'})`
+      : 'Chưa đăng nhập Cloud';
+  }
+  if (scopeSum) {
+    if (!logged) {
+      scopeSum.textContent = 'Toàn bộ dữ liệu trên máy';
+    } else if (isAdmin) {
+      scopeSum.textContent = 'Tất cả Công ty • Đủ 7 mục';
+    } else if (p) {
+      const cos = Array.isArray(p.allowed_companies) ? p.allowed_companies : [];
+      const coStr = cos.includes('*') ? 'Tất cả CT' : (cos.length ? cos.join(', ') : 'Chưa gán CT');
+      scopeSum.textContent = `${coStr} • ${(p.allowed_views || []).length} mục`;
+    }
+  }
+  if (queueSum) {
+    const syncTime = cloudState.lastCloudSync
+      ? ` • Lần cuối ${new Date(cloudState.lastCloudSync).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}`
+      : '';
+    queueSum.textContent = qLen > 0
+      ? `${qLen} thay đổi chờ đẩy lên Cloud`
+      : (logged ? `Đã đồng bộ sạch${syncTime}` : '0 thay đổi chờ đẩy');
+  }
+
+  if (btnSync) btnSync.style.display = logged ? 'inline-flex' : 'none';
+  if (btnPush) btnPush.style.display = (logged && isAdmin) ? 'inline-flex' : 'none';
+  if (btnInv) btnInv.style.display = (logged && isAdmin) ? 'inline-flex' : 'none';
+  if (btnOut) btnOut.style.display = logged ? 'inline-flex' : 'none';
+  if (adminSec) adminSec.style.display = (logged && isAdmin) ? 'block' : 'none';
+
+  // Modal Cloud elements
+  const loginPanel = document.getElementById('cloudLoginPanel');
+  const accPanel = document.getElementById('cloudAccountPanel');
+  if (loginPanel && accPanel) {
+    loginPanel.style.display = logged ? 'none' : 'block';
+    accPanel.style.display = logged ? 'block' : 'none';
+  }
+  if (logged) {
+    const mEmail = document.getElementById('mCloudEmail');
+    const mRole = document.getElementById('mCloudRole');
+    const mCos = document.getElementById('mCloudCompanies');
+    const mPend = document.getElementById('mCloudPending');
+    const mLast = document.getElementById('mCloudLastSyncText');
+    const mAdm = document.getElementById('mCloudAdminBtn');
+    const mInv = document.getElementById('mCloudInviteBtn');
+    if (mEmail) mEmail.textContent = cloudState.user.email;
+    if (mRole) mRole.textContent = roleLabels[p?.role] || 'Đang tải quyền...';
+    if (mCos) {
+      const cos = Array.isArray(p?.allowed_companies) ? p.allowed_companies : [];
+      mCos.textContent = isAdmin || cos.includes('*') ? 'Tất cả Công ty' : (cos.length ? cos.join(', ') : 'Chưa được cấp');
+    }
+    if (mPend) mPend.textContent = qLen > 0 ? `${qLen} thay đổi đang chờ 4G` : '0 (Đã đẩy hết)';
+    if (mLast) {
+      mLast.textContent = cloudState.lastCloudSync
+        ? `Đồng bộ gần nhất: ${new Date(cloudState.lastCloudSync).toLocaleTimeString('vi-VN')} ngày ${fmtDateVN(cloudState.lastCloudSync)}`
+        : 'Đang kết nối Realtime với Supabase...';
+    }
+    if (mAdm) mAdm.style.display = isAdmin ? 'inline-flex' : 'none';
+    if (mInv) mInv.style.display = isAdmin ? 'inline-flex' : 'none';
+  }
+}
+
+function openCloudModal() {
+  const urlEl = document.getElementById('sb_url');
+  const keyEl = document.getElementById('sb_key');
+  const emailEl = document.getElementById('sb_email');
+  const errEl = document.getElementById('cloudLoginError');
+  if (urlEl) urlEl.value = cloudState.url || localStorage.getItem(CLOUD_LS_URL) || '';
+  if (keyEl) keyEl.value = cloudState.key || localStorage.getItem(CLOUD_LS_KEY) || '';
+  if (emailEl && !emailEl.value) emailEl.value = localStorage.getItem(CLOUD_LS_EMAIL) || '';
+  if (errEl) errEl.style.display = 'none';
+  updateCloudStatusUI();
+  openModal('modalCloud');
+}
+
+function createSupabaseClient(url, key) {
+  if (typeof window.supabase === 'undefined' || !window.supabase.createClient) {
+    throw new Error('Chưa tải được thư viện Supabase (cần mở có mạng 1 lần để lưu đệm).');
+  }
+  const cleanUrl = toStr(url).replace(/\/+$/, '');
+  const cleanKey = toStr(key);
+  if (!cleanUrl || !cleanKey) throw new Error('Thiếu Project URL hoặc Publishable Key.');
+  cloudState.url = cleanUrl;
+  cloudState.key = cleanKey;
+  cloudState.client = window.supabase.createClient(cleanUrl, cleanKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+  });
+  return cloudState.client;
+}
+
+async function fetchMyCloudPermissions() {
+  if (!cloudState.client || !cloudState.user) return null;
+  try {
+    const { data, error } = await cloudState.client
+      .from('user_permissions')
+      .select('*')
+      .eq('user_id', cloudState.user.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (data) {
+      cloudState.perm = data;
+      await dbSet('cloudPermCache', data);
+      return data;
+    }
+  } catch (err) {
+    console.warn('fetchMyCloudPermissions fallback to cache:', err);
+  }
+  const cached = await dbGet('cloudPermCache');
+  if (cached && cached.user_id === cloudState.user.id) {
+    cloudState.perm = cached;
+    return cached;
+  }
+  return cloudState.perm;
+}
+
+async function loginSupabase() {
+  const url = toStr(document.getElementById('sb_url')?.value);
+  const key = toStr(document.getElementById('sb_key')?.value);
+  const email = toStr(document.getElementById('sb_email')?.value);
+  const password = document.getElementById('sb_password')?.value || '';
+  const errEl = document.getElementById('cloudLoginError');
+  const btn = document.getElementById('btnCloudLoginSubmit');
+
+  if (errEl) errEl.style.display = 'none';
+  if (!url || !key || !email || !password) {
+    if (errEl) { errEl.textContent = 'Vui lòng nhập đầy đủ Project URL, Publishable Key, Email và Mật khẩu.'; errEl.style.display = 'block'; }
+    return;
+  }
+
+  try {
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang đăng nhập...'; }
+    localStorage.setItem(CLOUD_LS_URL, url.replace(/\/+$/, ''));
+    localStorage.setItem(CLOUD_LS_KEY, key);
+    localStorage.setItem(CLOUD_LS_EMAIL, email);
+
+    const client = createSupabaseClient(url, key);
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+
+    cloudState.session = data.session;
+    cloudState.user = data.user;
+    await fetchMyCloudPermissions();
+
+    // If non-admin logs in on a device that had previous local data, clear stale local cache before pulling their allowed scope
+    if (!canUserAdmin()) {
+      state.lots = []; state.notes = []; state.yields = []; state.contracts = [];
+      cloudState.cursors = {};
+      await dbSet('cloudCursors', {});
+      await saveStateToDB(['lots', 'notes', 'yields', 'contracts']);
+    }
+
+    applyPermissionsToUI();
+    updateCloudStatusUI();
+    subscribeCloudRealtime();
+    closeModal('modalCloud');
+
+    await syncCloudNow({ manual: true, full: true });
+    if (canUserAdmin() && state.activeView === 'sync') {
+      loadAdminPermissionsList();
+    }
+    showToast(`Đăng nhập thành công (${email})!`, 'success');
+  } catch (err) {
+    console.error(err);
+    if (errEl) {
+      errEl.textContent = 'Đăng nhập thất bại: ' + (err.message || String(err));
+      errEl.style.display = 'block';
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Đăng nhập & Đồng bộ ngay'; }
+  }
+}
+
+async function logoutSupabase() {
+  if (!confirm('Đăng xuất khỏi tài khoản đồng bộ Cloud?')) return;
+  const clearLocal = !canUserAdmin() || confirm('Bạn có muốn xóa luôn dữ liệu tạm đã lưu trên trình duyệt này không?\n(Bấm OK để xóa sạch cho an toàn trên máy dùng chung, bấm Hủy để giữ lại bản cục bộ)');
+
+  try {
+    if (cloudState.realtimeChannel && cloudState.client) {
+      await cloudState.client.removeChannel(cloudState.realtimeChannel);
+    }
+    if (cloudState.client) await cloudState.client.auth.signOut();
+  } catch (e) { console.warn(e); }
+
+  cloudState.session = null;
+  cloudState.user = null;
+  cloudState.perm = null;
+  cloudState.realtimeChannel = null;
+  cloudState.cursors = {};
+  await dbSet('cloudPermCache', null);
+  await dbSet('cloudCursors', {});
+
+  if (clearLocal) {
+    state.lots = []; state.notes = []; state.yields = []; state.contracts = [];
+    cloudState.queue = [];
+    await dbSet('cloudQueue', []);
+    await saveStateToDB();
+  }
+
+  applyPermissionsToUI();
+  updateCloudStatusUI();
+  refreshAllUI();
+  closeModal('modalCloud');
+  showToast('Đã đăng xuất khỏi Cloud.', 'info');
+}
+
+/* ---------- OFFLINE PENDING QUEUE (Deduplicated by table:rowId) ---------- */
+async function persistCloudQueue() {
+  await dbSet('cloudQueue', cloudState.queue);
+  updateCloudStatusUI();
+}
+
+async function enqueueCloudUpsertMany(table, items) {
+  if (!isCloudLoggedIn() || !Array.isArray(items) || !items.length) return;
+  const nowIso = new Date().toISOString();
+  const byKey = new Map(cloudState.queue.map(q => [`${q.table}:${q.rowId}`, q]));
+  items.forEach(item => {
+    if (!item || !item.id) return;
+    const key = `${table}:${item.id}`;
+    byKey.set(key, {
+      table,
+      rowId: String(item.id),
+      cong_ty: toStr(item.cong_ty),
+      data: item,
+      deleted: false,
+      ts: nowIso
+    });
+  });
+  cloudState.queue = Array.from(byKey.values());
+  await persistCloudQueue();
+  scheduleCloudFlush();
+}
+
+async function enqueueCloudDelete(table, rowId, congTy = '') {
+  if (!isCloudLoggedIn() || !rowId) return;
+  const nowIso = new Date().toISOString();
+  const byKey = new Map(cloudState.queue.map(q => [`${q.table}:${q.rowId}`, q]));
+  byKey.set(`${table}:${rowId}`, {
+    table,
+    rowId: String(rowId),
+    cong_ty: toStr(congTy),
+    data: { id: String(rowId), cong_ty: toStr(congTy) },
+    deleted: true,
+    ts: nowIso
+  });
+  cloudState.queue = Array.from(byKey.values());
+  await persistCloudQueue();
+  scheduleCloudFlush();
+}
+
+function scheduleCloudFlush() {
+  if (cloudState.flushTimer) clearTimeout(cloudState.flushTimer);
+  if (!navigator.onLine || !isCloudLoggedIn() || !cloudState.client) return;
+  cloudState.flushTimer = setTimeout(() => {
+    flushCloudQueue({ silent: true });
+  }, 450);
+}
+
+async function uploadNoteBase64IfNeeded(noteData) {
+  if (!noteData || !noteData.hinh_anh || !noteData.hinh_anh.startsWith('data:image/')) return noteData;
+  if (!cloudState.client) return noteData;
+  try {
+    const res = await fetch(noteData.hinh_anh);
+    const blob = await res.blob();
+    const safeId = String(noteData.id || 'note').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const path = `notes/${safeId}_${Date.now()}.jpg`;
+    const { error } = await cloudState.client.storage
+      .from('field-photos')
+      .upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: true });
+    if (error) throw error;
+    const { data: pub } = cloudState.client.storage.from('field-photos').getPublicUrl(path);
+    if (pub && pub.publicUrl) {
+      noteData = { ...noteData, hinh_anh: pub.publicUrl };
+      const localNote = state.notes.find(n => n.id === noteData.id);
+      if (localNote) {
+        localNote.hinh_anh = pub.publicUrl;
+        await dbSet('notes', state.notes);
+      }
+    }
+  } catch (err) {
+    console.warn('Photo upload to storage failed (keeping base64 inline):', err);
+  }
+  return noteData;
+}
+
+async function flushCloudQueue({ silent = false } = {}) {
+  if (!isCloudLoggedIn() || !cloudState.client || !navigator.onLine || !cloudState.queue.length) return 0;
+  let pushed = 0;
+  const groups = { lots: [], notes: [], yields: [], contracts: [] };
+  cloudState.queue.forEach(op => {
+    if (groups[op.table]) groups[op.table].push(op);
+  });
+
+  const failedOps = [];
+  const authorTag = `${cloudState.user.email}|${cloudState.clientTag}`;
+
+  for (const table of ['lots', 'notes', 'yields', 'contracts']) {
+    const ops = groups[table];
+    if (!ops.length) continue;
+    if (table === 'notes') {
+      for (let i = 0; i < ops.length; i++) {
+        if (!ops[i].deleted) {
+          ops[i].data = await uploadNoteBase64IfNeeded(ops[i].data);
+        }
+      }
+    }
+    const CHUNK = 400;
+    for (let i = 0; i < ops.length; i += CHUNK) {
+      const slice = ops.slice(i, i + CHUNK);
+      const payload = slice.map(op => ({
+        id: op.rowId,
+        cong_ty: toStr(op.cong_ty || op.data?.cong_ty),
+        data: op.data || {},
+        deleted: !!op.deleted,
+        updated_by: authorTag
+      }));
+      const { error } = await cloudState.client.from(table).upsert(payload, { onConflict: 'id' });
+      if (error) {
+        console.error(`Cloud push error (${table}):`, error);
+        failedOps.push(...slice);
+        if (!silent) showToast(`Lỗi đẩy bảng ${table}: ${error.message}`, 'error');
+      } else {
+        pushed += slice.length;
+      }
+    }
+  }
+
+  cloudState.queue = failedOps;
+  await persistCloudQueue();
+  return pushed;
+}
+
+/* ---------- DELTA PULL & FULL RESYNC (Paginated 1000 rows/page -> handles 20,000+ rows cleanly) ---------- */
+async function pullTableFromCloud(table, sinceIso = null) {
+  const PAGE = 1000;
+  let from = 0;
+  const allRows = [];
+  while (true) {
+    let q = cloudState.client
+      .from(table)
+      .select('id, cong_ty, data, deleted, updated_at')
+      .order('updated_at', { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (sinceIso) q = q.gt('updated_at', sinceIso);
+    const { data, error } = await q;
+    if (error) throw error;
+    if (!data || !data.length) break;
+    allRows.push(...data);
+    if (data.length < PAGE) break;
+    from += PAGE;
+  }
+  return allRows;
+}
+
+function mergeCloudRowsIntoState(table, rows, isFull = false) {
+  const pendingSet = new Set(cloudState.queue.filter(q => q.table === table).map(q => q.rowId));
+  let changed = false;
+
+  if (isFull) {
+    const map = new Map();
+    rows.forEach((r, idx) => {
+      if (r.deleted) return;
+      const obj = table === 'lots' ? normalizeLotRow(r.data, idx) : { ...r.data, id: r.id };
+      map.set(String(r.id), obj);
+    });
+    cloudState.queue.filter(q => q.table === table).forEach(op => {
+      if (op.deleted) map.delete(op.rowId);
+      else map.set(op.rowId, table === 'lots' ? normalizeLotRow(op.data, 0) : op.data);
+    });
+    state[table] = Array.from(map.values());
+    changed = true;
+  } else if (rows.length) {
+    const map = new Map(state[table].map(item => [String(item.id), item]));
+    rows.forEach((r, idx) => {
+      const id = String(r.id);
+      if (pendingSet.has(id)) return;
+      if (r.deleted) {
+        if (map.delete(id)) changed = true;
+      } else {
+        const obj = table === 'lots' ? normalizeLotRow(r.data, idx) : { ...r.data, id };
+        map.set(id, obj);
+        changed = true;
+      }
+    });
+    if (changed) state[table] = Array.from(map.values());
+  }
+
+  if (rows.length) {
+    const maxTs = rows[rows.length - 1].updated_at;
+    if (maxTs) cloudState.cursors[table] = maxTs;
+  }
+  return changed;
+}
+
+async function syncCloudNow({ manual = false, full = false, silent = false } = {}) {
+  if (!isCloudLoggedIn() || !cloudState.client) return;
+  if (!navigator.onLine) {
+    if (manual) showToast('Đang không có mạng — dữ liệu đã được xếp vào hàng đợi Offline.', 'info');
+    return;
+  }
+  if (cloudState.syncing) return;
+
+  cloudState.syncing = true;
+  updateCloudStatusUI();
+  if (manual) setLoading(true, full ? 'Đang tải toàn bộ dữ liệu từ Supabase...' : 'Đang đồng bộ với Supabase...');
+
+  try {
+    await fetchMyCloudPermissions();
+    applyPermissionsToUI();
+
+    const pushed = await flushCloudQueue({ silent });
+
+    const allowed = getAllowedViewsList();
+    const tablesToPull = ['lots'];
+    if (allowed.includes('notes')) tablesToPull.push('notes');
+    if (allowed.includes('yield')) tablesToPull.push('yields');
+    if (allowed.includes('contracts')) tablesToPull.push('contracts');
+
+    let pulledCount = 0;
+    const touchedKeys = [];
+
+    for (const tbl of tablesToPull) {
+      const since = full ? null : (cloudState.cursors[tbl] || null);
+      const isFullPull = full || !since;
+      const rows = await pullTableFromCloud(tbl, since);
+      pulledCount += rows.length;
+      // Preserve local data for Admin if Cloud is completely brand-new/empty on first login!
+      if (isFullPull && rows.length === 0 && canUserAdmin() && state[tbl] && state[tbl].length > 0 && !manual) {
+        continue;
+      }
+      if (mergeCloudRowsIntoState(tbl, rows, isFullPull)) {
+        touchedKeys.push(tbl);
+      }
+    }
+
+    const { data: metaRows } = await cloudState.client.from('app_meta').select('key, data');
+    if (Array.isArray(metaRows)) {
+      metaRows.forEach(m => {
+        if (m.key === 'tapping_options' && m.data) {
+          if (Array.isArray(m.data.bangChinh) && m.data.bangChinh.length) state.bangChinh = m.data.bangChinh;
+          if (Array.isArray(m.data.bangPhu) && m.data.bangPhu.length) state.bangPhu = m.data.bangPhu;
+          touchedKeys.push('meta');
+        }
+      });
+    }
+
+    cloudState.lastCloudSync = new Date().toISOString();
+    await dbSet('cloudCursors', cloudState.cursors);
+    if (touchedKeys.length) {
+      await saveStateToDB([...new Set([...touchedKeys, 'meta'])]);
+      refreshAllUI();
+    }
+
+    if (manual && !silent) {
+      const parts = [];
+      if (pushed > 0) parts.push(`đẩy ${pushed} thay đổi`);
+      parts.push(full ? `tải ${fmtNum(state.lots.length)} lô` : `nhận ${pulledCount} cập nhật`);
+      showToast(`Đồng bộ Cloud xong (${parts.join(' • ')})!`, 'success');
+    } else if (!silent && (pushed > 0 || pulledCount > 0)) {
+      showToast(`Cloud: ${pushed ? `đã đẩy ${pushed} • ` : ''}nhận ${pulledCount} cập nhật mới.`, 'success');
+    }
+  } catch (err) {
+    console.error('syncCloudNow error:', err);
+    if (manual || !silent) showToast('Lỗi đồng bộ Cloud: ' + err.message, 'error');
+  } finally {
+    cloudState.syncing = false;
+    if (manual) setLoading(false);
+    updateCloudStatusUI();
+  }
+}
+
+/* ---------- CHUNKED EXCEL / BULK PUSH TO SUPABASE (Handles 20,000 rows smoothly) ---------- */
+async function pushTableBulkToCloud(table, items, { replaceAll = false, replaceCompanies = [] } = {}) {
+  if (!cloudState.client || !isCloudLoggedIn() || !canUserAdmin()) return;
+  const authorTag = `${cloudState.user.email}|${cloudState.clientTag}`;
+
+  if (replaceAll) {
+    const { error: delErr } = await cloudState.client.from(table).delete().neq('id', '__never__');
+    if (delErr) throw delErr;
+  } else if (replaceCompanies && replaceCompanies.length) {
+    for (const co of replaceCompanies) {
+      const { error: delCoErr } = await cloudState.client.from(table).delete().ilike('cong_ty', co);
+      if (delCoErr) throw delCoErr;
+    }
+  }
+
+  const CHUNK = 500;
+  for (let i = 0; i < items.length; i += CHUNK) {
+    const slice = items.slice(i, i + CHUNK);
+    setLoading(true, `Đang đẩy ${table} lên Cloud: ${fmtNum(Math.min(i + CHUNK, items.length))} / ${fmtNum(items.length)} dòng...`);
+    if (table === 'notes') {
+      for (let k = 0; k < slice.length; k++) {
+        slice[k] = await uploadNoteBase64IfNeeded(slice[k]);
+      }
+    }
+    const payload = slice.map(it => ({
+      id: String(it.id),
+      cong_ty: toStr(it.cong_ty),
+      data: it,
+      deleted: false,
+      updated_by: authorTag
+    }));
+    const { error } = await cloudState.client.from(table).upsert(payload, { onConflict: 'id' });
+    if (error) throw error;
+  }
+}
+
+async function pushExcelImportToCloud(opts) {
+  if (!cloudState.client || !isCloudLoggedIn() || !canUserAdmin()) return;
+  if (!navigator.onLine) {
+    showToast('Đã lưu file Excel vào máy. Khi có mạng hãy bấm "Đẩy toàn bộ máy lên Cloud".', 'info');
+    return;
+  }
+  try {
+    if (opts.lots) {
+      await pushTableBulkToCloud('lots', opts.lots, {
+        replaceAll: !!opts.lotsReplaceAll,
+        replaceCompanies: opts.lotsCompanies || []
+      });
+    }
+    if (opts.notes) await pushTableBulkToCloud('notes', opts.notes, { replaceAll: false });
+    if (opts.yields) await pushTableBulkToCloud('yields', opts.yields, { replaceAll: true });
+    if (opts.contracts) await pushTableBulkToCloud('contracts', opts.contracts, { replaceAll: false });
+    if (opts.meta) {
+      await cloudState.client.from('app_meta').upsert({
+        key: 'tapping_options',
+        data: { bangChinh: state.bangChinh, bangPhu: state.bangPhu },
+        updated_by: `${cloudState.user.email}|${cloudState.clientTag}`
+      }, { onConflict: 'key' });
+    }
+    cloudState.lastCloudSync = new Date().toISOString();
+    const nowCursor = new Date().toISOString();
+    ['lots', 'notes', 'yields', 'contracts'].forEach(t => { cloudState.cursors[t] = nowCursor; });
+    await dbSet('cloudCursors', cloudState.cursors);
+    updateCloudStatusUI();
+    showToast('Đã đẩy dữ liệu Excel lên Supabase — các máy khác đang tự cập nhật!', 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Đã lưu vào máy nhưng lỗi đẩy lên Cloud: ' + err.message, 'error');
+  }
+}
+
+async function pushAllLocalToCloud() {
+  if (!isCloudLoggedIn() || !canUserAdmin()) {
+    showToast('Chỉ Admin đã đăng nhập Cloud mới được đẩy dữ liệu tổng.', 'error');
+    return;
+  }
+  if (!confirm(`Đẩy toàn bộ dữ liệu hiện có trên máy (${fmtNum(state.lots.length)} lô, ${state.notes.length} ghi chú, ${state.yields.length} năng suất, ${state.contracts.length} hợp đồng) lên Supabase?`)) return;
+  setLoading(true, 'Đang đẩy toàn bộ dữ liệu lên Cloud...');
+  try {
+    await pushExcelImportToCloud({
+      lots: state.lots,
+      lotsReplaceAll: true,
+      notes: state.notes,
+      yields: state.yields,
+      contracts: state.contracts,
+      meta: true
+    });
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ---------- REALTIME SUBSCRIPTION (<1s updates across all devices) ---------- */
+function subscribeCloudRealtime() {
+  if (!cloudState.client || !isCloudLoggedIn()) return;
+  if (cloudState.realtimeChannel) {
+    cloudState.client.removeChannel(cloudState.realtimeChannel);
+    cloudState.realtimeChannel = null;
+  }
+
+  const myTag = `${cloudState.user.email}|${cloudState.clientTag}`;
+  const scheduleUiRefresh = () => {
+    if (cloudState.realtimeRefreshTimer) clearTimeout(cloudState.realtimeRefreshTimer);
+    cloudState.realtimeRefreshTimer = setTimeout(async () => {
+      await saveStateToDB(['lots', 'notes', 'yields', 'contracts', 'meta']);
+      refreshAllUI();
+      updateCloudStatusUI();
+    }, 450);
+  };
+
+  const handleRowEvent = (table, payload) => {
+    const rec = payload.new || payload.old;
+    if (!rec) return;
+    if (payload.new && payload.new.updated_by === myTag) return;
+    if (payload.eventType === 'DELETE') {
+      const id = String(rec.id);
+      const before = state[table].length;
+      state[table] = state[table].filter(x => String(x.id) !== id);
+      if (state[table].length !== before) scheduleUiRefresh();
+      return;
+    }
+    const row = payload.new;
+    if (!row || !row.id) return;
+    if (mergeCloudRowsIntoState(table, [row], false)) {
+      cloudState.lastCloudSync = new Date().toISOString();
+      dbSet('cloudCursors', cloudState.cursors);
+      scheduleUiRefresh();
+    }
+  };
+
+  const ch = cloudState.client.channel('vuoncay-realtime-v43');
+  ['lots', 'notes', 'yields', 'contracts'].forEach(tbl => {
+    ch.on('postgres_changes', { event: '*', schema: 'public', table: tbl }, payload => {
+      handleRowEvent(tbl, payload);
+    });
+  });
+
+  ch.on('postgres_changes', {
+    event: '*', schema: 'public', table: 'user_permissions',
+    filter: `user_id=eq.${cloudState.user.id}`
+  }, async payload => {
+    if (payload.new) {
+      cloudState.perm = payload.new;
+      await dbSet('cloudPermCache', payload.new);
+      applyPermissionsToUI();
+      updateCloudStatusUI();
+      showToast('Admin vừa cập nhật quyền truy cập của tài khoản này — đang đồng bộ lại...', 'info');
+      await syncCloudNow({ full: true, silent: true });
+    }
+  });
+
+  ch.subscribe(status => {
+    if (status === 'SUBSCRIBED') updateCloudStatusUI();
+  });
+  cloudState.realtimeChannel = ch;
+}
+
+/* ---------- INVITE LINK & ADMIN PERMISSIONS MANAGER ---------- */
+function copyCloudInviteLink() {
+  const url = cloudState.url || localStorage.getItem(CLOUD_LS_URL) || '';
+  const key = cloudState.key || localStorage.getItem(CLOUD_LS_KEY) || '';
+  if (!url || !key) {
+    showToast('Chưa có Project URL / Publishable Key.', 'error');
+    return;
+  }
+  const base = location.origin + location.pathname;
+  const invite = `${base}?sb_url=${encodeURIComponent(url)}&sb_key=${encodeURIComponent(key)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(invite).then(
+      () => showToast('Đã copy link mời! Gửi link này + email/mật khẩu cho thành viên để mở là đăng nhập luôn.', 'success'),
+      () => prompt('Copy link mời dưới đây để gửi cho thành viên:', invite)
+    );
+  } else {
+    prompt('Copy link mời dưới đây để gửi cho thành viên:', invite);
+  }
+}
+
+let _adminPermsCache = [];
+
+async function loadAdminPermissionsList() {
+  const wrap = document.getElementById('cloudAdminPermList');
+  if (!wrap || !cloudState.client || !canUserAdmin()) return;
+  wrap.innerHTML = 'Đang tải danh sách thành viên từ Supabase...';
+  try {
+    const { data, error } = await cloudState.client
+      .from('user_permissions')
+      .select('*')
+      .order('updated_at', { ascending: true });
+    if (error) throw error;
+    _adminPermsCache = data || [];
+    renderAdminPermissionsList();
+  } catch (err) {
+    wrap.innerHTML = `<span style="color:var(--red);">Lỗi tải danh sách phân quyền: ${escHtml(err.message)}</span>`;
+  }
+}
+
+function renderAdminPermissionsList() {
+  const wrap = document.getElementById('cloudAdminPermList');
+  if (!wrap) return;
+  if (!_adminPermsCache.length) {
+    wrap.innerHTML = 'Chưa có thành viên nào. Hãy thêm tài khoản mới trong Supabase → Authentication → Users rồi bấm "Tải lại".';
+    return;
+  }
+  const knownCompanies = [...new Set([
+    ...state.lots.map(r => toStr(r.cong_ty)),
+    ...state.contracts.map(r => toStr(r.cong_ty))
+  ].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+
+  wrap.innerHTML = _adminPermsCache.map((u, idx) => {
+    const isMe = cloudState.user && u.user_id === cloudState.user.id;
+    const cos = Array.isArray(u.allowed_companies) ? u.allowed_companies : [];
+    const views = Array.isArray(u.allowed_views) ? u.allowed_views : ['dashboard'];
+    const allCoChecked = cos.includes('*');
+    const customCos = cos.filter(c => c !== '*' && !knownCompanies.includes(c));
+    const allCoChips = [...knownCompanies, ...customCos];
+
+    return `<div class="perm-user-card" data-pidx="${idx}">
+      <div class="perm-user-head">
+        <div>
+          <b style="font-size:13.5px; color:var(--text);">${escHtml(u.email)}</b>
+          ${isMe ? '<span class="tag tag-green" style="margin-left:5px;">Bạn</span>' : ''}
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="applyPermPreset(${idx}, 'viewer_1co')" title="Chỉ mở Dashboard + Định vị lô, khóa sửa">Mẫu: Khách 1 CT</button>
+          <button type="button" class="btn btn-sm" onclick="applyPermPreset(${idx}, 'editor')" title="Cộng tác viên nhập bảng cạo & ghi chú">Mẫu: Cộng tác viên</button>
+          <button type="button" class="btn btn-sm" onclick="applyPermPreset(${idx}, 'admin')" title="Toàn quyền quản trị">Mẫu: Admin</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tên hiển thị</label>
+          <input class="input perm-inp-name" value="${escHtml(u.display_name || '')}">
+        </div>
+        <div class="form-group">
+          <label>Vai trò</label>
+          <select class="input perm-inp-role" ${isMe ? 'disabled' : ''}>
+            <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Khách chỉ xem (viewer)</option>
+            <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Cộng tác viên (editor)</option>
+            <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Quản trị viên (admin)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:5px;">Công ty được phép xem / đồng bộ:</div>
+        <div class="perm-chips-grid">
+          <label class="perm-chk-pill" style="border-color:var(--green);">
+            <input type="checkbox" class="perm-co-all" ${allCoChecked ? 'checked' : ''} onchange="onPermAllCoToggle(${idx}, this.checked)">
+            <span>* Tất cả Công ty</span>
+          </label>
+          ${allCoChips.map(co => `
+            <label class="perm-chk-pill">
+              <input type="checkbox" class="perm-co-chk" value="${escHtml(co)}" ${!allCoChecked && cos.includes(co) ? 'checked' : ''} ${allCoChecked ? 'disabled' : ''}>
+              <span>${escHtml(co)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:5px;">Các mục được phép hiển thị trên App:</div>
+        <div class="perm-chips-grid">
+          ${CLOUD_ALL_VIEWS.map(v => `
+            <label class="perm-chk-pill">
+              <input type="checkbox" class="perm-view-chk" value="${v.id}" ${views.includes(v.id) ? 'checked' : ''}>
+              <span>${escHtml(v.label)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px dashed var(--border);">
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" class="perm-flag-edit" ${u.can_edit ? 'checked' : ''}> Cho sửa / thêm dữ liệu</label>
+          <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" class="perm-flag-pdf" ${u.can_export_pdf ? 'checked' : ''}> Cho xuất Phiếu PDF</label>
+          <label class="toggle-pill" style="font-size:12px;"><input type="checkbox" class="perm-flag-excel" ${u.can_export_excel ? 'checked' : ''}> Cho xuất Excel</label>
+        </div>
+        <button type="button" class="btn btn-green btn-sm" onclick="saveAdminUserPerm(${idx})">Lưu quyền tài khoản này</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onPermAllCoToggle(idx, checked) {
+  const card = document.querySelector(`.perm-user-card[data-pidx="${idx}"]`);
+  if (!card) return;
+  card.querySelectorAll('.perm-co-chk').forEach(cb => {
+    cb.disabled = checked;
+    if (checked) cb.checked = false;
+  });
+}
+
+function applyPermPreset(idx, preset) {
+  const card = document.querySelector(`.perm-user-card[data-pidx="${idx}"]`);
+  if (!card) return;
+  const roleSel = card.querySelector('.perm-inp-role');
+  const allCoCb = card.querySelector('.perm-co-all');
+  const editCb = card.querySelector('.perm-flag-edit');
+  const pdfCb = card.querySelector('.perm-flag-pdf');
+  const xlCb = card.querySelector('.perm-flag-excel');
+
+  if (preset === 'viewer_1co') {
+    if (roleSel && !roleSel.disabled) roleSel.value = 'viewer';
+    if (allCoCb) { allCoCb.checked = false; onPermAllCoToggle(idx, false); }
+    card.querySelectorAll('.perm-view-chk').forEach(cb => { cb.checked = (cb.value === 'dashboard'); });
+    if (editCb) editCb.checked = false;
+    if (pdfCb) pdfCb.checked = false;
+    if (xlCb) xlCb.checked = false;
+    showToast('Đã chọn mẫu Khách 1 CT — hãy tick 1 Công ty cụ thể rồi bấm Lưu quyền!', 'info');
+  } else if (preset === 'editor') {
+    if (roleSel && !roleSel.disabled) roleSel.value = 'editor';
+    if (allCoCb) { allCoCb.checked = true; onPermAllCoToggle(idx, true); }
+    const editorViews = ['home', 'dashboard', 'data', 'yield', 'notes', 'sync'];
+    card.querySelectorAll('.perm-view-chk').forEach(cb => { cb.checked = editorViews.includes(cb.value); });
+    if (editCb) editCb.checked = true;
+    if (pdfCb) pdfCb.checked = true;
+    if (xlCb) xlCb.checked = true;
+    showToast('Đã chọn mẫu Cộng tác viên (nhập liệu, ẩn Hợp đồng). Bấm Lưu quyền!', 'info');
+  } else if (preset === 'admin') {
+    if (roleSel && !roleSel.disabled) roleSel.value = 'admin';
+    if (allCoCb) { allCoCb.checked = true; onPermAllCoToggle(idx, true); }
+    card.querySelectorAll('.perm-view-chk').forEach(cb => { cb.checked = true; });
+    if (editCb) editCb.checked = true;
+    if (pdfCb) pdfCb.checked = true;
+    if (xlCb) xlCb.checked = true;
+    showToast('Đã chọn mẫu Admin toàn quyền. Bấm Lưu quyền!', 'info');
+  }
+}
+
+async function saveAdminUserPerm(idx) {
+  const u = _adminPermsCache[idx];
+  const card = document.querySelector(`.perm-user-card[data-pidx="${idx}"]`);
+  if (!u || !card || !cloudState.client) return;
+
+  const displayName = toStr(card.querySelector('.perm-inp-name')?.value) || u.email.split('@')[0];
+  const role = card.querySelector('.perm-inp-role')?.value || u.role;
+  const allCo = !!card.querySelector('.perm-co-all')?.checked;
+  const selCos = allCo
+    ? ['*']
+    : Array.from(card.querySelectorAll('.perm-co-chk:checked')).map(cb => cb.value);
+  const selViews = Array.from(card.querySelectorAll('.perm-view-chk:checked')).map(cb => cb.value);
+  if (!selViews.length) selViews.push('dashboard');
+
+  const payload = {
+    display_name: displayName,
+    role,
+    allowed_companies: role === 'admin' ? ['*'] : selCos,
+    allowed_views: role === 'admin' ? CLOUD_ALL_VIEWS.map(v => v.id) : selViews,
+    can_edit: role === 'admin' ? true : !!card.querySelector('.perm-flag-edit')?.checked,
+    can_export_pdf: role === 'admin' ? true : !!card.querySelector('.perm-flag-pdf')?.checked,
+    can_export_excel: role === 'admin' ? true : !!card.querySelector('.perm-flag-excel')?.checked
+  };
+
+  try {
+    const { error } = await cloudState.client
+      .from('user_permissions')
+      .update(payload)
+      .eq('user_id', u.user_id);
+    if (error) throw error;
+    _adminPermsCache[idx] = { ...u, ...payload };
+    showToast(`Đã lưu phân quyền cho ${u.email}! Máy người đó sẽ tự áp dụng ngay.`, 'success');
+  } catch (err) {
+    showToast('Lỗi lưu quyền: ' + err.message, 'error');
+  }
+}
+
+/* ---------- CLOUD BOOTSTRAP ON APP START ---------- */
+async function initSupabaseCloudOnBoot() {
+  try {
+    const [q, cur, cachedPerm] = await Promise.all([
+      dbGet('cloudQueue'), dbGet('cloudCursors'), dbGet('cloudPermCache')
+    ]);
+    if (Array.isArray(q)) cloudState.queue = q;
+    if (cur && typeof cur === 'object') cloudState.cursors = cur;
+    if (cachedPerm && typeof cachedPerm === 'object') cloudState.perm = cachedPerm;
+  } catch (e) { console.warn(e); }
+
+  let openedFromInvite = false;
+  try {
+    const params = new URLSearchParams(location.search);
+    const iUrl = toStr(params.get('sb_url'));
+    const iKey = toStr(params.get('sb_key'));
+    if (iUrl && iKey) {
+      localStorage.setItem(CLOUD_LS_URL, iUrl.replace(/\/+$/, ''));
+      localStorage.setItem(CLOUD_LS_KEY, iKey);
+      openedFromInvite = true;
+      history.replaceState({}, document.title, location.pathname);
+    }
+  } catch (_) {}
+
+  const savedUrl = localStorage.getItem(CLOUD_LS_URL) || '';
+  const savedKey = localStorage.getItem(CLOUD_LS_KEY) || '';
+  cloudState.url = savedUrl;
+  cloudState.key = savedKey;
+
+  if (!savedUrl || !savedKey || typeof window.supabase === 'undefined') {
+    applyPermissionsToUI();
+    updateCloudStatusUI();
+    return;
+  }
+
+  try {
+    const client = createSupabaseClient(savedUrl, savedKey);
+    const { data } = await client.auth.getSession();
+    if (data && data.session) {
+      cloudState.session = data.session;
+      cloudState.user = data.session.user;
+      await fetchMyCloudPermissions();
+      applyPermissionsToUI();
+      updateCloudStatusUI();
+      if (navigator.onLine) {
+        subscribeCloudRealtime();
+        syncCloudNow({ silent: true });
+      }
+      if (canUserAdmin()) {
+        loadAdminPermissionsList();
+      }
+    } else {
+      applyPermissionsToUI();
+      updateCloudStatusUI();
+      if (openedFromInvite) {
+        openCloudModal();
+        showToast('Đã tự điền kết nối Cloud — hãy nhập Email & Mật khẩu để đăng nhập!', 'info');
+      }
+    }
+  } catch (err) {
+    console.warn('Supabase boot skipped (offline or invalid config):', err);
+    applyPermissionsToUI();
+    updateCloudStatusUI();
+  }
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   // Restore saved AMOLED Dark/Light theme
   const savedTheme = localStorage.getItem('vc_theme');
@@ -14649,6 +16274,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     setLoading(false);
   }
   initOfflineServiceWorker();
+  initSupabaseCloudOnBoot();
 });
 </script>
 </body>

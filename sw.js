@@ -1,12 +1,13 @@
-/* Service Worker — Quản lý vườn cây (v40 Offline-First PWA) */
-const CACHE_NAME = 'vuoncay-pwa-v40';
+/* Service Worker — Quản lý vườn cây (v43 Offline-First PWA + Supabase Cloud) */
+const CACHE_NAME = 'vuoncay-pwa-v43';
 const CORE_LOCAL = [
   './',
   './index.html'
 ];
 const CDN_LIBS = [
   'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js'
+  'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js'
 ];
 
 async function cacheOneUrl(cache, url, isLocal) {
@@ -95,7 +96,7 @@ self.addEventListener('fetch', event => {
 
   const url = req.url;
   // Never intercept live Google Maps satellite/embed traffic
-  if (url.includes('maps.google.com') || url.includes('google.com/maps')) return;
+  if (url.includes('maps.google.com') || url.includes('google.com/maps') || url.includes('.supabase.co')) return;
 
   // 1. Versioned CDN libraries (SheetJS & Chart.js) -> Cache-First (instant offline)
   if (CDN_LIBS.includes(url)) {
