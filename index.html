@@ -4505,6 +4505,199 @@
     }
   }
 
+
+  /* =====================================================================
+     v53: NOTE FIELD GPS CAPTURE & 1-TAP GOOGLE MAPS DIRECTIONS
+     ===================================================================== */
+  .note-gps-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 11px;
+  }
+  .note-gps-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .note-gps-btn {
+    flex: 1 1 210px;
+    min-height: 42px;
+    justify-content: center;
+    background: linear-gradient(135deg, #0ea5e9 0%, #1a73e8 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.28);
+  }
+  .note-gps-btn:hover {
+    filter: brightness(1.05);
+  }
+  .note-gps-btn:disabled {
+    opacity: 0.72;
+    cursor: wait;
+  }
+  .note-gps-captured {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+    color: #065f46;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .note-gps-captured-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .note-gps-captured-info b {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+  .note-gps-captured-info span {
+    font-size: 11px;
+    color: #047857;
+  }
+  .note-gps-captured-btns {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .note-loc-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+  }
+  .note-loc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 11.5px;
+    color: #1e40af;
+    min-width: 0;
+  }
+  .note-loc-meta b {
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: #1d4ed8;
+  }
+  .note-loc-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .note-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1a73e8 0%, #0284c7 100%);
+    color: #ffffff !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(26, 115, 232, 0.28);
+    transition: transform 0.12s ease, filter 0.14s ease;
+  }
+  .note-nav-btn:hover {
+    filter: brightness(1.07);
+  }
+  .note-nav-btn:active {
+    transform: scale(0.96);
+  }
+  .note-pin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8 !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .note-pin-btn:hover {
+    background: #dbeafe;
+  }
+  .note-nav-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    text-decoration: none;
+    flex-shrink: 0;
+    font-size: 14px;
+    transition: all 0.14s ease;
+  }
+  .note-nav-mini:hover {
+    background: #1a73e8;
+    border-color: #1a73e8;
+    color: #ffffff;
+  }
+  body.dark-mode .note-gps-captured {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+  body.dark-mode .note-gps-captured-info span {
+    color: #a7f3d0;
+  }
+  body.dark-mode .note-loc-strip {
+    background: rgba(56, 189, 248, 0.11);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  body.dark-mode .note-loc-meta,
+  body.dark-mode .note-loc-meta b {
+    color: #7dd3fc;
+  }
+  body.dark-mode .note-pin-btn,
+  body.dark-mode .note-nav-mini {
+    background: #0d1422;
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #7dd3fc !important;
+  }
+  @media (max-width: 680px) {
+    .note-gps-btn {
+      width: 100%;
+      min-height: 46px;
+      font-size: 14.5px !important;
+    }
+    .note-nav-btn {
+      padding: 7px 13px;
+      font-size: 13px;
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -5291,6 +5484,7 @@
               <th class="num">kg/ha</th>
               <th>Nội dung ghi chú</th>
               <th>Hình ảnh</th>
+              <th>Vị trí / Chỉ đường</th>
               <th>Thao tác</th>
             </tr>
           </thead>
@@ -5613,6 +5807,23 @@
         <div class="form-group full">
           <label>Nội dung ghi chú *</label>
           <textarea id="n_ghi_chu" class="input" rows="3" placeholder="Nhập tình trạng vườn cây, chế độ cạo, khuyến nghị..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Vị trí đang đứng (GPS để chỉ đường lại sau này)</label>
+          <div class="note-gps-box">
+            <div class="note-gps-actions">
+              <button id="btnNoteGetGps" type="button" class="btn note-gps-btn" onclick="captureNoteGpsLocation()">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Ghi nhận vị trí đang đứng (GPS)</span>
+              </button>
+              <button id="btnNoteUseLotGps" type="button" class="btn btn-sm" style="display:none;" onclick="usePickedLotCoordForNote()" title="Lấy tọa độ trung tâm của lô đang chọn">Dùng tọa độ lô</button>
+            </div>
+            <div id="n_gps_captured" class="note-gps-captured" style="display:none;"></div>
+            <input id="n_coord_input" type="text" class="input" style="margin-top:7px;" placeholder="Hoặc dán tọa độ (VD: 16.593636, 105.851244) / link Google Maps..." oninput="onNoteCoordInputChange(this.value)">
+            <input type="hidden" id="n_lat">
+            <input type="hidden" id="n_lng">
+            <input type="hidden" id="n_gps_acc">
+          </div>
         </div>
         <div class="form-group full">
           <label>Hình ảnh đính kèm (chụp trực tiếp hoặc chọn từ thư viện)</label>
@@ -6966,21 +7177,27 @@ async function processExcelFile(file) {
     const noteSheetName = wb.SheetNames.find(n => n.toUpperCase() === 'GHI_CHU');
     if (noteSheetName) {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[noteSheetName], { defval: '' });
-      state.notes = rows.map((r, i) => ({
-        id: toStr(r.id) || `ID${i + 1}`,
-        cong_ty: toStr(r.cong_ty),
-        nong_truong: toStr(r.nong_truong),
-        to_khu_vuc: toStr(r.to_khu_vuc),
-        tuoi_cao: toNum(r.tuoi_cao),
-        giong: toStr(r.giong),
-        ten_lo: toStr(r.ten_lo),
-        kg_ha: toNum(r.kg_ha),
-        nam_tc: toNum(r.nam_tc),
-        ghi_chu: toStr(r.ghi_chu),
-        hinh_anh: toStr(r.hinh_anh),
-        ngay_tao: parseExcelDate(r.ngay_tao),
-        nguoi_tao: toStr(r.nguoi_tao)
-      })).filter(r => r.cong_ty || r.ghi_chu || r.ten_lo);
+      state.notes = rows.map((r, i) => {
+        const coords = normalizeCoordPair(r.lat ?? r.toa_do_y ?? r.vi_do ?? '', r.lng ?? r.toa_do_x ?? r.kinh_do ?? '');
+        return {
+          id: toStr(r.id) || `ID${i + 1}`,
+          cong_ty: toStr(r.cong_ty),
+          nong_truong: toStr(r.nong_truong),
+          to_khu_vuc: toStr(r.to_khu_vuc),
+          tuoi_cao: toNum(r.tuoi_cao),
+          giong: toStr(r.giong),
+          ten_lo: toStr(r.ten_lo),
+          kg_ha: toNum(r.kg_ha),
+          nam_tc: toNum(r.nam_tc),
+          ghi_chu: toStr(r.ghi_chu),
+          hinh_anh: toStr(r.hinh_anh),
+          lat: coords.lat,
+          lng: coords.lng,
+          gps_acc: toNum(r.gps_acc),
+          ngay_tao: parseExcelDate(r.ngay_tao),
+          nguoi_tao: toStr(r.nguoi_tao)
+        };
+      }).filter(r => r.cong_ty || r.ghi_chu || r.ten_lo);
       importedSheets.push(`GHI_CHU (${state.notes.length})`);
     }
 
@@ -7218,7 +7435,8 @@ function exportFullWorkbook() {
     const notesClean = state.notes.map(n => ({
       ...n,
       ngay_tao: fmtDateVN(n.ngay_tao),
-      hinh_anh: n.hinh_anh && n.hinh_anh.startsWith('data:') ? '[Ảnh lưu cục bộ trong Web App]' : n.hinh_anh
+      hinh_anh: n.hinh_anh && n.hinh_anh.startsWith('data:') ? '[Ảnh lưu cục bộ trong Web App]' : n.hinh_anh,
+      chi_duong_maps: hasNoteCoords(n) ? getNoteDirectionsUrl(n.lat, n.lng) : ''
     }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(notesClean), 'GHI_CHU');
   }
@@ -7841,13 +8059,19 @@ function renderHomeHeroAndWidgets() {
             : '';
           const loc = [n.cong_ty, n.ten_lo ? `Lô ${n.ten_lo}` : ''].filter(Boolean).join(' — ');
           const clickAct = canUserEdit() ? `openNoteModal(${idx})` : `switchView('notes')`;
+          const dirMini = hasNoteCoords(n)
+            ? `<a class="note-nav-mini" href="${getNoteDirectionsUrl(n.lat, n.lng)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Chỉ đường Google Maps tới vị trí ghi chú">🧭</a>`
+            : '';
           return `<div class="hw-item hw-note-item" onclick="${clickAct}">
             ${thumb}
             <div class="hw-item-main">
               <div class="hw-item-title">${escHtml(loc || 'Ghi chú hiện trường')}</div>
               <div class="hw-item-sub">${escHtml(n.ghi_chu || '(Có ảnh đính kèm)')}</div>
             </div>
-            <span class="tag tag-blue" style="flex-shrink:0;">${escHtml(fmtDateVN(n.ngay_tao) || 'Mới')}</span>
+            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+              ${dirMini}
+              <span class="tag tag-blue">${escHtml(fmtDateVN(n.ngay_tao) || 'Mới')}</span>
+            </div>
           </div>`;
         }).join('')}
       </div>
@@ -13908,6 +14132,131 @@ function exportYieldLookupExcel() {
 /* =========================================================================
    10. GHI CHU & IMAGE COMPRESSION
    ========================================================================= */
+function hasNoteCoords(n) {
+  return !!(n && n.lat !== null && n.lat !== undefined && n.lat !== '' && n.lng !== null && n.lng !== undefined && n.lng !== '' && Number.isFinite(Number(n.lat)) && Number.isFinite(Number(n.lng)));
+}
+
+function getNoteDirectionsUrl(lat, lng) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}&travelmode=driving`;
+}
+
+function getNotePinUrl(lat, lng) {
+  return `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}`;
+}
+
+function setNoteModalCoords(lat, lng, acc = null, updateInput = true) {
+  const pair = normalizeCoordPair(lat, lng);
+  const latEl = document.getElementById('n_lat');
+  const lngEl = document.getElementById('n_lng');
+  const accEl = document.getElementById('n_gps_acc');
+  const inpEl = document.getElementById('n_coord_input');
+  const boxEl = document.getElementById('n_gps_captured');
+  if (!latEl || !lngEl || !boxEl) return;
+
+  if (pair.lat === null || pair.lng === null) {
+    latEl.value = '';
+    lngEl.value = '';
+    if (accEl) accEl.value = '';
+    if (updateInput && inpEl) inpEl.value = '';
+    boxEl.style.display = 'none';
+    boxEl.innerHTML = '';
+    return;
+  }
+
+  latEl.value = pair.lat;
+  lngEl.value = pair.lng;
+  const cleanAcc = (acc !== null && acc !== undefined && acc !== '' && Number.isFinite(Number(acc))) ? Math.round(Number(acc)) : null;
+  if (accEl) accEl.value = cleanAcc !== null ? String(cleanAcc) : '';
+  if (updateInput && inpEl) inpEl.value = `${pair.lat}, ${pair.lng}`;
+
+  const dirUrl = getNoteDirectionsUrl(pair.lat, pair.lng);
+  const pinUrl = getNotePinUrl(pair.lat, pair.lng);
+  boxEl.style.display = 'flex';
+  boxEl.innerHTML = `
+    <div class="note-gps-captured-info">
+      <b>📍 ${pair.lat.toFixed(6)}, ${pair.lng.toFixed(6)}</b>
+      <span>${cleanAcc !== null ? `Đã ghim vị trí GPS • Sai số ±${cleanAcc} m` : 'Đã ghim vị trí tọa độ'}</span>
+    </div>
+    <div class="note-gps-captured-btns">
+      <a class="note-nav-btn" href="${dirUrl}" target="_blank" rel="noopener">🧭 Chỉ đường</a>
+      <a class="note-pin-btn" href="${pinUrl}" target="_blank" rel="noopener">Xem điểm</a>
+      <button type="button" class="btn btn-sm" style="color:var(--red);" onclick="clearNoteModalCoords()" title="Xóa vị trí đã ghim">Xóa</button>
+    </div>
+  `;
+}
+
+function clearNoteModalCoords() {
+  setNoteModalCoords(null, null, null, true);
+}
+
+function onNoteCoordInputChange(val) {
+  const s = toStr(val);
+  if (!s) {
+    setNoteModalCoords(null, null, null, false);
+    return;
+  }
+  const parsed = parseCoordPairText(s);
+  if (parsed) {
+    setNoteModalCoords(parsed.lat, parsed.lng, null, false);
+  }
+}
+
+function captureNoteGpsLocation() {
+  if (!navigator.geolocation) {
+    showToast('Trình duyệt không hỗ trợ định vị GPS.', 'error');
+    return;
+  }
+  const btn = document.getElementById('btnNoteGetGps');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳ Đang lấy tín hiệu GPS...</span>';
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      const lng = Number(pos.coords.longitude.toFixed(6));
+      const acc = Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null;
+      setNoteModalCoords(lat, lng, acc, true);
+      if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+      showToast(`Đã ghi nhận vị trí đang đứng${acc !== null ? ` (±${acc} m)` : ''}!`, 'success');
+    },
+    err => {
+      if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+      const msg = err.code === 1
+        ? 'Trình duyệt chưa được cấp quyền Vị trí (GPS). Hãy bật quyền vị trí hoặc dán tọa độ từ Google Maps.'
+        : 'Không bắt được tín hiệu GPS. Hãy bật GPS điện thoại (chạy được cả khi mất sóng 4G) rồi thử lại.';
+      showToast(msg, 'error');
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+}
+
+function findMatchedLotForNoteModal() {
+  const co = getLockedSingleCompany() || toStr(document.getElementById('n_cong_ty')?.value);
+  const nt = toStr(document.getElementById('n_nong_truong')?.value);
+  const lo = toStr(document.getElementById('n_ten_lo')?.value);
+  if (!lo) return null;
+  return state.lots.find(r => (!co || r.cong_ty === co) && (!nt || r.nong_truong === nt) && r.ten_lo === lo) || null;
+}
+
+function syncNoteLotCoordBtn() {
+  const btn = document.getElementById('btnNoteUseLotGps');
+  if (!btn) return;
+  const lot = findMatchedLotForNoteModal();
+  btn.style.display = (lot && hasLotCoords(lot)) ? 'inline-flex' : 'none';
+}
+
+function usePickedLotCoordForNote() {
+  const lot = findMatchedLotForNoteModal();
+  if (!lot || !hasLotCoords(lot)) {
+    showToast('Lô đang chọn chưa có tọa độ trong dữ liệu vườn cây.', 'info');
+    return;
+  }
+  setNoteModalCoords(lot.lat, lot.lng, null, true);
+  showToast(`Đã điền tọa độ của Lô ${lot.ten_lo}!`, 'success');
+}
+
 function renderNotesTable() {
   const q = (document.getElementById('notesSearch').value || '').toLowerCase().trim();
   const list = state.notes.map((n, idx) => ({ ...n, _idx: idx }))
@@ -13944,6 +14293,18 @@ function renderNotesTable() {
         const photoHtml = isRenderableImageSrc(n.hinh_anh)
           ? `<img class="m-note-photo" src="${escHtml(n.hinh_anh)}" data-title="Ảnh lô ${escHtml(n.ten_lo)}" onclick="previewImage(this.src, this.dataset.title)" alt="Ảnh hiện trường">`
           : '';
+        const locHtml = hasNoteCoords(n)
+          ? `<div class="note-loc-strip">
+              <div class="note-loc-meta">
+                <b>📍 ${Number(n.lat).toFixed(5)}, ${Number(n.lng).toFixed(5)}</b>
+                <span>${n.gps_acc ? `Vị trí hiện trường (±${Math.round(n.gps_acc)} m)` : 'Vị trí đã ghim'}</span>
+              </div>
+              <div class="note-loc-btns">
+                <a class="note-nav-btn" href="${getNoteDirectionsUrl(n.lat, n.lng)}" target="_blank" rel="noopener">🧭 Chỉ đường</a>
+                <a class="note-pin-btn" href="${getNotePinUrl(n.lat, n.lng)}" target="_blank" rel="noopener">Xem điểm</a>
+              </div>
+            </div>`
+          : '';
         ch += `<div class="m-card">
           <div class="m-card-top">
             <div>
@@ -13957,6 +14318,7 @@ function renderNotesTable() {
             ${n.tuoi_cao ? `<span class="tag tag-purple">Tuổi ${n.tuoi_cao}</span>` : ''}
           </div>` : ''}
           <div class="m-note-body">${escHtml(n.ghi_chu || '(Không có nội dung)')}</div>
+          ${locHtml}
           ${photoHtml}
           <div class="m-card-foot">
             <span>${escHtml(fmtDateVN(n.ngay_tao))}</span>
@@ -13974,13 +14336,13 @@ function renderNotesTable() {
 
   const tbody = document.getElementById('notesBody');
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; padding:24px; color:var(--muted);">Chưa có ghi chú nào.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:24px; color:var(--muted);">Chưa có ghi chú nào.</td></tr>';
     return;
   }
 
   let html = '';
   Object.entries(groups).forEach(([dateStr, items]) => {
-    html += `<tr class="group-row"><td colspan="11">${escHtml(dateStr)} <span class="tag tag-blue">${items.length}</span></td></tr>`;
+    html += `<tr class="group-row"><td colspan="12">${escHtml(dateStr)} <span class="tag tag-blue">${items.length}</span></td></tr>`;
     items.forEach(n => {
       let imgCell = '';
       if (isRenderableImageSrc(n.hinh_anh)) {
@@ -13988,6 +14350,12 @@ function renderNotesTable() {
       } else if (n.hinh_anh) {
         imgCell = `<span style="font-size:11px; color:var(--muted);" title="${escHtml(n.hinh_anh)}">File cũ AppSheet</span>`;
       }
+      const locCell = hasNoteCoords(n)
+        ? `<div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
+            <a class="note-nav-btn" style="padding:4px 9px; font-size:11.5px;" href="${getNoteDirectionsUrl(n.lat, n.lng)}" target="_blank" rel="noopener">🧭 Chỉ đường</a>
+            <a class="coord-link" href="${getNotePinUrl(n.lat, n.lng)}" target="_blank" rel="noopener" title="Xem vị trí trên Google Maps">📍 ${Number(n.lat).toFixed(5)}, ${Number(n.lng).toFixed(5)}</a>
+          </div>`
+        : '<span style="color:var(--muted); font-size:11.5px;">—</span>';
       html += `<tr>
         <td style="font-size:12px; color:var(--muted);">${escHtml(fmtDateVN(n.ngay_tao))}</td>
         <td class="col-cong-ty"><b>${escHtml(n.cong_ty)}</b></td>
@@ -13999,6 +14367,7 @@ function renderNotesTable() {
         <td class="num">${fmtNum(n.kg_ha, 0)}</td>
         <td style="white-space:normal; min-width:240px;">${escHtml(n.ghi_chu)}</td>
         <td>${imgCell}</td>
+        <td>${locCell}</td>
         <td>
           <button class="btn btn-sm perm-edit-only" onclick="openNoteModal(${n._idx})">Sửa</button>
           <button class="btn btn-danger btn-sm perm-edit-only" onclick="deleteNote(${n._idx})">Xóa</button>
@@ -14059,6 +14428,8 @@ function openNoteModal(idx, presetLot = null) {
   const localIso = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   document.getElementById('n_ngay_tao').value = isNaN(d) ? '' : localIso;
 
+  setNoteModalCoords(n.lat ?? null, n.lng ?? null, n.gps_acc ?? null, true);
+  syncNoteLotCoordBtn();
   setEntityImagePreview('note', n.hinh_anh || '');
   openModal('modalNote');
 }
@@ -14113,6 +14484,7 @@ function onNoteLotPicked() {
     if (found.tuoi_cao !== null && !document.getElementById('n_tuoi_cao').value) document.getElementById('n_tuoi_cao').value = found.tuoi_cao;
     if (found.giong && !document.getElementById('n_giong').value) document.getElementById('n_giong').value = found.giong;
   }
+  syncNoteLotCoordBtn();
 }
 
 /* ---------- UNIFIED CAMERA CAPTURE + GALLERY IMAGE ENGINE ---------- */
@@ -14272,6 +14644,12 @@ async function saveNoteForm() {
   const authorName = (cloudState.perm && cloudState.perm.display_name)
     ? cloudState.perm.display_name
     : (cloudState.user ? cloudState.user.email.split('@')[0] : 'Duy Nhất');
+  let noteCoords = normalizeCoordPair(document.getElementById('n_lat')?.value, document.getElementById('n_lng')?.value);
+  if (noteCoords.lat === null || noteCoords.lng === null) {
+    const fallbackCoord = parseCoordPairText(document.getElementById('n_coord_input')?.value);
+    if (fallbackCoord) noteCoords = fallbackCoord;
+  }
+  const noteAcc = toNum(document.getElementById('n_gps_acc')?.value);
   const obj = {
     id: idx >= 0 ? state.notes[idx].id : `N_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     cong_ty: co,
@@ -14284,6 +14662,9 @@ async function saveNoteForm() {
     nam_tc: null,
     ghi_chu: txt,
     hinh_anh: state.tempNoteImage,
+    lat: noteCoords.lat,
+    lng: noteCoords.lng,
+    gps_acc: (noteCoords.lat !== null && noteCoords.lng !== null && noteAcc !== null) ? Math.round(noteAcc) : null,
     ngay_tao: dtVal ? new Date(dtVal).toISOString() : new Date().toISOString(),
     nguoi_tao: idx >= 0 ? (state.notes[idx].nguoi_tao || authorName) : authorName
   };
@@ -14312,7 +14693,8 @@ function exportNotesExcel() {
   const rows = state.notes.map(n => ({
     ...n,
     ngay_tao: fmtDateVN(n.ngay_tao),
-    hinh_anh: n.hinh_anh && n.hinh_anh.startsWith('data:') ? '[Có ảnh]' : n.hinh_anh
+    hinh_anh: n.hinh_anh && n.hinh_anh.startsWith('data:') ? '[Có ảnh]' : n.hinh_anh,
+    chi_duong_maps: hasNoteCoords(n) ? getNoteDirectionsUrl(n.lat, n.lng) : ''
   }));
   exportRowsToExcel(rows, 'GHI_CHU', `Ghi_Chu_Vuon_Cay_${new Date().toISOString().slice(0,10)}.xlsx`);
 }
