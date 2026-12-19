@@ -4698,6 +4698,234 @@
     }
   }
 
+
+  /* =====================================================================
+     v54: SEARCHABLE CUSTOM LOT PICKER IN NOTE MODAL (Mobile-Friendly)
+     ===================================================================== */
+  .note-lot-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .note-lot-label-row label {
+    margin: 0;
+  }
+  .note-lot-count-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 12px;
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    cursor: pointer;
+    user-select: none;
+    transition: filter 0.14s ease;
+  }
+  .note-lot-count-pill:hover {
+    filter: brightness(0.95);
+  }
+  .note-lot-count-pill.is-empty {
+    background: var(--bg);
+    color: var(--muted);
+    border-color: var(--border);
+  }
+  .note-lot-dropdown {
+    display: none;
+    flex-direction: column;
+    margin-top: 6px;
+    border: 1.5px solid #10b981;
+    border-radius: 11px;
+    background: var(--card);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    overflow: hidden;
+  }
+  .note-lot-dropdown.open {
+    display: flex;
+  }
+  .note-lot-dd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    background: #ecfdf5;
+    border-bottom: 1px solid #a7f3d0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #065f46;
+  }
+  .note-lot-dd-close {
+    border: 1px solid #86efac;
+    background: #ffffff;
+    color: #065f46;
+    border-radius: 7px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .note-lot-dd-list {
+    max-height: 235px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .note-lot-dd-item {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    background: transparent;
+    color: var(--text);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: background 0.12s ease;
+  }
+  .note-lot-dd-item:last-child {
+    border-bottom: none;
+  }
+  .note-lot-dd-item:hover {
+    background: rgba(16, 185, 129, 0.08);
+  }
+  .note-lot-dd-item.selected {
+    background: #ecfdf5;
+    color: #065f46;
+  }
+  .note-lot-dd-name {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .note-lot-dd-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .note-lot-dd-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .note-lot-dd-empty {
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .note-lot-dd-more {
+    width: 100%;
+    border: none;
+    border-top: 1px dashed var(--border);
+    background: var(--bg);
+    color: var(--primary);
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dark-mode .note-lot-dropdown {
+    border-color: rgba(16, 185, 129, 0.55);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  }
+  body.dark-mode .note-lot-dd-head {
+    background: rgba(16, 185, 129, 0.16);
+    border-bottom-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+  }
+  body.dark-mode .note-lot-dd-close {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+  body.dark-mode .note-lot-dd-item.selected {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+  }
+  @media (max-width: 680px) {
+    .note-lot-dd-item {
+      padding: 11px 12px;
+      min-height: 48px;
+    }
+    .note-lot-dd-name {
+      font-size: 15px;
+    }
+    .note-lot-dd-list {
+      max-height: 255px;
+    }
+  }
+
+
+  /* =====================================================================
+     v55: NOTE MODAL FLEXIBLE COMBOBOXES (PICK FROM LIST OR ADD CUSTOM)
+     ===================================================================== */
+  .note-combo-field {
+    position: relative;
+  }
+  .note-dd-add-btn {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 800;
+    transition: background 0.12s ease;
+  }
+  .note-dd-add-btn:hover {
+    background: #d1fae5;
+  }
+  .note-dd-add-btn .add-ico {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #10b981;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .note-dd-subnote {
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  body.dark-mode .note-dd-add-btn {
+    background: rgba(16, 185, 129, 0.18);
+    border-bottom-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+  }
+  body.dark-mode .note-dd-add-btn:hover {
+    background: rgba(16, 185, 129, 0.28);
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -5771,34 +5999,78 @@
     <div class="modal-body">
       <input type="hidden" id="noteEditIdx">
       <div class="form-grid">
-        <div class="form-group co-field-hideable">
-          <label>Công ty *</label>
-          <select id="n_cong_ty" class="input" onchange="onNoteCoChange()"></select>
+        <div class="form-group co-field-hideable note-combo-field" id="n_wrap_cong_ty">
+          <label for="n_cong_ty">Công ty * (chọn hoặc nhập mới)</label>
+          <div class="tap-combo-wrap">
+            <input id="n_cong_ty" type="text" class="input" autocomplete="off" placeholder="Chọn hoặc gõ tên công ty mới..." onfocus="openNoteFieldDropdown('cong_ty', false)" onclick="openNoteFieldDropdown('cong_ty', false)" oninput="onNoteFieldInput('cong_ty', this.value)">
+            <span class="tap-combo-tools">
+              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa" onclick="clearNoteFieldInput(event, 'cong_ty')">×</button>
+              <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách" onclick="toggleNoteFieldDropdown(event, 'cong_ty')">▾</button>
+            </span>
+          </div>
+          <div id="n_dd_cong_ty" class="note-lot-dropdown"></div>
+        </div>
+        <div class="form-group note-combo-field" id="n_wrap_nong_truong">
+          <label for="n_nong_truong">Nông trường (chọn hoặc nhập mới)</label>
+          <div class="tap-combo-wrap">
+            <input id="n_nong_truong" type="text" class="input" autocomplete="off" placeholder="Chọn hoặc gõ nông trường..." onfocus="openNoteFieldDropdown('nong_truong', false)" onclick="openNoteFieldDropdown('nong_truong', false)" oninput="onNoteFieldInput('nong_truong', this.value)">
+            <span class="tap-combo-tools">
+              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa" onclick="clearNoteFieldInput(event, 'nong_truong')">×</button>
+              <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách" onclick="toggleNoteFieldDropdown(event, 'nong_truong')">▾</button>
+            </span>
+          </div>
+          <div id="n_dd_nong_truong" class="note-lot-dropdown"></div>
+        </div>
+        <div class="form-group note-combo-field" id="n_wrap_tuoi_cao">
+          <label for="n_tuoi_cao">Tuổi cạo (chọn hoặc nhập mới)</label>
+          <div class="tap-combo-wrap">
+            <input id="n_tuoi_cao" type="text" inputmode="numeric" class="input" autocomplete="off" placeholder="Chọn hoặc gõ tuổi cạo..." onfocus="openNoteFieldDropdown('tuoi_cao', false)" onclick="openNoteFieldDropdown('tuoi_cao', false)" oninput="onNoteFieldInput('tuoi_cao', this.value)">
+            <span class="tap-combo-tools">
+              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa" onclick="clearNoteFieldInput(event, 'tuoi_cao')">×</button>
+              <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách" onclick="toggleNoteFieldDropdown(event, 'tuoi_cao')">▾</button>
+            </span>
+          </div>
+          <div id="n_dd_tuoi_cao" class="note-lot-dropdown"></div>
+        </div>
+        <div class="form-group note-combo-field" id="n_wrap_giong">
+          <label for="n_giong">Giống (chọn hoặc nhập mới)</label>
+          <div class="tap-combo-wrap">
+            <input id="n_giong" type="text" class="input" autocomplete="off" placeholder="Chọn hoặc gõ tên giống..." onfocus="openNoteFieldDropdown('giong', false)" onclick="openNoteFieldDropdown('giong', false)" oninput="onNoteFieldInput('giong', this.value)">
+            <span class="tap-combo-tools">
+              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa" onclick="clearNoteFieldInput(event, 'giong')">×</button>
+              <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách" onclick="toggleNoteFieldDropdown(event, 'giong')">▾</button>
+            </span>
+          </div>
+          <div id="n_dd_giong" class="note-lot-dropdown"></div>
+        </div>
+        <div class="form-group full note-combo-field" id="n_lot_field_wrap">
+          <div class="note-lot-label-row">
+            <label for="n_ten_lo">Tên lô (chọn từ DS hoặc nhập mới)</label>
+            <span id="n_lot_count_tag" class="note-lot-count-pill" onclick="toggleNoteLotDropdown(event)" title="Bấm để mở danh sách lô thỏa điều kiện">0 lô thỏa ĐK</span>
+          </div>
+          <div class="tap-combo-wrap" id="n_lot_combo_wrap">
+            <input id="n_ten_lo" type="text" class="input" autocomplete="off" placeholder="Chạm để chọn lô hoặc gõ tên lô mới..." onfocus="openNoteLotDropdown(false)" onclick="openNoteLotDropdown(false)" oninput="onNoteLotInput(this.value)" onchange="onNoteLotPicked()">
+            <span class="tap-combo-tools">
+              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa tên lô" onclick="clearNoteLotInput(event)">×</button>
+              <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách lô" onclick="toggleNoteLotDropdown(event)">▾</button>
+            </span>
+          </div>
+          <div id="n_lot_dropdown" class="note-lot-dropdown"></div>
         </div>
         <div class="form-group">
-          <label>Nông trường</label>
-          <select id="n_nong_truong" class="input" onchange="onNoteNtChange()"></select>
-        </div>
-        <div class="form-group">
-          <label>Tuổi cạo</label>
-          <select id="n_tuoi_cao" class="input" onchange="onNoteTcChange()"></select>
-        </div>
-        <div class="form-group">
-          <label>Giống</label>
-          <select id="n_giong" class="input" onchange="onNoteGiongChange()"></select>
-        </div>
-        <div class="form-group">
-          <label>Tên lô (chọn hoặc gõ)</label>
-          <input id="n_ten_lo" class="input" list="noteLotList" onchange="onNoteLotPicked()" placeholder="Chọn hoặc nhập tên lô...">
-          <datalist id="noteLotList"></datalist>
-        </div>
-        <div class="form-group">
-          <label>Năng suất kg/ha (tự động điền nếu có)</label>
+          <label for="n_kg_ha">Năng suất kg/ha (tự động điền nếu có)</label>
           <input id="n_kg_ha" type="number" step="1" class="input">
         </div>
-        <div class="form-group">
-          <label>Tổ / Khu vực</label>
-          <input id="n_to_khu_vuc" class="input">
+        <div class="form-group note-combo-field" id="n_wrap_to_khu_vuc">
+          <label for="n_to_khu_vuc">Tổ / Khu vực (chọn hoặc nhập mới)</label>
+          <div class="tap-combo-wrap">
+            <input id="n_to_khu_vuc" type="text" class="input" autocomplete="off" placeholder="Chọn hoặc gõ tổ / khu vực..." onfocus="openNoteFieldDropdown('to_khu_vuc', false)" onclick="openNoteFieldDropdown('to_khu_vuc', false)" oninput="onNoteFieldInput('to_khu_vuc', this.value)">
+            <span class="tap-combo-tools">
+              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa" onclick="clearNoteFieldInput(event, 'to_khu_vuc')">×</button>
+              <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách" onclick="toggleNoteFieldDropdown(event, 'to_khu_vuc')">▾</button>
+            </span>
+          </div>
+          <div id="n_dd_to_khu_vuc" class="note-lot-dropdown"></div>
         </div>
         <div class="form-group">
           <label>Ngày tạo</label>
@@ -7695,6 +7967,7 @@ function switchView(viewId) {
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) {
   closeTapCombo();
+  if (typeof closeAllNoteDropdowns === 'function') closeAllNoteDropdowns();
   document.getElementById(id).classList.remove('open');
   if (id === 'modalPreview') {
     _expandedChartId = null;
@@ -14315,7 +14588,7 @@ function renderNotesTable() {
           </div>
           ${(n.giong || n.tuoi_cao) ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
             ${n.giong ? `<span class="tag tag-blue">${escHtml(n.giong)}</span>` : ''}
-            ${n.tuoi_cao ? `<span class="tag tag-purple">Tuổi ${n.tuoi_cao}</span>` : ''}
+            ${(n.tuoi_cao !== null && n.tuoi_cao !== undefined && n.tuoi_cao !== '') ? `<span class="tag tag-purple">${/^\d+(\.\d+)?$/.test(String(n.tuoi_cao)) ? `Tuổi ${escHtml(n.tuoi_cao)}` : escHtml(n.tuoi_cao)}</span>` : ''}
           </div>` : ''}
           <div class="m-note-body">${escHtml(n.ghi_chu || '(Không có nội dung)')}</div>
           ${locHtml}
@@ -14361,7 +14634,7 @@ function renderNotesTable() {
         <td class="col-cong-ty"><b>${escHtml(n.cong_ty)}</b></td>
         <td>${escHtml(n.nong_truong)}</td>
         <td>${escHtml(n.to_khu_vuc)}</td>
-        <td class="num">${n.tuoi_cao ?? ''}</td>
+        <td class="num">${escHtml(n.tuoi_cao ?? '')}</td>
         <td>${escHtml(n.giong)}</td>
         <td><b>${escHtml(n.ten_lo)}</b></td>
         <td class="num">${fmtNum(n.kg_ha, 0)}</td>
@@ -14395,6 +14668,20 @@ function openNoteForActiveTappingLot() {
   openNoteModal(null, _currentTappingCtx.lot);
 }
 
+const NOTE_FIELD_META = {
+  cong_ty: { inputId: 'n_cong_ty', ddId: 'n_dd_cong_ty', wrapId: 'n_wrap_cong_ty', label: 'Công ty', numeric: false },
+  nong_truong: { inputId: 'n_nong_truong', ddId: 'n_dd_nong_truong', wrapId: 'n_wrap_nong_truong', label: 'Nông trường', numeric: false },
+  tuoi_cao: { inputId: 'n_tuoi_cao', ddId: 'n_dd_tuoi_cao', wrapId: 'n_wrap_tuoi_cao', label: 'Tuổi cạo', numeric: true },
+  giong: { inputId: 'n_giong', ddId: 'n_dd_giong', wrapId: 'n_wrap_giong', label: 'Giống', numeric: false },
+  to_khu_vuc: { inputId: 'n_to_khu_vuc', ddId: 'n_dd_to_khu_vuc', wrapId: 'n_wrap_to_khu_vuc', label: 'Tổ / Khu vực', numeric: false }
+};
+
+let _noteFieldOptsCache = {};
+let _noteFieldFilterTyped = {};
+let _noteMatchingLots = [];
+let _noteLotDropdownLimit = 120;
+let _noteLotFilterByTyped = false;
+
 function openNoteModal(idx, presetLot = null) {
   const isEdit = idx !== null && idx >= 0 && state.notes[idx];
   document.getElementById('modalNoteTitle').textContent = isEdit
@@ -14411,14 +14698,11 @@ function openNoteModal(idx, presetLot = null) {
     kg_ha: presetLot.kg_ha ?? null
   } : {});
 
-  // Populate Công ty from lots + notes (auto-locked when 1-company user)
   const lockedCo = getLockedSingleCompany();
-  const cos = [...new Set([...state.lots.map(r=>r.cong_ty), ...state.notes.map(r=>r.cong_ty), lockedCo].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-  const coSel = document.getElementById('n_cong_ty');
-  coSel.innerHTML = '<option value="">-- Chọn công ty --</option>' + cos.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
-  coSel.value = lockedCo || n.cong_ty || '';
-  onNoteCoChange(n.nong_truong, n.tuoi_cao, n.giong);
-
+  document.getElementById('n_cong_ty').value = lockedCo || n.cong_ty || '';
+  document.getElementById('n_nong_truong').value = n.nong_truong || '';
+  document.getElementById('n_tuoi_cao').value = (n.tuoi_cao !== undefined && n.tuoi_cao !== null) ? String(n.tuoi_cao) : '';
+  document.getElementById('n_giong').value = n.giong || '';
   document.getElementById('n_ten_lo').value = n.ten_lo || '';
   document.getElementById('n_kg_ha').value = n.kg_ha ?? '';
   document.getElementById('n_to_khu_vuc').value = n.to_khu_vuc || '';
@@ -14428,64 +14712,488 @@ function openNoteModal(idx, presetLot = null) {
   const localIso = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   document.getElementById('n_ngay_tao').value = isNaN(d) ? '' : localIso;
 
+  refreshNoteMatchingLots();
   setNoteModalCoords(n.lat ?? null, n.lng ?? null, n.gps_acc ?? null, true);
   syncNoteLotCoordBtn();
+  closeAllNoteDropdowns();
   setEntityImagePreview('note', n.hinh_anh || '');
   openModal('modalNote');
 }
 
-function onNoteCoChange(presetNt, presetTc, presetGiong) {
-  const co = document.getElementById('n_cong_ty').value;
-  const nts = [...new Set(state.lots.filter(r => !co || r.cong_ty === co).map(r => r.nong_truong).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));
-  const sel = document.getElementById('n_nong_truong');
-  sel.innerHTML = '<option value="">-- Chọn nông trường --</option>' + nts.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
-  if (presetNt) sel.value = presetNt;
-  onNoteNtChange(presetTc, presetGiong);
+function getNoteModalFilterValues() {
+  return {
+    co: getLockedSingleCompany() || toStr(document.getElementById('n_cong_ty')?.value),
+    nt: toStr(document.getElementById('n_nong_truong')?.value),
+    tc: toStr(document.getElementById('n_tuoi_cao')?.value),
+    g: toStr(document.getElementById('n_giong')?.value),
+    tkv: toStr(document.getElementById('n_to_khu_vuc')?.value)
+  };
 }
 
-function onNoteNtChange(presetTc, presetGiong) {
-  const co = document.getElementById('n_cong_ty').value;
-  const nt = document.getElementById('n_nong_truong').value;
-  const tcs = [...new Set(state.lots.filter(r => (!co || r.cong_ty === co) && (!nt || r.nong_truong === nt)).map(r => r.tuoi_cao).filter(v=>v!==null))].sort((a,b)=>a-b);
-  const sel = document.getElementById('n_tuoi_cao');
-  sel.innerHTML = '<option value="">-- Chọn tuổi cạo --</option>' + tcs.map(v => `<option value="${v}">${v}</option>`).join('');
-  if (presetTc !== undefined && presetTc !== null) sel.value = String(presetTc);
-  onNoteTcChange(presetGiong);
+function getNoteFieldSuggestions(fieldKey) {
+  const f = getNoteModalFilterValues();
+  const lockedCo = getLockedSingleCompany();
+  const eq = (a, b) => !b || toStr(a).toLowerCase() === toStr(b).toLowerCase();
+  const dedupAdd = (map, rawVal) => {
+    const v = toStr(rawVal);
+    if (!v) return;
+    const k = v.toLowerCase();
+    if (!map.has(k)) map.set(k, v);
+  };
+
+  let usedFallbackAll = false;
+  const map = new Map();
+
+  if (fieldKey === 'cong_ty') {
+    if (lockedCo) {
+      dedupAdd(map, lockedCo);
+    } else {
+      state.lots.forEach(r => dedupAdd(map, r.cong_ty));
+      state.notes.forEach(r => dedupAdd(map, r.cong_ty));
+      state.contracts.forEach(r => dedupAdd(map, r.cong_ty));
+      state.yields.forEach(r => dedupAdd(map, r.cong_ty));
+    }
+  } else if (fieldKey === 'nong_truong') {
+    state.lots.forEach(r => { if (eq(r.cong_ty, f.co)) dedupAdd(map, r.nong_truong); });
+    state.notes.forEach(r => { if (eq(r.cong_ty, f.co)) dedupAdd(map, r.nong_truong); });
+  } else if (fieldKey === 'tuoi_cao') {
+    state.lots.forEach(r => {
+      if (eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt) && r.tuoi_cao !== null && r.tuoi_cao !== undefined) {
+        dedupAdd(map, String(r.tuoi_cao));
+      }
+    });
+    state.notes.forEach(r => {
+      if (eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt) && r.tuoi_cao !== null && r.tuoi_cao !== undefined && r.tuoi_cao !== '') {
+        dedupAdd(map, String(r.tuoi_cao));
+      }
+    });
+  } else if (fieldKey === 'giong') {
+    state.lots.forEach(r => {
+      if (eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt) && eq(r.tuoi_cao, f.tc)) dedupAdd(map, r.giong);
+    });
+    state.notes.forEach(r => {
+      if (eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt) && eq(r.tuoi_cao, f.tc)) dedupAdd(map, r.giong);
+    });
+    if (map.size === 0) {
+      // Fallback to all known rubber clones when typing a brand-new Công ty / Nông trường
+      usedFallbackAll = true;
+      state.lots.forEach(r => dedupAdd(map, r.giong));
+      state.yields.forEach(r => dedupAdd(map, r.giong));
+      state.notes.forEach(r => dedupAdd(map, r.giong));
+    }
+  } else if (fieldKey === 'to_khu_vuc') {
+    state.lots.forEach(r => {
+      if (eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt)) dedupAdd(map, r.to_khu_vuc);
+    });
+    state.notes.forEach(r => {
+      if (eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt)) dedupAdd(map, r.to_khu_vuc);
+    });
+  }
+
+  const list = Array.from(map.values());
+  if (NOTE_FIELD_META[fieldKey]?.numeric) {
+    list.sort((a, b) => {
+      const na = toNum(a), nb = toNum(b);
+      if (na !== null && nb !== null) return na - nb;
+      if (na !== null) return -1;
+      if (nb !== null) return 1;
+      return a.localeCompare(b, 'vi', { numeric: true });
+    });
+  } else {
+    list.sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
+  }
+  return { list, usedFallbackAll };
 }
 
-function onNoteTcChange(presetGiong) {
-  const co = document.getElementById('n_cong_ty').value;
-  const nt = document.getElementById('n_nong_truong').value;
-  const tc = document.getElementById('n_tuoi_cao').value;
-  const gs = [...new Set(state.lots.filter(r => (!co || r.cong_ty === co) && (!nt || r.nong_truong === nt) && (!tc || String(r.tuoi_cao) === tc)).map(r => r.giong).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
-  const sel = document.getElementById('n_giong');
-  sel.innerHTML = '<option value="">-- Chọn giống --</option>' + gs.map(v => `<option value="${escHtml(v)}">${escHtml(v)}</option>`).join('');
-  if (presetGiong) sel.value = presetGiong;
-  onNoteGiongChange();
+function closeAllNoteDropdowns(exceptId = '') {
+  Object.values(NOTE_FIELD_META).forEach(m => {
+    if (m.ddId !== exceptId) {
+      document.getElementById(m.ddId)?.classList.remove('open');
+    }
+  });
+  if (exceptId !== 'n_lot_dropdown') {
+    document.getElementById('n_lot_dropdown')?.classList.remove('open');
+  }
 }
 
-function onNoteGiongChange() {
-  const co = document.getElementById('n_cong_ty').value;
-  const nt = document.getElementById('n_nong_truong').value;
-  const tc = document.getElementById('n_tuoi_cao').value;
-  const g = document.getElementById('n_giong').value;
-  const lots = state.lots.filter(r => (!co || r.cong_ty === co) && (!nt || r.nong_truong === nt) && (!tc || String(r.tuoi_cao) === tc) && (!g || r.giong === g));
-  document.getElementById('noteLotList').innerHTML = lots.slice(0, 300).map(r => `<option value="${escHtml(r.ten_lo)}">`).join('');
+function closeNoteFieldDropdown(fieldKey) {
+  const m = NOTE_FIELD_META[fieldKey];
+  if (m) document.getElementById(m.ddId)?.classList.remove('open');
+}
+
+function openNoteFieldDropdown(fieldKey, filterByTyped = false) {
+  const m = NOTE_FIELD_META[fieldKey];
+  if (!m) return;
+  closeAllNoteDropdowns(m.ddId);
+  _noteFieldFilterTyped[fieldKey] = !!filterByTyped;
+  const dd = document.getElementById(m.ddId);
+  if (!dd) return;
+  dd.classList.add('open');
+  renderNoteFieldDropdown(fieldKey);
+  setTimeout(() => {
+    document.getElementById(m.wrapId)?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  }, 40);
+}
+
+function toggleNoteFieldDropdown(ev, fieldKey) {
+  if (ev) ev.stopPropagation();
+  const m = NOTE_FIELD_META[fieldKey];
+  if (!m) return;
+  const dd = document.getElementById(m.ddId);
+  if (!dd) return;
+  if (dd.classList.contains('open')) {
+    closeNoteFieldDropdown(fieldKey);
+  } else {
+    openNoteFieldDropdown(fieldKey, false);
+  }
+}
+
+function clearNoteFieldInput(ev, fieldKey) {
+  if (ev) ev.stopPropagation();
+  const m = NOTE_FIELD_META[fieldKey];
+  if (!m) return;
+  const inp = document.getElementById(m.inputId);
+  if (inp) inp.value = '';
+  refreshNoteMatchingLots();
+  syncNoteLotCoordBtn();
+  openNoteFieldDropdown(fieldKey, false);
+}
+
+function onNoteFieldInput(fieldKey, val) {
+  const m = NOTE_FIELD_META[fieldKey];
+  if (!m) return;
+  const q = toStr(val);
+  _noteFieldFilterTyped[fieldKey] = q.length > 0;
+  closeAllNoteDropdowns(m.ddId);
+  const dd = document.getElementById(m.ddId);
+  if (dd) {
+    dd.classList.add('open');
+    renderNoteFieldDropdown(fieldKey);
+  }
+  refreshNoteMatchingLots();
+  syncNoteLotCoordBtn();
+}
+
+function renderNoteFieldDropdown(fieldKey) {
+  const m = NOTE_FIELD_META[fieldKey];
+  if (!m) return;
+  const dd = document.getElementById(m.ddId);
+  const inp = document.getElementById(m.inputId);
+  if (!dd || !inp) return;
+
+  const curVal = toStr(inp.value);
+  const { list: allOpts, usedFallbackAll } = getNoteFieldSuggestions(fieldKey);
+  let filtered = allOpts;
+  if (_noteFieldFilterTyped[fieldKey] && curVal) {
+    const qRaw = curVal.toLowerCase();
+    const qNorm = normKey(curVal);
+    filtered = allOpts.filter(v => v.toLowerCase().includes(qRaw) || normKey(v).includes(qNorm));
+  }
+  _noteFieldOptsCache[fieldKey] = filtered;
+
+  const exactExists = !!curVal && allOpts.some(v => v.toLowerCase() === curVal.toLowerCase());
+  const addNewHtml = (curVal && !exactExists)
+    ? `<button type="button" class="note-dd-add-btn" onclick="confirmNewNoteFieldValue('${fieldKey}')">
+        <span class="add-ico">+</span>
+        <span>Thêm ${escHtml(m.label)} mới: "${escHtml(curVal)}"</span>
+      </button>`
+    : '';
+
+  const headHtml = `<div class="note-lot-dd-head">
+    <span>Chọn ${escHtml(m.label)} (${fmtNum(filtered.length)})</span>
+    <button type="button" class="note-lot-dd-close" onclick="closeNoteFieldDropdown('${fieldKey}')">Đóng</button>
+  </div>`;
+
+  const subnoteHtml = usedFallbackAll && filtered.length
+    ? `<div class="note-dd-subnote">Gợi ý ${escHtml(m.label.toLowerCase())} hiện có trong hệ thống (hoặc gõ tên mới)</div>`
+    : '';
+
+  const bodyHtml = filtered.length
+    ? `<div class="note-lot-dd-list">${filtered.slice(0, 150).map((val, idx) => {
+        const isSel = curVal && val.toLowerCase() === curVal.toLowerCase();
+        const disp = (fieldKey === 'tuoi_cao' && /^\d+(\.\d+)?$/.test(val)) ? `Tuổi ${val}` : val;
+        return `<button type="button" class="note-lot-dd-item ${isSel ? 'selected' : ''}" onclick="pickNoteFieldOption('${fieldKey}', ${idx})">
+          <div class="note-lot-dd-name">${escHtml(disp)}</div>
+          <div class="note-lot-dd-right">${isSel ? '✓' : 'Chọn ›'}</div>
+        </button>`;
+      }).join('')}</div>`
+    : (!addNewHtml
+        ? `<div class="note-lot-dd-empty">Chưa có sẵn trong danh sách — hãy gõ tên ${escHtml(m.label.toLowerCase())} mới vào ô trên.</div>`
+        : '');
+
+  dd.innerHTML = headHtml + addNewHtml + subnoteHtml + bodyHtml;
+}
+
+function pickNoteFieldOption(fieldKey, idx) {
+  const m = NOTE_FIELD_META[fieldKey];
+  const opts = _noteFieldOptsCache[fieldKey] || [];
+  if (!m || idx < 0 || idx >= opts.length) return;
+  const val = opts[idx];
+  const inp = document.getElementById(m.inputId);
+  const prevVal = inp ? toStr(inp.value) : '';
+  if (inp) inp.value = val;
+
+  // When switching to a different Công ty, clear stale lot/sub-selections that belong to the old company
+  if (fieldKey === 'cong_ty' && prevVal.toLowerCase() !== val.toLowerCase()) {
+    const keepNt = getNoteFieldSuggestions('nong_truong').list;
+    const ntEl = document.getElementById('n_nong_truong');
+    if (ntEl && ntEl.value && !keepNt.some(x => x.toLowerCase() === toStr(ntEl.value).toLowerCase())) {
+      ntEl.value = '';
+    }
+    const loEl = document.getElementById('n_ten_lo');
+    if (loEl && loEl.value) {
+      const stillMatch = state.lots.some(r => toStr(r.cong_ty).toLowerCase() === val.toLowerCase() && r.ten_lo === toStr(loEl.value));
+      if (!stillMatch) loEl.value = '';
+    }
+  }
+
+  refreshNoteMatchingLots();
+  syncNoteLotCoordBtn();
+  closeNoteFieldDropdown(fieldKey);
+}
+
+function confirmNewNoteFieldValue(fieldKey) {
+  const m = NOTE_FIELD_META[fieldKey];
+  if (!m) return;
+  const inp = document.getElementById(m.inputId);
+  const val = toStr(inp?.value);
+  if (inp) inp.value = val;
+  refreshNoteMatchingLots();
+  syncNoteLotCoordBtn();
+  closeNoteFieldDropdown(fieldKey);
+  if (val) showToast(`Đã chọn ${m.label} mới: "${val}"`, 'info');
+}
+
+function refreshNoteMatchingLots() {
+  const f = getNoteModalFilterValues();
+  const eq = (a, b) => !b || toStr(a).toLowerCase() === toStr(b).toLowerCase();
+  const fromLots = state.lots
+    .filter(r =>
+      eq(r.cong_ty, f.co) &&
+      eq(r.nong_truong, f.nt) &&
+      eq(r.tuoi_cao, f.tc) &&
+      eq(r.giong, f.g)
+    )
+    .map(r => ({ ...r, _fromNote: false }));
+
+  // Also include previously typed custom lots from state.notes matching the same Công ty / Nông trường
+  const existingNames = new Set(fromLots.map(r => toStr(r.ten_lo).toLowerCase()).filter(Boolean));
+  const fromNotes = [];
+  state.notes.forEach(n => {
+    const loName = toStr(n.ten_lo);
+    if (!loName) return;
+    if (!eq(n.cong_ty, f.co) || !eq(n.nong_truong, f.nt) || !eq(n.tuoi_cao, f.tc) || !eq(n.giong, f.g)) return;
+    const key = loName.toLowerCase();
+    if (!existingNames.has(key)) {
+      existingNames.add(key);
+      fromNotes.push({
+        cong_ty: n.cong_ty,
+        nong_truong: n.nong_truong,
+        to_khu_vuc: n.to_khu_vuc,
+        tuoi_cao: n.tuoi_cao,
+        giong: n.giong,
+        ten_lo: loName,
+        kg_ha: n.kg_ha,
+        dien_tich: null,
+        lat: n.lat ?? null,
+        lng: n.lng ?? null,
+        _fromNote: true
+      });
+    }
+  });
+
+  _noteMatchingLots = [...fromLots, ...fromNotes]
+    .sort((a, b) => toStr(a.ten_lo).localeCompare(toStr(b.ten_lo), 'vi', { numeric: true }));
+
+  const tagEl = document.getElementById('n_lot_count_tag');
+  if (tagEl) {
+    const cnt = _noteMatchingLots.length;
+    tagEl.textContent = cnt > 0 ? `${fmtNum(cnt)} lô thỏa ĐK ▾` : 'Nhập tên lô mới';
+    tagEl.classList.toggle('is-empty', cnt === 0);
+  }
+}
+
+function openNoteLotDropdown(filterByTyped = false) {
+  closeAllNoteDropdowns('n_lot_dropdown');
+  refreshNoteMatchingLots();
+  _noteLotFilterByTyped = !!filterByTyped;
+  _noteLotDropdownLimit = 120;
+  const dd = document.getElementById('n_lot_dropdown');
+  if (!dd) return;
+  dd.classList.add('open');
+  renderNoteLotDropdown();
+  setTimeout(() => {
+    const fieldWrap = document.getElementById('n_lot_field_wrap');
+    if (fieldWrap && fieldWrap.scrollIntoView) {
+      fieldWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, 40);
+}
+
+function closeNoteLotDropdown() {
+  const dd = document.getElementById('n_lot_dropdown');
+  if (dd) dd.classList.remove('open');
+}
+
+function toggleNoteLotDropdown(ev) {
+  if (ev) ev.stopPropagation();
+  const dd = document.getElementById('n_lot_dropdown');
+  if (!dd) return;
+  if (dd.classList.contains('open')) {
+    closeNoteLotDropdown();
+  } else {
+    openNoteLotDropdown(false);
+  }
+}
+
+function clearNoteLotInput(ev) {
+  if (ev) ev.stopPropagation();
+  const inp = document.getElementById('n_ten_lo');
+  if (inp) inp.value = '';
+  syncNoteLotCoordBtn();
+  openNoteLotDropdown(false);
+}
+
+function onNoteLotInput(val) {
+  const q = toStr(val);
+  _noteLotFilterByTyped = q.length > 0;
+  _noteLotDropdownLimit = 120;
+  closeAllNoteDropdowns('n_lot_dropdown');
+  const dd = document.getElementById('n_lot_dropdown');
+  if (dd) {
+    dd.classList.add('open');
+    renderNoteLotDropdown();
+  }
+  onNoteLotPicked();
+}
+
+function confirmNewNoteLotValue() {
+  const inp = document.getElementById('n_ten_lo');
+  const val = toStr(inp?.value);
+  if (inp) inp.value = val;
+  syncNoteLotCoordBtn();
+  closeNoteLotDropdown();
+  if (val) showToast(`Đã dùng tên lô mới: "${val}"`, 'info');
+}
+
+function loadMoreNoteLotDropdown() {
+  _noteLotDropdownLimit += 120;
+  renderNoteLotDropdown();
+}
+
+function renderNoteLotDropdown() {
+  const dd = document.getElementById('n_lot_dropdown');
+  if (!dd) return;
+  const curVal = toStr(document.getElementById('n_ten_lo')?.value);
+  const ntSelected = !!toStr(document.getElementById('n_nong_truong')?.value);
+  const tcSelected = !!toStr(document.getElementById('n_tuoi_cao')?.value);
+  const gSelected = !!toStr(document.getElementById('n_giong')?.value);
+
+  let items = _noteMatchingLots.map((lot, idx) => ({ lot, idx }));
+  if (_noteLotFilterByTyped && curVal) {
+    const q = normKey(curVal);
+    const qRaw = curVal.toLowerCase();
+    items = items.filter(({ lot }) => {
+      const hayRaw = `${lot.ten_lo} ${lot.to_khu_vuc} ${lot.nong_truong}`.toLowerCase();
+      return hayRaw.includes(qRaw) || normKey(lot.ten_lo).includes(q);
+    });
+  }
+
+  const exactExists = !!curVal && _noteMatchingLots.some(r => toStr(r.ten_lo).toLowerCase() === curVal.toLowerCase());
+  const addNewHtml = (curVal && !exactExists)
+    ? `<button type="button" class="note-dd-add-btn" onclick="confirmNewNoteLotValue()">
+        <span class="add-ico">+</span>
+        <span>Thêm tên lô mới: "${escHtml(curVal)}"</span>
+      </button>`
+    : '';
+
+  const headHtml = `<div class="note-lot-dd-head">
+    <span>Danh sách lô thỏa điều kiện (${fmtNum(items.length)})</span>
+    <button type="button" class="note-lot-dd-close" onclick="closeNoteLotDropdown()">Đóng</button>
+  </div>`;
+
+  if (!items.length) {
+    const emptyMsg = addNewHtml
+      ? ''
+      : `<div class="note-lot-dd-empty">Chưa có lô nào trong danh sách — hãy gõ tên lô mới vào ô trên.</div>`;
+    dd.innerHTML = headHtml + addNewHtml + emptyMsg;
+    return;
+  }
+
+  const shown = items.slice(0, _noteLotDropdownLimit);
+  const rowsHtml = shown.map(({ lot, idx }) => {
+    const isSel = curVal && toStr(lot.ten_lo).toLowerCase() === curVal.toLowerCase();
+    const metaParts = [];
+    if (lot._fromNote) metaParts.push('Từ ghi chú cũ');
+    if (!ntSelected && lot.nong_truong) metaParts.push(lot.nong_truong);
+    if (lot.to_khu_vuc) metaParts.push(`Tổ ${lot.to_khu_vuc}`);
+    if (!tcSelected && lot.tuoi_cao !== null && lot.tuoi_cao !== undefined && lot.tuoi_cao !== '') {
+      metaParts.push(/^\d+(\.\d+)?$/.test(String(lot.tuoi_cao)) ? `Tuổi ${lot.tuoi_cao}` : String(lot.tuoi_cao));
+    }
+    if (!gSelected && lot.giong) metaParts.push(lot.giong);
+    if (lot.dien_tich !== null && lot.dien_tich !== undefined) metaParts.push(`${fmtNum(lot.dien_tich, 2)} ha`);
+    if (lot.kg_ha !== null && lot.kg_ha !== undefined) metaParts.push(`${fmtNum(lot.kg_ha, 0)} kg/ha`);
+    const gpsMark = hasLotCoords(lot) ? '<span title="Có tọa độ GPS" style="font-size:12px;">📍</span>' : '';
+    return `<button type="button" class="note-lot-dd-item ${isSel ? 'selected' : ''}" onclick="pickNoteLotFromList(${idx})">
+      <div style="min-width:0; flex:1;">
+        <div class="note-lot-dd-name">${escHtml(lot.ten_lo || '(Không tên)')} ${gpsMark}</div>
+        ${metaParts.length ? `<div class="note-lot-dd-meta">${escHtml(metaParts.join(' • '))}</div>` : ''}
+      </div>
+      <div class="note-lot-dd-right">${isSel ? '✓ Đã chọn' : 'Chọn ›'}</div>
+    </button>`;
+  }).join('');
+
+  const moreHtml = items.length > shown.length
+    ? `<button type="button" class="note-lot-dd-more" onclick="loadMoreNoteLotDropdown()">Hiện thêm ${fmtNum(items.length - shown.length)} lô còn lại...</button>`
+    : '';
+
+  dd.innerHTML = headHtml + addNewHtml + `<div class="note-lot-dd-list">${rowsHtml}</div>` + moreHtml;
+}
+
+function pickNoteLotFromList(idx) {
+  const lot = _noteMatchingLots[idx];
+  if (!lot) return;
+  document.getElementById('n_ten_lo').value = lot.ten_lo || '';
+  if (lot.kg_ha !== null && lot.kg_ha !== undefined) document.getElementById('n_kg_ha').value = lot.kg_ha;
+  if (lot.to_khu_vuc) document.getElementById('n_to_khu_vuc').value = lot.to_khu_vuc;
+  if (lot.cong_ty && !getLockedSingleCompany() && !toStr(document.getElementById('n_cong_ty').value)) {
+    document.getElementById('n_cong_ty').value = lot.cong_ty;
+  }
+  if (lot.nong_truong && !toStr(document.getElementById('n_nong_truong').value)) {
+    document.getElementById('n_nong_truong').value = lot.nong_truong;
+  }
+  if (lot.tuoi_cao !== null && lot.tuoi_cao !== undefined && lot.tuoi_cao !== '' && !toStr(document.getElementById('n_tuoi_cao').value)) {
+    document.getElementById('n_tuoi_cao').value = String(lot.tuoi_cao);
+  }
+  if (lot.giong && !toStr(document.getElementById('n_giong').value)) {
+    document.getElementById('n_giong').value = lot.giong;
+  }
+  syncNoteLotCoordBtn();
+  closeNoteLotDropdown();
 }
 
 function onNoteLotPicked() {
-  const co = document.getElementById('n_cong_ty').value;
-  const nt = document.getElementById('n_nong_truong').value;
-  const lo = toStr(document.getElementById('n_ten_lo').value);
-  const found = state.lots.find(r => r.cong_ty === co && (!nt || r.nong_truong === nt) && r.ten_lo === lo);
+  const f = getNoteModalFilterValues();
+  const eq = (a, b) => !b || toStr(a).toLowerCase() === toStr(b).toLowerCase();
+  const lo = toStr(document.getElementById('n_ten_lo')?.value);
+  const found =
+    state.lots.find(r => eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt) && eq(r.tuoi_cao, f.tc) && eq(r.giong, f.g) && toStr(r.ten_lo).toLowerCase() === lo.toLowerCase()) ||
+    state.lots.find(r => eq(r.cong_ty, f.co) && eq(r.nong_truong, f.nt) && toStr(r.ten_lo).toLowerCase() === lo.toLowerCase());
   if (found) {
     if (found.kg_ha !== null) document.getElementById('n_kg_ha').value = found.kg_ha;
     if (found.to_khu_vuc) document.getElementById('n_to_khu_vuc').value = found.to_khu_vuc;
-    if (found.tuoi_cao !== null && !document.getElementById('n_tuoi_cao').value) document.getElementById('n_tuoi_cao').value = found.tuoi_cao;
-    if (found.giong && !document.getElementById('n_giong').value) document.getElementById('n_giong').value = found.giong;
+    if (found.tuoi_cao !== null && !toStr(document.getElementById('n_tuoi_cao').value)) document.getElementById('n_tuoi_cao').value = String(found.tuoi_cao);
+    if (found.giong && !toStr(document.getElementById('n_giong').value)) document.getElementById('n_giong').value = found.giong;
   }
   syncNoteLotCoordBtn();
 }
+
+document.addEventListener('mousedown', ev => {
+  const modal = document.getElementById('modalNote');
+  if (!modal || !modal.classList.contains('open')) return;
+  if (ev.target.closest && ev.target.closest('.note-combo-field')) return;
+  closeAllNoteDropdowns();
+});
 
 /* ---------- UNIFIED CAMERA CAPTURE + GALLERY IMAGE ENGINE ---------- */
 let _liveCamStream = null;
@@ -14636,7 +15344,7 @@ async function saveNoteForm() {
   const lockedCo = getLockedSingleCompany();
   const co = lockedCo || toStr(document.getElementById('n_cong_ty').value);
   const txt = toStr(document.getElementById('n_ghi_chu').value);
-  if (!co) { showToast('Vui lòng chọn Công ty.', 'error'); return; }
+  if (!co) { showToast('Vui lòng chọn hoặc nhập tên Công ty.', 'error'); return; }
 
   const idx = Number(document.getElementById('noteEditIdx').value);
   const dtVal = document.getElementById('n_ngay_tao').value;
@@ -14655,7 +15363,7 @@ async function saveNoteForm() {
     cong_ty: co,
     nong_truong: toStr(document.getElementById('n_nong_truong').value),
     to_khu_vuc: toStr(document.getElementById('n_to_khu_vuc').value),
-    tuoi_cao: toNum(document.getElementById('n_tuoi_cao').value),
+    tuoi_cao: (() => { const raw = toStr(document.getElementById('n_tuoi_cao').value); const n = toNum(raw); return n !== null ? n : (raw || null); })(),
     giong: toStr(document.getElementById('n_giong').value),
     ten_lo: toStr(document.getElementById('n_ten_lo').value),
     kg_ha: toNum(document.getElementById('n_kg_ha').value),
