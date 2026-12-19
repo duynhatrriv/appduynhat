@@ -4926,6 +4926,53 @@
     background: rgba(16, 185, 129, 0.28);
   }
 
+
+  /* =====================================================================
+     v56: AUTO-HIDE ALREADY-USED TAPPING PANELS IN YEAR EDITOR DROPDOWN
+     ===================================================================== */
+  .tap-combo-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .tap-combo-foot-btn {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .tap-combo-foot-btn:hover {
+    background: rgba(26, 115, 232, 0.1);
+  }
+  .tap-combo-item.is-used {
+    opacity: 0.62;
+  }
+  .tap-combo-used-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: #b45309;
+    white-space: nowrap;
+  }
+  body.dark-mode .tap-combo-used-tag {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -6507,6 +6554,7 @@
 <div id="tapComboPortal" class="tap-combo-portal" onmousedown="event.preventDefault()">
   <div id="tapComboTabs" class="tap-combo-tabs"></div>
   <div id="tapComboList" class="tap-combo-list"></div>
+  <div id="tapComboFoot" class="tap-combo-foot" style="display:none;"></div>
 </div>
 
 
@@ -8013,12 +8061,70 @@ const _tapCombo = {
   group: 'all',
   query: '',
   filterActive: false,
+  showUsed: false,
   kbIdx: -1,
   items: []
 };
 
 function getTapComboSource(kind) {
   return kind === 'phu' ? (state.bangPhu || []) : (state.bangChinh || []);
+}
+
+function getTapComboMatchKeys(rawVal) {
+  const clean = toStr(rawVal).replace(/\s+/g, ' ').trim().toUpperCase();
+  if (!clean) return [];
+  const keys = new Set([clean]);
+  if (typeof parseTappingNotation === 'function') {
+    const parts = parseTappingNotation(clean, '', false);
+    parts.forEach(p => {
+      if (!p) return;
+      const tierStr = (p.tier !== null && p.tier !== undefined) ? String(p.tier) : '';
+      if (p.baseType === 'BO' || p.baseType === 'BI') {
+        keys.add(`PANEL:${p.panel}.${tierStr}`);
+      } else if (p.baseType === 'HO') {
+        keys.add(`HO:${p.cutLen || ''}|${p.panel}.${tierStr}`);
+      }
+    });
+  }
+  return Array.from(keys);
+}
+
+function getTapComboUsedKeys(inputEl) {
+  const used = new Set();
+  if (!inputEl) return used;
+  const editorRoot = inputEl.closest ? inputEl.closest('#tappingEditorRows, #lotModalYearRows') : null;
+  if (editorRoot) {
+    editorRoot.querySelectorAll('.tap-ed-chinh, .tap-ed-phu').forEach(el => {
+      if (el === inputEl) return;
+      const val = toStr(el.value);
+      if (!val) return;
+      getTapComboMatchKeys(val).forEach(k => used.add(k));
+    });
+    return used;
+  }
+  // In single-year batch modal, prevent picking the exact same panel in both Chính & Phụ
+  if (inputEl.id === 'btChinh' || inputEl.id === 'btPhu') {
+    const otherEl = document.getElementById(inputEl.id === 'btChinh' ? 'btPhu' : 'btChinh');
+    const val = toStr(otherEl?.value);
+    if (val) getTapComboMatchKeys(val).forEach(k => used.add(k));
+  }
+  return used;
+}
+
+function isTapOptionUsed(optVal, usedKeys) {
+  if (!usedKeys || !usedKeys.size) return false;
+  const keys = getTapComboMatchKeys(optVal);
+  for (let i = 0; i < keys.length; i++) {
+    if (usedKeys.has(keys[i])) return true;
+  }
+  return false;
+}
+
+function toggleTapComboShowUsed() {
+  _tapCombo.showUsed = !_tapCombo.showUsed;
+  _tapCombo.kbIdx = -1;
+  renderTapComboPortal();
+  positionTapComboPortal();
 }
 
 function openTapCombo(inputEl) {
@@ -8030,7 +8136,8 @@ function openTapCombo(inputEl) {
   if (!isSameInput) {
     _tapCombo.group = 'all';
     _tapCombo.query = '';
-    _tapCombo.filterActive = false; // Always show FULL list on click/focus even when input already has text!
+    _tapCombo.filterActive = false; // Always show FULL available list on click/focus even when input already has text!
+    _tapCombo.showUsed = false;
     _tapCombo.kbIdx = -1;
   }
   renderTapComboPortal();
@@ -8100,6 +8207,7 @@ function setTapComboGroup(groupId) {
 function renderTapComboPortal() {
   const tabsEl = document.getElementById('tapComboTabs');
   const listEl = document.getElementById('tapComboList');
+  const footEl = document.getElementById('tapComboFoot');
   if (!tabsEl || !listEl || !_tapCombo.input) return;
 
   const groups = TAP_COMBO_GROUPS[_tapCombo.kind] || TAP_COMBO_GROUPS.chinh;
@@ -8108,6 +8216,10 @@ function renderTapComboPortal() {
   ).join('');
 
   const curVal = toStr(_tapCombo.input.value);
+  const curClean = curVal.replace(/\s+/g, ' ').trim().toUpperCase();
+  const curKeys = new Set(getTapComboMatchKeys(curVal));
+  const usedKeys = getTapComboUsedKeys(_tapCombo.input);
+
   const src = getTapComboSource(_tapCombo.kind);
   const activeGrp = groups.find(g => g.id === _tapCombo.group) || groups[0];
   let list = src.filter(v => activeGrp.test(v));
@@ -8116,19 +8228,53 @@ function renderTapComboPortal() {
     const q = _tapCombo.query.toLowerCase();
     list = list.filter(v => v.toLowerCase().includes(q));
   }
+
+  const usedInListCount = list.filter(v => isTapOptionUsed(v, usedKeys)).length;
+  if (!_tapCombo.showUsed && usedInListCount > 0) {
+    list = list.filter(v => !isTapOptionUsed(v, usedKeys));
+  }
+
   _tapCombo.items = list;
 
+  if (footEl) {
+    if (usedInListCount > 0) {
+      footEl.style.display = 'flex';
+      footEl.innerHTML = _tapCombo.showUsed
+        ? `<span>Đang hiện cả ${usedInListCount} bảng đã có ở năm khác</span><button type="button" class="tap-combo-foot-btn" onclick="toggleTapComboShowUsed()">Ẩn bảng đã có</button>`
+        : `<span>Đã ẩn ${usedInListCount} bảng đã có ở các năm khác</span><button type="button" class="tap-combo-foot-btn" onclick="toggleTapComboShowUsed()">Hiện tất cả</button>`;
+    } else {
+      footEl.style.display = 'none';
+      footEl.innerHTML = '';
+    }
+  }
+
   if (!list.length) {
-    listEl.innerHTML = `<div class="tap-combo-empty">Không khớp trong danh sách — bạn vẫn có thể giữ nguyên giá trị tự nhập.</div>`;
+    const msg = usedInListCount > 0 && !_tapCombo.showUsed
+      ? `Tất cả ${usedInListCount} bảng cạo trong nhóm này đã xuất hiện ở các năm khác.`
+      : 'Không khớp trong danh sách — bạn vẫn có thể giữ nguyên giá trị tự nhập.';
+    listEl.innerHTML = `<div class="tap-combo-empty">${msg}</div>`;
     return;
   }
 
+  const hasExactSel = curVal && list.some(v => v.replace(/\s+/g, ' ').trim().toUpperCase() === curClean);
+
   listEl.innerHTML = list.map((val, idx) => {
-    const isSel = curVal && curVal.toLowerCase() === val.toLowerCase();
+    const valClean = val.replace(/\s+/g, ' ').trim().toUpperCase();
+    const isUsed = isTapOptionUsed(val, usedKeys);
+    let isSel = false;
+    if (curVal) {
+      if (hasExactSel) {
+        isSel = (valClean === curClean);
+      } else {
+        // Match shorthand like "BO-2.3" against "S/2 BO-2.3"
+        const vKeys = getTapComboMatchKeys(val);
+        isSel = vKeys.some(k => curKeys.has(k)) && (!/S\/3/i.test(val) || /S\/3/i.test(curVal));
+      }
+    }
     const isKb = idx === _tapCombo.kbIdx;
-    return `<div class="tap-combo-item ${isSel ? 'selected' : ''} ${isKb ? 'kb-active' : ''}" data-idx="${idx}" onclick="pickTapComboValue(${idx})">
+    return `<div class="tap-combo-item ${isSel ? 'selected' : ''} ${isKb ? 'kb-active' : ''} ${isUsed ? 'is-used' : ''}" data-idx="${idx}" onclick="pickTapComboValue(${idx})">
       <span>${escHtml(val)}</span>
-      ${isSel ? '<span style="font-size:12px;">✓</span>' : ''}
+      ${isSel ? '<span style="font-size:12px;">✓</span>' : (isUsed ? '<span class="tap-combo-used-tag">Đã có</span>' : '')}
     </div>`;
   }).join('');
 }
@@ -8159,16 +8305,18 @@ function positionTapComboPortal() {
   const spaceBelow = vh - rect.bottom - 10;
   const spaceAbove = rect.top - 10;
   const estHeight = 290;
+  const footEl = document.getElementById('tapComboFoot');
+  const chromeH = (footEl && footEl.style.display !== 'none') ? 80 : 46;
   if (spaceBelow >= 210 || spaceBelow >= spaceAbove) {
     portal.style.top = `${rect.bottom + 4}px`;
     portal.style.bottom = 'auto';
     const listEl = document.getElementById('tapComboList');
-    if (listEl) listEl.style.maxHeight = `${Math.min(245, Math.max(120, spaceBelow - 46))}px`;
+    if (listEl) listEl.style.maxHeight = `${Math.min(245, Math.max(120, spaceBelow - chromeH))}px`;
   } else {
     portal.style.top = 'auto';
     portal.style.bottom = `${vh - rect.top + 4}px`;
     const listEl = document.getElementById('tapComboList');
-    if (listEl) listEl.style.maxHeight = `${Math.min(245, Math.max(120, spaceAbove - 46))}px`;
+    if (listEl) listEl.style.maxHeight = `${Math.min(245, Math.max(120, spaceAbove - chromeH))}px`;
   }
 }
 
