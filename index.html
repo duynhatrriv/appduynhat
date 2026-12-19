@@ -4394,6 +4394,117 @@
     }
   }
 
+
+  /* =====================================================================
+     v52: REFINED "BỎ NĂM" BUTTON & CLEAN MOBILE YEAR CARD HEADER
+     ===================================================================== */
+  .tapping-year-row {
+    grid-template-columns: 84px 1fr 1fr 36px;
+  }
+  .tapping-year-head {
+    grid-template-columns: 84px 1fr 1fr 36px;
+  }
+  .btn-tap-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+  }
+  .btn-tap-remove svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  .btn-tap-remove .tap-rem-lbl {
+    display: none;
+  }
+  .btn-tap-remove:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+  }
+  .btn-tap-remove:active {
+    transform: scale(0.95);
+  }
+  body.dark-mode .btn-tap-remove {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.42);
+    color: #fda4af;
+  }
+  body.dark-mode .btn-tap-remove:hover {
+    background: #e11d48;
+    border-color: #e11d48;
+    color: #ffffff;
+  }
+
+  @media (max-width: 680px) {
+    .tapping-year-row,
+    .tapping-year-row.tap-row-inferred,
+    .tapping-year-row.tap-row-new {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      margin-bottom: 9px;
+      align-items: center;
+    }
+    .tapping-year-row .tap-year-cell {
+      grid-column: 1;
+      grid-row: 1;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+    .tapping-year-row .tap-ed-year {
+      width: 82px;
+      flex-shrink: 0;
+      text-align: center;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 9px;
+    }
+    .tapping-year-row .tap-src-badge {
+      padding: 4px 9px;
+      font-size: 10.5px;
+      border-radius: 14px;
+      white-space: nowrap;
+    }
+    .tapping-year-row .btn-tap-remove {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      width: auto;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+    }
+    .tapping-year-row .btn-tap-remove .tap-rem-lbl {
+      display: inline;
+    }
+    .tapping-year-row .tap-ed-chinh-wrap {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .tapping-year-row .tap-ed-phu-wrap {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -11075,7 +11186,7 @@ function makeTappingEditorRowHtml(year, val, isInferred = false) {
       <input type="number" class="input tap-ed-year" value="${escHtml(year)}" placeholder="Năm" min="1980" max="2099" oninput="onTappingEditorRowEdited(this)">
       ${badgeHtml}
     </div>
-    <div class="tap-combo-wrap">
+    <div class="tap-combo-wrap tap-ed-chinh-wrap">
       <input type="text" class="input tap-ed-chinh" autocomplete="off" data-tap-combo="chinh" value="${escHtml(sp.chinh)}" placeholder="Chọn bảng cạo chính..." onfocus="openTapCombo(this)" onclick="openTapCombo(this)" oninput="onTapComboInput(this); onTappingEditorRowEdited(this)">
       <span class="tap-combo-tools">
         <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa" onclick="clearTapComboInput(event, this)">×</button>
@@ -11089,7 +11200,10 @@ function makeTappingEditorRowHtml(year, val, isInferred = false) {
         <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách" onclick="toggleTapComboBtn(event, this)">▾</button>
       </span>
     </div>
-    <button type="button" class="btn btn-danger btn-sm" title="Xóa năm này" onclick="removeTappingEditorRow(this)">×</button>
+    <button type="button" class="btn-tap-remove" title="Bỏ năm này" aria-label="Bỏ năm này" onclick="removeTappingEditorRow(this)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      <span class="tap-rem-lbl">Bỏ năm</span>
+    </button>
   </div>`;
 }
 
