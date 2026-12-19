@@ -4298,6 +4298,102 @@
     .topbar-owner-name { font-size: 11.2px !important; letter-spacing: 0.15px; }
   }
 
+
+  /* =====================================================================
+     v51: PROMINENT "+ THÊM NĂM" CTA & DESCENDING YEAR EDITOR UX
+     ===================================================================== */
+  .tapping-editor-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: stretch;
+    margin-bottom: 8px;
+  }
+  .btn-add-year {
+    background: linear-gradient(135deg, #0284c7 0%, #1a73e8 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    padding: 10px 18px !important;
+    min-height: 44px;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.2px;
+    border-radius: 10px !important;
+    box-shadow: 0 5px 14px rgba(2, 132, 199, 0.34);
+    justify-content: center;
+    gap: 7px !important;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  }
+  .btn-add-year:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 7px 18px rgba(2, 132, 199, 0.44);
+    transform: translateY(-1px);
+  }
+  .btn-add-year:active {
+    transform: scale(0.97);
+  }
+  .btn-add-year svg {
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0;
+  }
+  body.dark-mode .btn-add-year {
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%) !important;
+    box-shadow: 0 6px 18px rgba(14, 165, 233, 0.36);
+  }
+  .tapping-editor-cta-row .btn-save-prominent {
+    min-height: 44px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    justify-content: center;
+  }
+  .tapping-editor-demos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .tapping-editor-demos-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .tapping-year-row.tap-row-new {
+    background: #ecfdf5 !important;
+    border: 1.5px solid #10b981 !important;
+    border-radius: 9px;
+    padding: 6px;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+  }
+  body.dark-mode .tapping-year-row.tap-row-new {
+    background: rgba(16, 185, 129, 0.2) !important;
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+  }
+  @media (max-width: 680px) {
+    .tapping-editor-cta-row .btn-add-year {
+      flex: 1 1 100%;
+      width: 100%;
+      min-height: 48px;
+      font-size: 16px !important;
+      padding: 12px 18px !important;
+    }
+    .tapping-editor-cta-row .btn-save-prominent {
+      flex: 1 1 auto;
+      min-height: 42px;
+    }
+    #modalLot .btn-add-year {
+      width: 100%;
+      min-height: 46px;
+      font-size: 15.5px !important;
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -4856,16 +4952,22 @@
 
       <!-- Inline Year Editor (add/edit Bảng cạo 2026, 2027, 2028...) -->
       <div id="tappingYearEditor" class="tapping-editor-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <b id="tappingEditorTitle" style="font-size:13px;">Chỉnh sửa cột Bảng cạo theo năm của lô này</b>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm" onclick="addTappingEditorRow()">+ Thêm năm</button>
-            <button type="button" class="btn btn-sm" onclick="loadSampleTappingDemo('bo13')" title="Thử 2026: S/2 BO-1.3 (đúng vị trí tầng 3)">Thử BO-1.3</button>
-            <button type="button" class="btn btn-sm" onclick="loadSampleTappingDemo('s3t2')" title="Thử S/3 HO-1,2.2 năm 2026">Thử S/3 HO-1,2.2</button>
-            <button type="button" class="btn btn-sm" onclick="loadSampleTappingDemo('full')" title="Nạp mẫu đầy đủ 2026–2042">Mẫu 2026–2042</button>
-            <button id="tappingEditorSaveBtn" type="button" class="btn btn-green btn-sm" onclick="saveTappingYearEditor(false)">Lưu & Vẽ lại</button>
-            <button id="tappingEditorSaveAllBtn" type="button" class="btn btn-primary btn-sm" style="display:none;" onclick="saveTappingYearEditor(true)">Lưu cho toàn bộ danh sách lọc</button>
-          </div>
+        <div style="margin-bottom:9px;">
+          <b id="tappingEditorTitle" style="font-size:14px; display:block;">Chỉnh sửa cột Bảng cạo theo năm của lô này</b>
+        </div>
+        <div class="tapping-editor-cta-row">
+          <button type="button" class="btn btn-add-year" onclick="addTappingEditorRow()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Thêm năm mới</span>
+          </button>
+          <button id="tappingEditorSaveBtn" type="button" class="btn btn-green btn-save-prominent" onclick="saveTappingYearEditor(false)">Lưu &amp; Vẽ lại</button>
+          <button id="tappingEditorSaveAllBtn" type="button" class="btn btn-primary btn-save-prominent" style="display:none;" onclick="saveTappingYearEditor(true)">Lưu cho toàn bộ danh sách lọc</button>
+        </div>
+        <div class="tapping-editor-demos">
+          <span class="tapping-editor-demos-lbl">Mẫu nhanh:</span>
+          <button type="button" class="btn btn-sm" onclick="loadSampleTappingDemo('bo13')" title="Thử 2026: S/2 BO-1.3 (đúng vị trí tầng 3)">Thử BO-1.3</button>
+          <button type="button" class="btn btn-sm" onclick="loadSampleTappingDemo('s3t2')" title="Thử S/3 HO-1,2.2 năm 2026">Thử S/3 HO-1,2.2</button>
+          <button type="button" class="btn btn-sm" onclick="loadSampleTappingDemo('full')" title="Nạp mẫu đầy đủ 2026–2042">Mẫu 2026–2042</button>
         </div>
         <div id="tappingHistToolbar" class="tapping-hist-toolbar" style="display:none;"></div>
         <div id="tappingEditorRows"></div>
@@ -5331,8 +5433,11 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
             <label style="margin:0;">Bảng cạo theo năm (VD: Bảng cạo 2026, 2027, 2028...)</label>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-add-year" onclick="addLotModalYearRow()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Thêm năm cạo</span>
+              </button>
               <button type="button" class="btn btn-sm" onclick="populateInferredInLotModal()" title="Hiện thêm các năm lịch sử tự suy (BO-1, BO-2...) để chỉnh sửa trực tiếp">+ Hiện lịch sử tự suy</button>
-              <button type="button" class="btn btn-sm" onclick="addLotModalYearRow()">+ Thêm năm cạo</button>
             </div>
           </div>
           <div id="lotModalYearRows"></div>
@@ -10950,8 +11055,8 @@ function renderTappingEditorRows(map, inferredYearsSet = new Set()) {
   if (!container) return;
   const years = Object.keys(map || {})
     .filter(y => /^(?:19|20)\d{2}$/.test(String(y)) && toStr(map[y]))
-    .sort((a, b) => Number(a) - Number(b));
-  const headHtml = `<div class="tapping-year-head"><span>Năm</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
+    .sort((a, b) => Number(b) - Number(a));
+  const headHtml = `<div class="tapping-year-head"><span>Năm (mới → cũ)</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
   if (!years.length) {
     container.innerHTML = headHtml + makeTappingEditorRowHtml(String(new Date().getFullYear()), '', false);
   } else {
@@ -11215,7 +11320,16 @@ function addTappingEditorRow() {
     .map(el => Number(el.value))
     .filter(n => n >= 1980 && n <= 2099);
   const nextYear = existingYears.length ? Math.max(...existingYears) + 1 : new Date().getFullYear();
-  container.insertAdjacentHTML('beforeend', makeTappingEditorRowHtml(String(nextYear), '', false));
+  const rowHtml = makeTappingEditorRowHtml(String(nextYear), '', false);
+  const head = container.querySelector('.tapping-year-head');
+  if (head) head.insertAdjacentHTML('afterend', rowHtml);
+  else container.insertAdjacentHTML('afterbegin', rowHtml);
+  const newRow = head ? head.nextElementSibling : container.firstElementChild;
+  if (newRow) {
+    newRow.classList.add('tap-row-new');
+    newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(() => newRow.classList.remove('tap-row-new'), 1400);
+  }
   renderTappingHistoryToolbar();
 }
 
@@ -11672,12 +11786,12 @@ async function clearBatchTappingFiltered(clearAll = false) {
 function populateLotModalYearRows(map) {
   const container = document.getElementById('lotModalYearRows');
   if (!container) return;
-  const years = Object.keys(map || {}).sort((a, b) => Number(a) - Number(b));
+  const years = Object.keys(map || {}).sort((a, b) => Number(b) - Number(a));
   if (!years.length) {
     container.innerHTML = '<div style="font-size:12px; color:var(--muted);">Chưa có bảng cạo theo năm. Bấm "+ Thêm năm cạo" hoặc nạp từ Excel (cột Bảng cạo 2026, Bảng cạo 2027...).</div>';
     return;
   }
-  const headHtml = `<div class="tapping-year-head"><span>Năm</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
+  const headHtml = `<div class="tapping-year-head"><span>Năm (mới → cũ)</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
   container.innerHTML = headHtml + years.map(y => makeTappingEditorRowHtml(y, map[y] || '')).join('');
 }
 
@@ -11685,13 +11799,22 @@ function addLotModalYearRow() {
   const container = document.getElementById('lotModalYearRows');
   if (!container) return;
   if (!container.querySelector('.tapping-year-row')) {
-    container.innerHTML = `<div class="tapping-year-head"><span>Năm</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
+    container.innerHTML = `<div class="tapping-year-head"><span>Năm (mới → cũ)</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
   }
   const existingYears = Array.from(container.querySelectorAll('.tap-ed-year'))
     .map(el => Number(el.value))
     .filter(n => n >= 1980 && n <= 2099);
   const nextYear = existingYears.length ? Math.max(...existingYears) + 1 : new Date().getFullYear();
-  container.insertAdjacentHTML('beforeend', makeTappingEditorRowHtml(String(nextYear), '', false));
+  const rowHtml = makeTappingEditorRowHtml(String(nextYear), '', false);
+  const head = container.querySelector('.tapping-year-head');
+  if (head) head.insertAdjacentHTML('afterend', rowHtml);
+  else container.insertAdjacentHTML('afterbegin', rowHtml);
+  const newRow = head ? head.nextElementSibling : container.firstElementChild;
+  if (newRow) {
+    newRow.classList.add('tap-row-new');
+    newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(() => newRow.classList.remove('tap-row-new'), 1400);
+  }
 }
 
 function populateInferredInLotModal() {
@@ -11708,8 +11831,8 @@ function populateInferredInLotModal() {
     showToast('Lô này đã bắt đầu từ tầng đầu tiên (BO-1.1) nên không còn năm lịch sử trước đó.', 'info');
     return;
   }
-  const years = Object.keys(built.fullMap).sort((a, b) => Number(a) - Number(b));
-  const headHtml = `<div class="tapping-year-head"><span>Năm</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
+  const years = Object.keys(built.fullMap).sort((a, b) => Number(b) - Number(a));
+  const headHtml = `<div class="tapping-year-head"><span>Năm (mới → cũ)</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
   container.innerHTML = headHtml + years.map(y => makeTappingEditorRowHtml(y, built.fullMap[y] || '', built.inferredYearsSet.has(String(y)))).join('');
   container.dataset.materializedHistory = '1';
   showToast(`Đã hiện thêm ${built.inferredYearsSet.size} năm lịch sử tự suy để bạn chỉnh sửa!`, 'success');
