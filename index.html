@@ -5145,6 +5145,70 @@
     }
   }
 
+
+  /* =====================================================================
+     v59: SEPARATE SUB-PANEL (BẢNG CẠO PHỤ) STIMULATION & 2-LINE PDF PREVIEW
+     ===================================================================== */
+  .tap-stim-sub-block {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 4px;
+    padding-top: 7px;
+    border-top: 1px dashed #86efac;
+  }
+  .tap-stim-sub-block.show {
+    display: flex;
+  }
+  .tap-stim-sub-block .tap-stim-head {
+    color: #0369a1;
+  }
+  .tap-stim-sub-block .tap-stim-chk {
+    color: #0284c7;
+  }
+  .tap-stim-sub-block .tap-stim-chk input {
+    accent-color: #0284c7;
+  }
+  .tap-stim-sub-block .tap-stim-suffix {
+    color: #0284c7;
+  }
+  .tap-stim-sub-block .tap-stim-reset {
+    border-color: #7dd3fc;
+    color: #0369a1;
+  }
+  .tap-stim-sub-block .tap-stim-reset:hover {
+    background: #e0f2fe;
+  }
+  .tap-stim-preview-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 2px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(16, 185, 129, 0.22);
+    font-size: 11.5px;
+    line-height: 1.38;
+  }
+  body.dark-mode .tap-stim-sub-block {
+    border-top-color: rgba(56, 189, 248, 0.35);
+  }
+  body.dark-mode .tap-stim-sub-block .tap-stim-head,
+  body.dark-mode .tap-stim-sub-block .tap-stim-chk,
+  body.dark-mode .tap-stim-sub-block .tap-stim-suffix {
+    color: #7dd3fc;
+  }
+  body.dark-mode .tap-stim-sub-block .tap-stim-reset {
+    background: #0d1422;
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+  body.dark-mode .tap-stim-preview-lines {
+    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(16, 185, 129, 0.28);
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -6469,20 +6533,37 @@
             <input id="btVal" type="text" class="input" list="listBangCaoNam" placeholder="Tự động ghép Chính + Phụ..." style="font-weight:700; color:var(--green);" oninput="syncChinhPhuFromBtVal()">
           </div>
           <div class="form-group full">
-            <div class="bt-stim-box" id="btStimBox" data-stim-custom="0">
+            <div class="bt-stim-box" id="btStimBox" data-stim-custom="0" data-stim-phu-custom="0">
               <div class="tap-stim-head">
-                <span>Số lần kích thích trong năm (tự điền theo bảng cạo)</span>
+                <span>Kích thích — Bảng cạo chính</span>
                 <div class="tap-stim-toggles">
-                  <label class="tap-stim-chk"><input type="checkbox" id="btStimEnabled" checked onchange="onBatchStimEdited()"> Hiện</label>
-                  <label class="tap-stim-chk"><input type="checkbox" id="btStimPerY" checked onchange="onBatchStimEdited()"> Kèm /y</label>
-                  <button type="button" class="tap-stim-reset" onclick="resetBatchStimToDefault()" title="Đặt lại theo bảng cạo đang chọn">↺ Mặc định</button>
+                  <label class="tap-stim-chk"><input type="checkbox" id="btStimEnabled" checked onchange="onBatchStimEdited('chinh')"> Hiện</label>
+                  <label class="tap-stim-chk"><input type="checkbox" id="btStimPerY" checked onchange="onBatchStimEdited('chinh')"> Kèm /y</label>
+                  <button type="button" class="tap-stim-reset" onclick="resetBatchStimToDefault('chinh')" title="Đặt lại theo bảng cạo chính đang chọn">↺ Mặc định</button>
                 </div>
               </div>
               <div class="tap-stim-inputs" id="btStimInputsWrap">
-                <input id="btStimEt" type="text" class="input" value="ET 2,5%" placeholder="VD: ET 2,5%" oninput="onBatchStimEdited()">
+                <input id="btStimEt" type="text" class="input" value="ET 2,5%" placeholder="VD: ET 2,5%" oninput="onBatchStimEdited('chinh')">
                 <div class="tap-stim-count-box">
-                  <input id="btStimCount" type="text" class="input" placeholder="Số lần (VD: 5-6)" oninput="onBatchStimEdited()">
+                  <input id="btStimCount" type="text" class="input" placeholder="Số lần (VD: 5-6)" oninput="onBatchStimEdited('chinh')">
                   <span id="btStimSuffix" class="tap-stim-suffix">/y</span>
+                </div>
+              </div>
+              <div class="tap-stim-sub-block" id="btStimPhuWrap">
+                <div class="tap-stim-head">
+                  <span>Kích thích — Bảng cạo phụ</span>
+                  <div class="tap-stim-toggles">
+                    <label class="tap-stim-chk"><input type="checkbox" id="btStimPhuEnabled" checked onchange="onBatchStimEdited('phu')"> Hiện</label>
+                    <label class="tap-stim-chk"><input type="checkbox" id="btStimPhuPerY" checked onchange="onBatchStimEdited('phu')"> Kèm /y</label>
+                    <button type="button" class="tap-stim-reset" onclick="resetBatchStimToDefault('phu')" title="Đặt lại theo bảng cạo phụ đang chọn">↺ Mặc định</button>
+                  </div>
+                </div>
+                <div class="tap-stim-inputs" id="btStimPhuInputsWrap">
+                  <input id="btStimPhuEt" type="text" class="input" value="ET 2,5%" placeholder="VD: ET 2,5%" oninput="onBatchStimEdited('phu')">
+                  <div class="tap-stim-count-box">
+                    <input id="btStimPhuCount" type="text" class="input" placeholder="Số lần (VD: 3-4)" oninput="onBatchStimEdited('phu')">
+                    <span id="btStimPhuSuffix" class="tap-stim-suffix">/y</span>
+                  </div>
                 </div>
               </div>
               <div id="btStimPreview" class="tap-stim-preview"></div>
@@ -7487,8 +7568,8 @@ function getDefaultStimCountForTapping(tappingStr) {
   return '';
 }
 
-function makeDefaultStimEntry(tappingStr) {
-  const cnt = getDefaultStimCountForTapping(tappingStr);
+function makeDefaultSingleStimEntry(panelStr) {
+  const cnt = getDefaultStimCountForTapping(panelStr);
   return {
     enabled: true,
     et: 'ET 2,5%',
@@ -7498,7 +7579,20 @@ function makeDefaultStimEntry(tappingStr) {
   };
 }
 
-function normalizeStimEntry(raw) {
+function makeDefaultStimEntry(tappingStr) {
+  const sp = typeof splitTappingToChinhPhu === 'function'
+    ? splitTappingToChinhPhu(tappingStr || '')
+    : { chinh: toStr(tappingStr), phu: '' };
+  const base = makeDefaultSingleStimEntry(sp.chinh || sp.phu);
+  if (sp.chinh && sp.phu) {
+    base.phu = makeDefaultSingleStimEntry(sp.phu);
+  } else {
+    base.phu = null;
+  }
+  return base;
+}
+
+function normalizeSingleStimEntry(raw) {
   if (raw === null || raw === undefined) return null;
   if (typeof raw === 'string') {
     const s = raw.trim();
@@ -7531,14 +7625,89 @@ function normalizeStimEntry(raw) {
   return null;
 }
 
-function formatStimDisplay(stimObj) {
-  const norm = normalizeStimEntry(stimObj);
+function normalizeStimEntry(raw) {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'string') {
+    const s = raw.trim();
+    if (s.includes('|')) {
+      const [cPart, pPart] = s.split('|');
+      const base = normalizeSingleStimEntry(cPart) || { enabled: false, et: 'ET 2,5%', count: '', showPerY: true, custom: true };
+      base.phu = normalizeSingleStimEntry(pPart);
+      return base;
+    }
+    const base = normalizeSingleStimEntry(s);
+    if (base) base.phu = null;
+    return base;
+  }
+  if (typeof raw === 'object') {
+    const base = normalizeSingleStimEntry(raw);
+    if (!base) return null;
+    base.phu = raw.phu ? normalizeSingleStimEntry(raw.phu) : null;
+    return base;
+  }
+  return null;
+}
+
+function cloneStimEntry(raw) {
+  const norm = normalizeStimEntry(raw);
+  if (!norm) return null;
+  return {
+    ...norm,
+    phu: norm.phu ? { ...norm.phu } : null
+  };
+}
+
+function formatSingleStimDisplay(stimObj) {
+  const norm = normalizeSingleStimEntry(stimObj);
   if (!norm || !norm.enabled) return '';
   const cleanCount = toStr(norm.count).replace(/\s*\/y\s*$/i, '').trim();
   if (!cleanCount) return '';
   const countPart = norm.showPerY !== false ? `${cleanCount}/y` : cleanCount;
   const etPart = toStr(norm.et);
   return [etPart, countPart].filter(Boolean).join(' ');
+}
+
+function formatStimDisplay(stimObj) {
+  const norm = normalizeStimEntry(stimObj);
+  if (!norm) return '';
+  const cTxt = formatSingleStimDisplay(norm);
+  const pTxt = norm.phu ? formatSingleStimDisplay(norm.phu) : '';
+  if (pTxt) return `${cTxt || '-'} | ${pTxt}`;
+  return cTxt;
+}
+
+function formatTappingRegimeLines(year, tappingVal, stimObj = null, { includeStim = true, allowDefault = true } = {}) {
+  const raw = toStr(tappingVal);
+  if (!raw) return [];
+  const sp = typeof splitTappingToChinhPhu === 'function'
+    ? splitTappingToChinhPhu(raw)
+    : { chinh: raw, phu: '' };
+  const normStim = normalizeStimEntry(stimObj);
+  const yrPrefix = year ? `${year}: ` : '';
+
+  const getSingleStim = (panelStr, savedSingle) => {
+    if (!includeStim || !panelStr) return '';
+    if (savedSingle !== null && savedSingle !== undefined) {
+      return formatSingleStimDisplay(savedSingle);
+    }
+    if (allowDefault) {
+      return formatSingleStimDisplay(makeDefaultSingleStimEntry(panelStr));
+    }
+    return '';
+  };
+
+  const lines = [];
+  if (sp.chinh && sp.phu) {
+    const cStim = getSingleStim(sp.chinh, normStim);
+    const pStim = getSingleStim(sp.phu, normStim && normStim.phu ? normStim.phu : null);
+    lines.push(`${yrPrefix}${sp.chinh}${cStim ? ` ${cStim}` : ''}`);
+    lines.push(`${sp.phu}${pStim ? ` ${pStim}` : ''}`);
+  } else {
+    const singlePanel = sp.chinh || sp.phu;
+    const sStim = getSingleStim(singlePanel, normStim);
+    lines.push(`${yrPrefix}${singlePanel}${sStim ? ` ${sStim}` : ''}`);
+  }
+  return lines;
 }
 
 function extractYearlyTappingCols(raw) {
@@ -11605,10 +11774,10 @@ async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false
       }
     });
     stimKeys.forEach(y => {
-      const sv = normalizeStimEntry(yearStimMap[y]);
+      const sv = cloneStimEntry(yearStimMap[y]);
       if (!onlyEmpty || !lot.bang_cao_kich_thich[y]) {
         if (sv) {
-          lot.bang_cao_kich_thich[y] = { ...sv };
+          lot.bang_cao_kich_thich[y] = sv;
           touched = true;
         } else if (lot.bang_cao_kich_thich[y]) {
           delete lot.bang_cao_kich_thich[y];
@@ -12271,12 +12440,16 @@ function makeTappingEditorRowHtml(year, val, isInferred = false, note = '', save
     ? '<span class="tap-src-badge inferred" title="Lịch sử được hệ thống tự suy ra — bạn có thể sửa hoặc xóa trực tiếp">Tự suy</span>'
     : (toStr(val) ? '<span class="tap-src-badge saved">Đã lưu</span>' : '');
   const normSaved = normalizeStimEntry(savedStim);
-  const effStim = normSaved || makeDefaultStimEntry(val || '');
-  const isCustomStim = !!(normSaved && normSaved.custom);
+  const effChinh = normSaved || makeDefaultSingleStimEntry(sp.chinh || sp.phu);
+  const effPhu = (normSaved && normSaved.phu) ? normSaved.phu : makeDefaultSingleStimEntry(sp.phu);
+  const isCustomChinh = !!(normSaved && normSaved.custom);
+  const isCustomPhu = !!(normSaved && normSaved.phu && normSaved.phu.custom);
+  const hasPhu = !!toStr(sp.phu);
   const showStim = isNewest || !!normSaved;
-  const stimPreview = buildRowStimPreviewHtml(year, val || '', effStim);
+  const effCombinedStim = { ...effChinh, phu: hasPhu ? effPhu : null };
+  const stimPreview = buildRowStimPreviewHtml(year, val || '', effCombinedStim);
 
-  return `<div class="tapping-year-row ${isInferred ? 'tap-row-inferred' : ''} ${showStim ? 'tap-show-stim' : ''}" data-inferred="${isInferred ? '1' : '0'}" data-stim-custom="${isCustomStim ? '1' : '0'}" data-has-saved-stim="${normSaved ? '1' : '0'}">
+  return `<div class="tapping-year-row ${isInferred ? 'tap-row-inferred' : ''} ${showStim ? 'tap-show-stim' : ''}" data-inferred="${isInferred ? '1' : '0'}" data-stim-custom="${isCustomChinh ? '1' : '0'}" data-stim-phu-custom="${isCustomPhu ? '1' : '0'}" data-has-saved-stim="${normSaved ? '1' : '0'}">
     <div class="tap-year-cell">
       <input type="number" class="input tap-ed-year" value="${escHtml(year)}" placeholder="Năm" min="1980" max="2099" oninput="onTappingEditorRowEdited(this)">
       ${badgeHtml}
@@ -12301,20 +12474,39 @@ function makeTappingEditorRowHtml(year, val, isInferred = false, note = '', save
     </button>
     <div class="tap-ed-stim-wrap">
       <div class="tap-stim-head">
-        <span>Số lần kích thích trong năm</span>
+        <span>Kích thích — Bảng chính</span>
         <div class="tap-stim-toggles">
-          <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chế độ kích thích trên PDF"><input type="checkbox" class="tap-ed-stim-enabled" ${effStim.enabled ? 'checked' : ''} onchange="onRowStimEdited(this)"> Hiện</label>
-          <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chữ /y"><input type="checkbox" class="tap-ed-stim-pery" ${effStim.showPerY ? 'checked' : ''} onchange="onRowStimEdited(this)"> Kèm /y</label>
-          <button type="button" class="tap-stim-reset" title="Tự điền lại mặc định theo bảng cạo" onclick="resetRowStimToDefault(this)">↺ Mặc định</button>
+          <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chế độ kích thích bảng chính trên PDF"><input type="checkbox" class="tap-ed-stim-enabled" ${effChinh.enabled ? 'checked' : ''} onchange="onRowStimEdited(this, 'chinh')"> Hiện</label>
+          <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chữ /y"><input type="checkbox" class="tap-ed-stim-pery" ${effChinh.showPerY ? 'checked' : ''} onchange="onRowStimEdited(this, 'chinh')"> Kèm /y</label>
+          <button type="button" class="tap-stim-reset" title="Tự điền lại mặc định theo bảng cạo chính" onclick="resetRowStimToDefault(this, 'chinh')">↺ Mặc định</button>
         </div>
       </div>
-      <div class="tap-stim-inputs ${effStim.enabled ? '' : 'is-disabled'}">
-        <input type="text" class="input tap-ed-stim-et" value="${escHtml(effStim.et)}" placeholder="VD: ET 2,5%" oninput="onRowStimEdited(this)">
+      <div class="tap-stim-inputs tap-stim-inputs-chinh ${effChinh.enabled ? '' : 'is-disabled'}">
+        <input type="text" class="input tap-ed-stim-et" value="${escHtml(effChinh.et)}" placeholder="VD: ET 2,5%" oninput="onRowStimEdited(this, 'chinh')">
         <div class="tap-stim-count-box">
-          <input type="text" class="input tap-ed-stim-count" value="${escHtml(effStim.count)}" placeholder="Số lần (VD: 5-6)" oninput="onRowStimEdited(this)">
-          <span class="tap-stim-suffix ${effStim.showPerY ? '' : 'is-hidden'}">/y</span>
+          <input type="text" class="input tap-ed-stim-count" value="${escHtml(effChinh.count)}" placeholder="Số lần (VD: 5-6)" oninput="onRowStimEdited(this, 'chinh')">
+          <span class="tap-stim-suffix tap-stim-suffix-chinh ${effChinh.showPerY ? '' : 'is-hidden'}">/y</span>
         </div>
       </div>
+
+      <div class="tap-stim-sub-block ${hasPhu ? 'show' : ''}">
+        <div class="tap-stim-head">
+          <span>Kích thích — Bảng phụ</span>
+          <div class="tap-stim-toggles">
+            <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chế độ kích thích bảng phụ trên PDF"><input type="checkbox" class="tap-ed-stim-phu-enabled" ${effPhu.enabled ? 'checked' : ''} onchange="onRowStimEdited(this, 'phu')"> Hiện</label>
+            <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chữ /y cho bảng phụ"><input type="checkbox" class="tap-ed-stim-phu-pery" ${effPhu.showPerY ? 'checked' : ''} onchange="onRowStimEdited(this, 'phu')"> Kèm /y</label>
+            <button type="button" class="tap-stim-reset" title="Tự điền lại mặc định theo bảng cạo phụ" onclick="resetRowStimToDefault(this, 'phu')">↺ Mặc định</button>
+          </div>
+        </div>
+        <div class="tap-stim-inputs tap-stim-inputs-phu ${effPhu.enabled ? '' : 'is-disabled'}">
+          <input type="text" class="input tap-ed-stim-phu-et" value="${escHtml(effPhu.et)}" placeholder="VD: ET 2,5%" oninput="onRowStimEdited(this, 'phu')">
+          <div class="tap-stim-count-box">
+            <input type="text" class="input tap-ed-stim-phu-count" value="${escHtml(effPhu.count)}" placeholder="Số lần (VD: 3-4)" oninput="onRowStimEdited(this, 'phu')">
+            <span class="tap-stim-suffix tap-stim-suffix-phu ${effPhu.showPerY ? '' : 'is-hidden'}">/y</span>
+          </div>
+        </div>
+      </div>
+
       <div class="tap-stim-preview">${stimPreview}</div>
     </div>
     <div class="tap-ed-note-wrap">
@@ -12324,12 +12516,15 @@ function makeTappingEditorRowHtml(year, val, isInferred = false, note = '', save
 }
 
 function buildRowStimPreviewHtml(year, tappingVal, stimObj) {
-  const baseLine = tappingVal ? `${year ? `${year}: ` : ''}${tappingVal}` : (year ? `${year}: (chưa chọn bảng cạo)` : '(chưa chọn bảng cạo)');
-  const stimTxt = formatStimDisplay(stimObj);
-  if (stimTxt) {
-    return `Xuất PDF: <b>${escHtml(baseLine)} ${escHtml(stimTxt)}</b>`;
+  const lines = formatTappingRegimeLines(year, tappingVal, stimObj, { includeStim: true, allowDefault: false });
+  if (!lines.length) {
+    const fallback = year ? `${year}: (chưa chọn bảng cạo)` : '(chưa chọn bảng cạo)';
+    return `Xuất PDF: <b>${escHtml(fallback)}</b>`;
   }
-  return `Xuất PDF: <b>${escHtml(baseLine)}</b> <span style="opacity:0.75;">(không kèm kích thích)</span>`;
+  if (lines.length === 1) {
+    return `Xuất PDF: <b>${escHtml(lines[0])}</b>`;
+  }
+  return `Xuất PDF:<div class="tap-stim-preview-lines">${lines.map(ln => `<div><b>${escHtml(ln)}</b></div>`).join('')}</div>`;
 }
 
 function getRowCombinedTapping(row) {
@@ -12346,31 +12541,52 @@ function readStimFromRow(row) {
   const etEl = row.querySelector('.tap-ed-stim-et');
   const cntEl = row.querySelector('.tap-ed-stim-count');
   if (!enEl || !cntEl) return null;
+
+  const phuVal = toStr(row.querySelector('.tap-ed-phu')?.value);
+  let phuObj = null;
+  if (phuVal) {
+    const pEnEl = row.querySelector('.tap-ed-stim-phu-enabled');
+    const pPerYEl = row.querySelector('.tap-ed-stim-phu-pery');
+    const pEtEl = row.querySelector('.tap-ed-stim-phu-et');
+    const pCntEl = row.querySelector('.tap-ed-stim-phu-count');
+    phuObj = {
+      enabled: pEnEl ? !!pEnEl.checked : true,
+      et: toStr(pEtEl?.value),
+      count: toStr(pCntEl?.value),
+      showPerY: pPerYEl ? !!pPerYEl.checked : true,
+      custom: row.dataset.stimPhuCustom === '1'
+    };
+  }
+
   return {
     enabled: !!enEl.checked,
     et: toStr(etEl?.value),
     count: toStr(cntEl.value),
     showPerY: perYEl ? !!perYEl.checked : true,
-    custom: row.dataset.stimCustom === '1'
+    custom: row.dataset.stimCustom === '1',
+    phu: phuObj
   };
 }
 
-function refreshRowStimUI(row, autoUpdateCount = false) {
+function refreshRowStimUI(row, autoUpdateChinh = false, autoUpdatePhu = false) {
   if (!row) return;
-  const combined = getRowCombinedTapping(row);
+  const chinhVal = toStr(row.querySelector('.tap-ed-chinh')?.value);
+  const phuVal = toStr(row.querySelector('.tap-ed-phu')?.value);
+  const combined = chinhVal ? (phuVal ? `${chinhVal} + ${phuVal}` : chinhVal) : phuVal;
   const yr = toStr(row.querySelector('.tap-ed-year')?.value);
+
+  // 1. Bảng chính stim UI
   const cntEl = row.querySelector('.tap-ed-stim-count');
   const etEl = row.querySelector('.tap-ed-stim-et');
   const enEl = row.querySelector('.tap-ed-stim-enabled');
   const perYEl = row.querySelector('.tap-ed-stim-pery');
-  const inputsWrap = row.querySelector('.tap-stim-inputs');
-  const suffixEl = row.querySelector('.tap-stim-suffix');
+  const inputsWrap = row.querySelector('.tap-stim-inputs-chinh');
+  const suffixEl = row.querySelector('.tap-stim-suffix-chinh');
   const prevEl = row.querySelector('.tap-stim-preview');
   if (!cntEl || !enEl) return;
 
-  if (autoUpdateCount && row.dataset.stimCustom !== '1') {
-    const defCnt = getDefaultStimCountForTapping(combined);
-    cntEl.value = defCnt;
+  if (autoUpdateChinh && row.dataset.stimCustom !== '1') {
+    cntEl.value = getDefaultStimCountForTapping(chinhVal || phuVal);
     if (etEl && !toStr(etEl.value)) etEl.value = 'ET 2,5%';
   }
 
@@ -12378,6 +12594,34 @@ function refreshRowStimUI(row, autoUpdateCount = false) {
   const showPerY = perYEl ? !!perYEl.checked : true;
   if (inputsWrap) inputsWrap.classList.toggle('is-disabled', !enabled);
   if (suffixEl) suffixEl.classList.toggle('is-hidden', !showPerY || /\/y\s*$/i.test(toStr(cntEl.value)));
+
+  // 2. Bảng phụ stim UI (auto-show when Bảng cạo phụ has value)
+  const subBlock = row.querySelector('.tap-stim-sub-block');
+  const pCntEl = row.querySelector('.tap-ed-stim-phu-count');
+  const pEtEl = row.querySelector('.tap-ed-stim-phu-et');
+  const pEnEl = row.querySelector('.tap-ed-stim-phu-enabled');
+  const pPerYEl = row.querySelector('.tap-ed-stim-phu-pery');
+  const pInputsWrap = row.querySelector('.tap-stim-inputs-phu');
+  const pSuffixEl = row.querySelector('.tap-stim-suffix-phu');
+
+  if (subBlock) {
+    const hasPhu = !!phuVal;
+    subBlock.classList.toggle('show', hasPhu);
+    if (!hasPhu) {
+      row.dataset.stimPhuCustom = '0';
+      if (pCntEl) pCntEl.value = '';
+    } else {
+      if (autoUpdatePhu && row.dataset.stimPhuCustom !== '1') {
+        if (pCntEl) pCntEl.value = getDefaultStimCountForTapping(phuVal);
+        if (pEtEl && !toStr(pEtEl.value)) pEtEl.value = 'ET 2,5%';
+      }
+      const pEnabled = pEnEl ? !!pEnEl.checked : true;
+      const pShowPerY = pPerYEl ? !!pPerYEl.checked : true;
+      if (pInputsWrap) pInputsWrap.classList.toggle('is-disabled', !pEnabled);
+      if (pSuffixEl) pSuffixEl.classList.toggle('is-hidden', !pShowPerY || /\/y\s*$/i.test(toStr(pCntEl?.value)));
+    }
+  }
+
   if (prevEl) {
     prevEl.innerHTML = buildRowStimPreviewHtml(yr, combined, readStimFromRow(row));
   }
@@ -12398,37 +12642,53 @@ function syncNewestYearStimVisibility(container) {
   });
   rows.forEach(r => {
     const isNewest = (r === newestRow);
-    const keepVisible = isNewest || r.dataset.hasSavedStim === '1' || r.dataset.stimCustom === '1';
+    const keepVisible = isNewest || r.dataset.hasSavedStim === '1' || r.dataset.stimCustom === '1' || r.dataset.stimPhuCustom === '1';
     r.classList.toggle('tap-show-stim', keepVisible);
     if (keepVisible) {
-      refreshRowStimUI(r, isNewest && r.dataset.stimCustom !== '1');
+      refreshRowStimUI(r, isNewest && r.dataset.stimCustom !== '1', isNewest && r.dataset.stimPhuCustom !== '1');
     }
   });
 }
 
-function onRowStimEdited(el) {
+function onRowStimEdited(el, part = 'chinh') {
   const row = el && el.closest ? el.closest('.tapping-year-row') : null;
   if (!row) return;
-  row.dataset.stimCustom = '1';
+  if (part === 'phu') row.dataset.stimPhuCustom = '1';
+  else row.dataset.stimCustom = '1';
   if (row.dataset.inferred === '1') row.dataset.edited = '1';
-  refreshRowStimUI(row, false);
+  refreshRowStimUI(row, false, false);
 }
 
-function resetRowStimToDefault(btn) {
+function resetRowStimToDefault(btn, part = 'chinh') {
   const row = btn && btn.closest ? btn.closest('.tapping-year-row') : null;
   if (!row) return;
-  const combined = getRowCombinedTapping(row);
-  const def = makeDefaultStimEntry(combined);
-  row.dataset.stimCustom = '0';
-  const enEl = row.querySelector('.tap-ed-stim-enabled');
-  const perYEl = row.querySelector('.tap-ed-stim-pery');
-  const etEl = row.querySelector('.tap-ed-stim-et');
-  const cntEl = row.querySelector('.tap-ed-stim-count');
-  if (enEl) enEl.checked = true;
-  if (perYEl) perYEl.checked = true;
-  if (etEl) etEl.value = def.et;
-  if (cntEl) cntEl.value = def.count;
-  refreshRowStimUI(row, false);
+  if (part === 'phu') {
+    const phuVal = toStr(row.querySelector('.tap-ed-phu')?.value);
+    const def = makeDefaultSingleStimEntry(phuVal);
+    row.dataset.stimPhuCustom = '0';
+    const enEl = row.querySelector('.tap-ed-stim-phu-enabled');
+    const perYEl = row.querySelector('.tap-ed-stim-phu-pery');
+    const etEl = row.querySelector('.tap-ed-stim-phu-et');
+    const cntEl = row.querySelector('.tap-ed-stim-phu-count');
+    if (enEl) enEl.checked = true;
+    if (perYEl) perYEl.checked = true;
+    if (etEl) etEl.value = def.et;
+    if (cntEl) cntEl.value = def.count;
+  } else {
+    const chinhVal = toStr(row.querySelector('.tap-ed-chinh')?.value);
+    const phuVal = toStr(row.querySelector('.tap-ed-phu')?.value);
+    const def = makeDefaultSingleStimEntry(chinhVal || phuVal);
+    row.dataset.stimCustom = '0';
+    const enEl = row.querySelector('.tap-ed-stim-enabled');
+    const perYEl = row.querySelector('.tap-ed-stim-pery');
+    const etEl = row.querySelector('.tap-ed-stim-et');
+    const cntEl = row.querySelector('.tap-ed-stim-count');
+    if (enEl) enEl.checked = true;
+    if (perYEl) perYEl.checked = true;
+    if (etEl) etEl.value = def.et;
+    if (cntEl) cntEl.value = def.count;
+  }
+  refreshRowStimUI(row, false, false);
 }
 
 function onTappingEditorRowEdited(el) {
@@ -12437,12 +12697,13 @@ function onTappingEditorRowEdited(el) {
     row.dataset.edited = '1';
   }
   if (row) {
-    const isPanelChange = el.classList && (el.classList.contains('tap-ed-chinh') || el.classList.contains('tap-ed-phu'));
-    const isYearChange = el.classList && el.classList.contains('tap-ed-year');
+    const isChinhChange = !!(el.classList && el.classList.contains('tap-ed-chinh'));
+    const isPhuChange = !!(el.classList && el.classList.contains('tap-ed-phu'));
+    const isYearChange = !!(el.classList && el.classList.contains('tap-ed-year'));
     if (isYearChange) {
       syncNewestYearStimVisibility(row.parentElement);
     } else if (row.classList.contains('tap-show-stim')) {
-      refreshRowStimUI(row, isPanelChange);
+      refreshRowStimUI(row, isChinhChange, isPhuChange);
     }
   }
   renderTappingHistoryToolbar();
@@ -12793,7 +13054,7 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
         lot.bang_cao_nam = { ...map };
         lot.bang_cao_ghi_chu = { ...noteMap };
         const clonedStim = {};
-        Object.keys(stimMap).forEach(y => { clonedStim[y] = { ...stimMap[y] }; });
+        Object.keys(stimMap).forEach(y => { const c = cloneStimEntry(stimMap[y]); if (c) clonedStim[y] = c; });
         lot.bang_cao_kich_thich = clonedStim;
         lot.custom_history = true;
         computeLotFormulas(lot);
@@ -12805,7 +13066,7 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
           lot.bang_cao_nam[y] = map[y];
           if (noteMap[y]) lot.bang_cao_ghi_chu[y] = noteMap[y];
           else if (lot.bang_cao_ghi_chu[y]) delete lot.bang_cao_ghi_chu[y];
-          if (stimMap[y]) lot.bang_cao_kich_thich[y] = { ...stimMap[y] };
+          if (stimMap[y]) lot.bang_cao_kich_thich[y] = cloneStimEntry(stimMap[y]);
           touched = true;
         });
         removedYears.forEach(y => {
@@ -12916,13 +13177,31 @@ function setBatchStimUI(stimObj, isCustom = false) {
   const perYEl = document.getElementById('btStimPerY');
   const etEl = document.getElementById('btStimEt');
   const cntEl = document.getElementById('btStimCount');
+  const pEnEl = document.getElementById('btStimPhuEnabled');
+  const pPerYEl = document.getElementById('btStimPhuPerY');
+  const pEtEl = document.getElementById('btStimPhuEt');
+  const pCntEl = document.getElementById('btStimPhuCount');
   if (!box || !enEl || !cntEl) return;
-  const eff = normalizeStimEntry(stimObj) || makeDefaultStimEntry(toStr(document.getElementById('btVal')?.value));
+
+  const chinhVal = toStr(document.getElementById('btChinh')?.value);
+  const phuVal = toStr(document.getElementById('btPhu')?.value);
+  const norm = normalizeStimEntry(stimObj);
+  const effChinh = norm || makeDefaultSingleStimEntry(chinhVal || phuVal);
+  const effPhu = (norm && norm.phu) ? norm.phu : makeDefaultSingleStimEntry(phuVal);
+
   box.dataset.stimCustom = isCustom ? '1' : '0';
-  enEl.checked = !!eff.enabled;
-  if (perYEl) perYEl.checked = eff.showPerY !== false;
-  if (etEl) etEl.value = eff.et;
-  cntEl.value = eff.count;
+  box.dataset.stimPhuCustom = (norm && norm.phu && norm.phu.custom) ? '1' : '0';
+
+  enEl.checked = !!effChinh.enabled;
+  if (perYEl) perYEl.checked = effChinh.showPerY !== false;
+  if (etEl) etEl.value = effChinh.et;
+  cntEl.value = effChinh.count;
+
+  if (pEnEl) pEnEl.checked = !!effPhu.enabled;
+  if (pPerYEl) pPerYEl.checked = effPhu.showPerY !== false;
+  if (pEtEl) pEtEl.value = effPhu.et;
+  if (pCntEl) pCntEl.value = phuVal ? effPhu.count : '';
+
   refreshBatchStimPreview();
 }
 
@@ -12933,12 +13212,30 @@ function readBatchStimUI() {
   const etEl = document.getElementById('btStimEt');
   const cntEl = document.getElementById('btStimCount');
   if (!enEl || !cntEl) return null;
+
+  const phuVal = toStr(document.getElementById('btPhu')?.value);
+  let phuObj = null;
+  if (phuVal) {
+    const pEnEl = document.getElementById('btStimPhuEnabled');
+    const pPerYEl = document.getElementById('btStimPhuPerY');
+    const pEtEl = document.getElementById('btStimPhuEt');
+    const pCntEl = document.getElementById('btStimPhuCount');
+    phuObj = {
+      enabled: pEnEl ? !!pEnEl.checked : true,
+      et: toStr(pEtEl?.value),
+      count: toStr(pCntEl?.value),
+      showPerY: pPerYEl ? !!pPerYEl.checked : true,
+      custom: box?.dataset.stimPhuCustom === '1'
+    };
+  }
+
   return {
     enabled: !!enEl.checked,
     et: toStr(etEl?.value),
     count: toStr(cntEl.value),
     showPerY: perYEl ? !!perYEl.checked : true,
-    custom: box?.dataset.stimCustom === '1'
+    custom: box?.dataset.stimCustom === '1',
+    phu: phuObj
   };
 }
 
@@ -12947,22 +13244,64 @@ function refreshBatchStimPreview() {
   if (!stim) return;
   const yr = toStr(document.getElementById('btYear')?.value);
   const reg = toStr(document.getElementById('btVal')?.value);
+  const phuVal = toStr(document.getElementById('btPhu')?.value);
+
   document.getElementById('btStimInputsWrap')?.classList.toggle('is-disabled', !stim.enabled);
   const suf = document.getElementById('btStimSuffix');
   if (suf) suf.classList.toggle('is-hidden', !stim.showPerY || /\/y\s*$/i.test(stim.count));
+
+  const phuWrap = document.getElementById('btStimPhuWrap');
+  if (phuWrap) {
+    phuWrap.classList.toggle('show', !!phuVal);
+    if (phuVal && stim.phu) {
+      document.getElementById('btStimPhuInputsWrap')?.classList.toggle('is-disabled', !stim.phu.enabled);
+      const pSuf = document.getElementById('btStimPhuSuffix');
+      if (pSuf) pSuf.classList.toggle('is-hidden', !stim.phu.showPerY || /\/y\s*$/i.test(stim.phu.count));
+    }
+  }
+
   const prev = document.getElementById('btStimPreview');
   if (prev) prev.innerHTML = buildRowStimPreviewHtml(yr, reg, stim);
 }
 
-function onBatchStimEdited() {
+function onBatchStimEdited(part = 'chinh') {
   const box = document.getElementById('btStimBox');
-  if (box) box.dataset.stimCustom = '1';
+  if (box) {
+    if (part === 'phu') box.dataset.stimPhuCustom = '1';
+    else box.dataset.stimCustom = '1';
+  }
   refreshBatchStimPreview();
 }
 
-function resetBatchStimToDefault() {
-  const reg = toStr(document.getElementById('btVal')?.value);
-  setBatchStimUI(makeDefaultStimEntry(reg), false);
+function resetBatchStimToDefault(part = 'chinh') {
+  const box = document.getElementById('btStimBox');
+  if (part === 'phu') {
+    const phuVal = toStr(document.getElementById('btPhu')?.value);
+    const def = makeDefaultSingleStimEntry(phuVal);
+    if (box) box.dataset.stimPhuCustom = '0';
+    const pEnEl = document.getElementById('btStimPhuEnabled');
+    const pPerYEl = document.getElementById('btStimPhuPerY');
+    const pEtEl = document.getElementById('btStimPhuEt');
+    const pCntEl = document.getElementById('btStimPhuCount');
+    if (pEnEl) pEnEl.checked = true;
+    if (pPerYEl) pPerYEl.checked = true;
+    if (pEtEl) pEtEl.value = def.et;
+    if (pCntEl) pCntEl.value = def.count;
+  } else {
+    const cVal = toStr(document.getElementById('btChinh')?.value);
+    const pVal = toStr(document.getElementById('btPhu')?.value);
+    const def = makeDefaultSingleStimEntry(cVal || pVal);
+    if (box) box.dataset.stimCustom = '0';
+    const enEl = document.getElementById('btStimEnabled');
+    const perYEl = document.getElementById('btStimPerY');
+    const etEl = document.getElementById('btStimEt');
+    const cntEl = document.getElementById('btStimCount');
+    if (enEl) enEl.checked = true;
+    if (perYEl) perYEl.checked = true;
+    if (etEl) etEl.value = def.et;
+    if (cntEl) cntEl.value = def.count;
+  }
+  refreshBatchStimPreview();
 }
 
 function updateBatchTongHop() {
@@ -12972,9 +13311,21 @@ function updateBatchTongHop() {
   const valEl = document.getElementById('btVal');
   if (valEl) valEl.value = combined;
   const box = document.getElementById('btStimBox');
-  if (box && box.dataset.stimCustom !== '1') {
-    const cntEl = document.getElementById('btStimCount');
-    if (cntEl) cntEl.value = getDefaultStimCountForTapping(combined);
+  if (box) {
+    if (box.dataset.stimCustom !== '1') {
+      const cntEl = document.getElementById('btStimCount');
+      if (cntEl) cntEl.value = getDefaultStimCountForTapping(c || p);
+    }
+    if (!p) {
+      box.dataset.stimPhuCustom = '0';
+      const pCntEl = document.getElementById('btStimPhuCount');
+      if (pCntEl) pCntEl.value = '';
+    } else if (box.dataset.stimPhuCustom !== '1') {
+      const pCntEl = document.getElementById('btStimPhuCount');
+      const pEtEl = document.getElementById('btStimPhuEt');
+      if (pCntEl) pCntEl.value = getDefaultStimCountForTapping(p);
+      if (pEtEl && !toStr(pEtEl.value)) pEtEl.value = 'ET 2,5%';
+    }
   }
   refreshBatchStimPreview();
 }
@@ -12986,12 +13337,7 @@ function syncChinhPhuFromBtVal() {
   const pEl = document.getElementById('btPhu');
   if (cEl) cEl.value = sp.chinh;
   if (pEl) pEl.value = sp.phu;
-  const box = document.getElementById('btStimBox');
-  if (box && box.dataset.stimCustom !== '1') {
-    const cntEl = document.getElementById('btStimCount');
-    if (cntEl) cntEl.value = getDefaultStimCountForTapping(v);
-  }
-  refreshBatchStimPreview();
+  updateBatchTongHop();
 }
 
 function openBatchTappingModal(preselectOrigIdx = -1, focusClear = false) {
@@ -13801,8 +14147,8 @@ async function saveLotForm() {
         const nv = toStr(norm.bang_cao_ghi_chu && norm.bang_cao_ghi_chu[y]);
         if (nv) lot.bang_cao_ghi_chu[y] = nv;
         else if (lot.bang_cao_ghi_chu[y]) delete lot.bang_cao_ghi_chu[y];
-        const sv = normalizeStimEntry(norm.bang_cao_kich_thich && norm.bang_cao_kich_thich[y]);
-        if (sv) lot.bang_cao_kich_thich[y] = { ...sv };
+        const sv = cloneStimEntry(norm.bang_cao_kich_thich && norm.bang_cao_kich_thich[y]);
+        if (sv) lot.bang_cao_kich_thich[y] = sv;
       });
       computeLotFormulas(lot);
       if (lot !== norm) touchedLots.push(lot);
@@ -17178,27 +17524,17 @@ function getLotRegimeInfoForSurvey(lot, refTapYear, includeStim = true) {
     chosenVal = toStr(bcn[chosenYear]);
   }
 
-  const resolveStimTextForYear = (yr, valStr, allowDefault) => {
-    if (!includeStim || !valStr) return '';
-    const saved = normalizeStimEntry(bckt[yr]);
-    if (saved !== null) return formatStimDisplay(saved);
-    if (allowDefault) return formatStimDisplay(makeDefaultStimEntry(valStr));
-    return '';
-  };
-
-  const chosenStimText = resolveStimTextForYear(chosenYear, chosenVal, true);
+  const chosenLines = chosenVal
+    ? formatTappingRegimeLines(chosenYear, chosenVal, bckt[chosenYear], { includeStim, allowDefault: true })
+    : [];
   const chosenNote = chosenYear ? toStr(bcgc[chosenYear]) : '';
   const canonical = chosenVal ? getCanonicalTappingSig(chosenVal) : '';
+  const displaySingle = chosenLines.length ? chosenLines.join('\n') : '(Chưa thiết kế bảng cạo)';
+  const displaySummary = chosenLines.length ? chosenLines.join('  |  ') : '(Chưa thiết kế bảng cạo)';
   const groupRegimeKey = chosenVal
-    ? `${chosenYear}|${canonical || chosenVal.toUpperCase()}|${chosenStimText}|${chosenNote}`
+    ? `${chosenYear}|${canonical || chosenVal.toUpperCase()}|${displaySingle}|${chosenNote}`
     : '__EMPTY__';
   const sortLabel = chosenVal || '(Trống)';
-  const baseSingle = chosenVal
-    ? (chosenYear ? `${chosenYear}: ${chosenVal}` : chosenVal)
-    : '(Chưa thiết kế bảng cạo)';
-  const displaySingle = (chosenVal && chosenStimText)
-    ? `${baseSingle} ${chosenStimText}`
-    : baseSingle;
 
   const yearMapForDiagram = {};
   if (refTapYear && refTapYear !== 'latest') {
@@ -17214,19 +17550,19 @@ function getLotRegimeInfoForSurvey(lot, refTapYear, includeStim = true) {
 
   const allYearsLines = validYears.map(y => {
     const valY = toStr(bcn[y]);
-    const yStim = resolveStimTextForYear(y, valY, y === latestValidYear);
-    const line = yStim ? `${y}: ${valY} ${yStim}` : `${y}: ${valY}`;
+    const yLines = formatTappingRegimeLines(y, valY, bckt[y], { includeStim, allowDefault: y === latestValidYear });
+    const block = yLines.join('\n');
     const yNote = toStr(bcgc[y]);
-    return yNote ? `${line}\n${yNote}` : line;
+    return yNote ? `${block}\n${yNote}` : block;
   });
   return {
     chosenYear,
     chosenVal,
-    chosenStimText,
     chosenNote,
     groupRegimeKey,
     sortLabel,
     displaySingle,
+    displaySummary,
     allYearsLines,
     yearMapForDiagram,
     customHistory: !!lot.custom_history
@@ -17468,7 +17804,7 @@ function refreshSurveyPdfPlan(updateBadge = true) {
         const tcTag = g.tuoiCao !== null ? `Tuổi ${g.tuoiCao}` : 'Chưa có tuổi';
         const ntcTag = g.namTc !== null ? `TC ${g.namTc}` : '';
         return `<div class="pdf-group-row">
-          <span><b>${idx + 1}.</b> ${escHtml(g.reg.displaySingle)} • ${escHtml(tcTag)}${ntcTag ? ` • <b>${escHtml(ntcTag)}</b>` : ''}${orgTag ? ` <span style="color:var(--muted);">(${escHtml(orgTag)})</span>` : ''}</span>
+          <span><b>${idx + 1}.</b> ${escHtml(g.reg.displaySummary || g.reg.displaySingle)} • ${escHtml(tcTag)}${ntcTag ? ` • <b>${escHtml(ntcTag)}</b>` : ''}${orgTag ? ` <span style="color:var(--muted);">(${escHtml(orgTag)})</span>` : ''}</span>
           <span class="tag tag-blue">${fmtNum(g.lots.length)} lô • ${subPages} trang</span>
         </div>`;
       }).join('');
