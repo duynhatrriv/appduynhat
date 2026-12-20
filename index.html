@@ -5001,6 +5001,150 @@
     }
   }
 
+
+  /* =====================================================================
+     v58: PER-YEAR STIMULATION FREQUENCY ROW (ET 2,5% + COUNT + /y TOGGLE)
+     ===================================================================== */
+  .tapping-year-row .tap-ed-stim-wrap {
+    grid-column: 2 / 4;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+  }
+  .tapping-year-row.tap-show-stim .tap-ed-stim-wrap {
+    display: flex;
+  }
+  .tap-stim-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #065f46;
+  }
+  .tap-stim-toggles {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tap-stim-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #047857;
+    cursor: pointer;
+    user-select: none;
+  }
+  .tap-stim-chk input {
+    width: 14px;
+    height: 14px;
+    accent-color: #10b981;
+    cursor: pointer;
+    margin: 0;
+  }
+  .tap-stim-reset {
+    border: 1px solid #86efac;
+    background: #ffffff;
+    color: #047857;
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .tap-stim-reset:hover {
+    background: #dcfce7;
+  }
+  .tap-stim-inputs {
+    display: grid;
+    grid-template-columns: 102px minmax(0, 1fr);
+    gap: 7px;
+    align-items: center;
+  }
+  .tap-stim-inputs.is-disabled {
+    opacity: 0.48;
+  }
+  .tap-stim-count-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .tap-stim-count-box .input {
+    padding-right: 40px;
+    font-weight: 700;
+  }
+  .tap-stim-suffix {
+    position: absolute;
+    right: 9px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #059669;
+    pointer-events: none;
+    user-select: none;
+  }
+  .tap-stim-suffix.is-hidden {
+    display: none;
+  }
+  .tap-stim-preview {
+    font-size: 11px;
+    color: #047857;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .tap-stim-preview b {
+    color: #064e3b;
+  }
+  body.dark-mode .tapping-year-row .tap-ed-stim-wrap,
+  body.dark-mode .bt-stim-box {
+    background: rgba(16, 185, 129, 0.11);
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  body.dark-mode .tap-stim-head,
+  body.dark-mode .tap-stim-chk,
+  body.dark-mode .tap-stim-preview {
+    color: #6ee7b7;
+  }
+  body.dark-mode .tap-stim-preview b {
+    color: #ecfdf5;
+  }
+  body.dark-mode .tap-stim-reset {
+    background: #0d1422;
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+  .bt-stim-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+  }
+  @media (max-width: 680px) {
+    .tapping-year-row .tap-ed-stim-wrap {
+      grid-column: 1 / -1;
+      grid-row: 4;
+    }
+    .tapping-year-row .tap-ed-note-wrap {
+      grid-column: 1 / -1;
+      grid-row: 5;
+    }
+    .tap-stim-inputs {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -6298,7 +6442,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label>Năm cạo *</label>
-            <input id="btYear" type="number" class="input" min="1980" max="2099" value="2026">
+            <input id="btYear" type="number" class="input" min="1980" max="2099" value="2026" oninput="refreshBatchStimPreview()">
           </div>
           <div class="form-group">
             <label>Bảng cạo chính *</label>
@@ -6325,8 +6469,28 @@
             <input id="btVal" type="text" class="input" list="listBangCaoNam" placeholder="Tự động ghép Chính + Phụ..." style="font-weight:700; color:var(--green);" oninput="syncChinhPhuFromBtVal()">
           </div>
           <div class="form-group full">
+            <div class="bt-stim-box" id="btStimBox" data-stim-custom="0">
+              <div class="tap-stim-head">
+                <span>Số lần kích thích trong năm (tự điền theo bảng cạo)</span>
+                <div class="tap-stim-toggles">
+                  <label class="tap-stim-chk"><input type="checkbox" id="btStimEnabled" checked onchange="onBatchStimEdited()"> Hiện</label>
+                  <label class="tap-stim-chk"><input type="checkbox" id="btStimPerY" checked onchange="onBatchStimEdited()"> Kèm /y</label>
+                  <button type="button" class="tap-stim-reset" onclick="resetBatchStimToDefault()" title="Đặt lại theo bảng cạo đang chọn">↺ Mặc định</button>
+                </div>
+              </div>
+              <div class="tap-stim-inputs" id="btStimInputsWrap">
+                <input id="btStimEt" type="text" class="input" value="ET 2,5%" placeholder="VD: ET 2,5%" oninput="onBatchStimEdited()">
+                <div class="tap-stim-count-box">
+                  <input id="btStimCount" type="text" class="input" placeholder="Số lần (VD: 5-6)" oninput="onBatchStimEdited()">
+                  <span id="btStimSuffix" class="tap-stim-suffix">/y</span>
+                </div>
+              </div>
+              <div id="btStimPreview" class="tap-stim-preview"></div>
+            </div>
+          </div>
+          <div class="form-group full">
             <label for="btNote">Ghi chú chế độ thu hoạch mủ cho năm này (tùy chọn — hiện trên phiếu PDF)</label>
-            <textarea id="btNote" rows="2" class="input tap-ed-note" placeholder="VD: d3, ET 2,5%, 4 lần/năm... (để trống nếu không có)"></textarea>
+            <textarea id="btNote" rows="2" class="input tap-ed-note" placeholder="VD: Lưu ý kỹ thuật, nhịp độ cạo... (để trống nếu không có)"></textarea>
           </div>
           <div class="form-group full">
             <label>Cách thiết kế cập nhật chung (tùy chọn)</label>
@@ -6703,6 +6867,10 @@
           <label class="toggle-pill" style="font-size:12px;">
             <input type="checkbox" id="pdfIncludeNotes" onchange="refreshSurveyPdfPlan(false)">
             Tự chèn ghi chú hiện trường (nếu có)
+          </label>
+          <label class="toggle-pill" style="font-size:12px;">
+            <input type="checkbox" id="pdfIncludeStim" checked onchange="refreshSurveyPdfPlan()">
+            Hiện chế độ kích thích (ET /y)
           </label>
           <label class="toggle-pill" style="font-size:12px;">
             <input type="checkbox" id="pdfColorDiagram" onchange="refreshSurveyPdfPlan(false)">
@@ -7288,9 +7456,89 @@ function normalizeLotRow(raw, idx) {
     lng: coords.lng,
     bang_cao_nam: extractYearlyTappingCols(raw),
     bang_cao_ghi_chu: extractYearlyTappingNotes(raw),
+    bang_cao_kich_thich: extractYearlyTappingStim(raw),
     custom_history: !!raw.custom_history
   };
   return computeLotFormulas(row);
+}
+
+function getDefaultStimCountForTapping(tappingStr) {
+  const s = toStr(tappingStr);
+  if (!s || typeof parseTappingNotation !== 'function') return '';
+  const parts = parseTappingNotation(s, '', false);
+  if (!parts.length) return '';
+  // Cạo úp HO ưu tiên nếu có cạo úp trong cặp ghép
+  const p = parts.find(x => x.baseType === 'HO') || parts[0];
+  if (p.baseType === 'HO') return '6';
+  if (p.baseType === 'BI') return '3-4';
+  if (p.baseType === 'BO') {
+    if (p.side === 1) {
+      if (p.tier === 1) return '3';
+      if (p.tier !== null && p.tier >= 2 && p.tier <= 5) return '4-5';
+      if (p.tier !== null && p.tier >= 6) return '5-6';
+      return '4-5';
+    }
+    if (p.side === 2) {
+      if (p.tier === 1) return '4';
+      if (p.tier !== null && p.tier >= 2) return '5-6';
+      return '5-6';
+    }
+  }
+  return '';
+}
+
+function makeDefaultStimEntry(tappingStr) {
+  const cnt = getDefaultStimCountForTapping(tappingStr);
+  return {
+    enabled: true,
+    et: 'ET 2,5%',
+    count: cnt,
+    showPerY: true,
+    custom: false
+  };
+}
+
+function normalizeStimEntry(raw) {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw === 'string') {
+    const s = raw.trim();
+    if (!s || s === '__NONE__' || s === '-') {
+      return { enabled: false, et: 'ET 2,5%', count: '', showPerY: true, custom: true };
+    }
+    const hasPerY = /\/y\s*$/i.test(s);
+    const noY = s.replace(/\s*\/y\s*$/i, '').trim();
+    const etMatch = noY.match(/^(ET\s*[\d.,]+%?)\s*(.*)$/i);
+    if (etMatch) {
+      return {
+        enabled: true,
+        et: etMatch[1].trim(),
+        count: etMatch[2].trim(),
+        showPerY: hasPerY,
+        custom: true
+      };
+    }
+    return { enabled: true, et: '', count: noY, showPerY: hasPerY, custom: true };
+  }
+  if (typeof raw === 'object') {
+    return {
+      enabled: raw.enabled !== false,
+      et: raw.et !== undefined && raw.et !== null ? toStr(raw.et) : 'ET 2,5%',
+      count: toStr(raw.count),
+      showPerY: raw.showPerY !== false,
+      custom: !!raw.custom
+    };
+  }
+  return null;
+}
+
+function formatStimDisplay(stimObj) {
+  const norm = normalizeStimEntry(stimObj);
+  if (!norm || !norm.enabled) return '';
+  const cleanCount = toStr(norm.count).replace(/\s*\/y\s*$/i, '').trim();
+  if (!cleanCount) return '';
+  const countPart = norm.showPerY !== false ? `${cleanCount}/y` : cleanCount;
+  const etPart = toStr(norm.et);
+  return [etPart, countPart].filter(Boolean).join(' ');
 }
 
 function extractYearlyTappingCols(raw) {
@@ -7303,7 +7551,7 @@ function extractYearlyTappingCols(raw) {
   }
   if (raw && typeof raw === 'object') {
     Object.keys(raw).forEach(k => {
-      if (k === 'bang_cao_nam' || k === 'bang_cao_ghi_chu' || k === 'nam_tc') return;
+      if (k === 'bang_cao_nam' || k === 'bang_cao_ghi_chu' || k === 'bang_cao_kich_thich' || k === 'nam_tc') return;
       const nk = normKey(k);
       const m = nk.match(/^(?:bang_cao_?|bc_?|bang_?)((?:19|20)\d{2})$/) || nk.match(/^((?:19|20)\d{2})$/);
       if (m) {
@@ -7325,12 +7573,38 @@ function extractYearlyTappingNotes(raw) {
   }
   if (raw && typeof raw === 'object') {
     Object.keys(raw).forEach(k => {
-      if (k === 'bang_cao_nam' || k === 'bang_cao_ghi_chu' || k === 'nam_tc') return;
+      if (k === 'bang_cao_nam' || k === 'bang_cao_ghi_chu' || k === 'bang_cao_kich_thich' || k === 'nam_tc') return;
       const nk = normKey(k);
       const m = nk.match(/^(?:ghi_chu_?(?:bang_cao_?|bc_?)?|gc_?(?:bang_cao_?|bc_?)?)((?:19|20)\d{2})$/);
       if (m) {
         const val = toStr(raw[k]);
         if (val && val !== '-') map[m[1]] = val;
+      }
+    });
+  }
+  return map;
+}
+
+function extractYearlyTappingStim(raw) {
+  const map = {};
+  if (raw && raw.bang_cao_kich_thich && typeof raw.bang_cao_kich_thich === 'object') {
+    Object.keys(raw.bang_cao_kich_thich).forEach(y => {
+      if (!/^(?:19|20)\d{2}$/.test(String(y))) return;
+      const norm = normalizeStimEntry(raw.bang_cao_kich_thich[y]);
+      if (norm) map[String(y)] = norm;
+    });
+  }
+  if (raw && typeof raw === 'object') {
+    Object.keys(raw).forEach(k => {
+      if (k === 'bang_cao_nam' || k === 'bang_cao_ghi_chu' || k === 'bang_cao_kich_thich' || k === 'nam_tc') return;
+      const nk = normKey(k);
+      const m = nk.match(/^(?:kich_thich_?(?:bang_cao_?|bc_?)?|kt_?(?:bang_cao_?|bc_?)?)((?:19|20)\d{2})$/);
+      if (m) {
+        const val = toStr(raw[k]);
+        if (val && val !== '-') {
+          const norm = normalizeStimEntry(val);
+          if (norm) map[m[1]] = norm;
+        }
       }
     });
   }
@@ -7716,13 +7990,29 @@ function getSortedYearlyTappingNoteColumns(rows) {
   return Array.from(yearSet).sort((a, b) => Number(a) - Number(b));
 }
 
+function getSortedYearlyTappingStimColumns(rows) {
+  const yearSet = new Set();
+  (rows || []).forEach(r => {
+    if (r && r.bang_cao_kich_thich && typeof r.bang_cao_kich_thich === 'object') {
+      Object.keys(r.bang_cao_kich_thich).forEach(y => {
+        if (/^(?:19|20)\d{2}$/.test(String(y)) && formatStimDisplay(r.bang_cao_kich_thich[y])) {
+          yearSet.add(String(y));
+        }
+      });
+    }
+  });
+  return Array.from(yearSet).sort((a, b) => Number(a) - Number(b));
+}
+
 function sanitizeLotsForExcel(rows) {
   const sortedYears = getSortedYearlyTappingColumns(rows);
   const noteYearsSet = new Set(getSortedYearlyTappingNoteColumns(rows));
+  const stimYearsSet = new Set(getSortedYearlyTappingStimColumns(rows));
   const extraNoteYears = Array.from(noteYearsSet).filter(y => !sortedYears.includes(y)).sort((a, b) => Number(a) - Number(b));
   return rows.map(r => {
     const bcn = (r && r.bang_cao_nam && typeof r.bang_cao_nam === 'object') ? r.bang_cao_nam : {};
     const bcgc = (r && r.bang_cao_ghi_chu && typeof r.bang_cao_ghi_chu === 'object') ? r.bang_cao_ghi_chu : {};
+    const bckt = (r && r.bang_cao_kich_thich && typeof r.bang_cao_kich_thich === 'object') ? r.bang_cao_kich_thich : {};
     const out = {
       id: r.id ?? '',
       cong_ty: r.cong_ty ?? '',
@@ -7746,6 +8036,7 @@ function sanitizeLotsForExcel(rows) {
     };
     sortedYears.forEach(y => {
       out[`Bảng cạo ${y}`] = toStr(bcn[y]);
+      if (stimYearsSet.has(y)) out[`Kích thích BC ${y}`] = formatStimDisplay(bckt[y]);
       if (noteYearsSet.has(y)) out[`Ghi chú BC ${y}`] = toStr(bcgc[y]);
     });
     extraNoteYears.forEach(y => {
@@ -11272,12 +11563,15 @@ function getDashTargetLots() {
 }
 
 /* ---------- CENTRAL ROCK-SOLID BATCH APPLY DIRECTLY ON state.lots ---------- */
-async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false, cachThietKe = '', yearNoteMap = null } = {}) {
+async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false, cachThietKe = '', yearNoteMap = null, yearStimMap = null } = {}) {
   const validYears = Object.keys(yearMap || {})
     .filter(y => /^(?:19|20)\d{2}$/.test(String(y)) && toStr(yearMap[y]))
     .sort((a, b) => Number(a) - Number(b));
   const noteKeys = (yearNoteMap && typeof yearNoteMap === 'object')
     ? Object.keys(yearNoteMap).filter(y => /^(?:19|20)\d{2}$/.test(String(y)))
+    : [];
+  const stimKeys = (yearStimMap && typeof yearStimMap === 'object')
+    ? Object.keys(yearStimMap).filter(y => /^(?:19|20)\d{2}$/.test(String(y)))
     : [];
 
   if (!requireEditPermission()) return { updatedCount: 0, totalTargets: 0, years: [] };
@@ -11290,6 +11584,7 @@ async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false
     if (!targetRefSet.has(lot) && !targetIdSet.has(lot.id)) return;
     if (!lot.bang_cao_nam || typeof lot.bang_cao_nam !== 'object') lot.bang_cao_nam = {};
     if (!lot.bang_cao_ghi_chu || typeof lot.bang_cao_ghi_chu !== 'object') lot.bang_cao_ghi_chu = {};
+    if (!lot.bang_cao_kich_thich || typeof lot.bang_cao_kich_thich !== 'object') lot.bang_cao_kich_thich = {};
     let touched = false;
     validYears.forEach(y => {
       if (!onlyEmpty || !toStr(lot.bang_cao_nam[y])) {
@@ -11305,6 +11600,18 @@ async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false
           touched = true;
         } else if (lot.bang_cao_ghi_chu[y]) {
           delete lot.bang_cao_ghi_chu[y];
+          touched = true;
+        }
+      }
+    });
+    stimKeys.forEach(y => {
+      const sv = normalizeStimEntry(yearStimMap[y]);
+      if (!onlyEmpty || !lot.bang_cao_kich_thich[y]) {
+        if (sv) {
+          lot.bang_cao_kich_thich[y] = { ...sv };
+          touched = true;
+        } else if (lot.bang_cao_kich_thich[y]) {
+          delete lot.bang_cao_kich_thich[y];
           touched = true;
         }
       }
@@ -11402,15 +11709,21 @@ function detectSharedGroupTapping(lots) {
         ? { ...(lots[0].bang_cao_nam || {}) }
         : { [first.year]: first.val };
       const sharedNoteMap = {};
+      const sharedStimMap = {};
       Object.keys(sharedMap).forEach(y => {
         for (let k = 0; k < lots.length; k++) {
           const nv = toStr(lots[k].bang_cao_ghi_chu && lots[k].bang_cao_ghi_chu[y]);
           if (nv) { sharedNoteMap[y] = nv; break; }
         }
+        for (let k = 0; k < lots.length; k++) {
+          const sv = normalizeStimEntry(lots[k].bang_cao_kich_thich && lots[k].bang_cao_kich_thich[y]);
+          if (sv) { sharedStimMap[y] = sv; break; }
+        }
       });
       return {
         sharedMap,
         sharedNoteMap,
+        sharedStimMap,
         latestYear: first.year,
         latestVal: first.val,
         sourceMode: allSameFull && first.yearsCount > 1 ? 'group_full' : 'group_latest',
@@ -11894,6 +12207,7 @@ function toggleTappingYearEditor() {
 
   let baseMap = {};
   let baseNoteMap = {};
+  let baseStimMap = {};
   let isCustom = false;
   if (_currentTappingCtx.mode === 'group') {
     if (titleEl) titleEl.textContent = `Cập nhật Bảng cạo & Lịch sử chung cho ${targets.length} lô đang lọc`;
@@ -11901,6 +12215,7 @@ function toggleTappingYearEditor() {
     if (saveAllBtn) saveAllBtn.style.display = 'none';
     baseMap = _currentTappingCtx.shared.sharedMap || {};
     baseNoteMap = _currentTappingCtx.shared.sharedNoteMap || {};
+    baseStimMap = _currentTappingCtx.shared.sharedStimMap || {};
     isCustom = !!_currentTappingCtx.shared.customHistory;
   } else {
     const lot = _currentTappingCtx.lot;
@@ -11913,42 +12228,55 @@ function toggleTappingYearEditor() {
     }
     baseMap = lot.bang_cao_nam || {};
     baseNoteMap = lot.bang_cao_ghi_chu || {};
+    baseStimMap = lot.bang_cao_kich_thich || {};
     isCustom = !!lot.custom_history;
   }
 
   const built = buildEditableHistoryMap(baseMap, { customHistory: isCustom, tuoiCao: getActiveContextTappingAge(_currentTappingCtx) });
   _tappingEditorSavedSnapshot = { ...built.savedMap };
   _tappingEditorNoteSnapshot = { ...baseNoteMap };
+  _tappingEditorStimSnapshot = { ...baseStimMap };
   _tappingEditorInitSavedYears = Object.keys(built.savedMap).sort((a, b) => Number(a) - Number(b));
   _tappingEditorHasInferred = built.inferredYearsSet.size > 0;
-  renderTappingEditorRows(built.fullMap, built.inferredYearsSet, baseNoteMap);
+  renderTappingEditorRows(built.fullMap, built.inferredYearsSet, baseNoteMap, baseStimMap);
 }
 
 let _tappingEditorNoteSnapshot = {};
+let _tappingEditorStimSnapshot = {};
 
-function renderTappingEditorRows(map, inferredYearsSet = new Set(), noteMap = null) {
+function renderTappingEditorRows(map, inferredYearsSet = new Set(), noteMap = null, stimMap = null) {
   const container = document.getElementById('tappingEditorRows');
   if (!container) return;
   const notes = noteMap !== null ? (noteMap || {}) : (_tappingEditorNoteSnapshot || {});
+  const stims = stimMap !== null ? (stimMap || {}) : (_tappingEditorStimSnapshot || {});
   const years = Object.keys(map || {})
     .filter(y => /^(?:19|20)\d{2}$/.test(String(y)) && toStr(map[y]))
     .sort((a, b) => Number(b) - Number(a));
   const headHtml = `<div class="tapping-year-head"><span>Năm (mới → cũ)</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
   if (!years.length) {
     const curY = String(new Date().getFullYear());
-    container.innerHTML = headHtml + makeTappingEditorRowHtml(curY, '', false, notes[curY] || '');
+    container.innerHTML = headHtml + makeTappingEditorRowHtml(curY, '', false, notes[curY] || '', stims[curY] || null, true);
   } else {
-    container.innerHTML = headHtml + years.map(y => makeTappingEditorRowHtml(y, map[y] || '', inferredYearsSet.has(String(y)), notes[y] || '')).join('');
+    container.innerHTML = headHtml + years.map((y, idx) =>
+      makeTappingEditorRowHtml(y, map[y] || '', inferredYearsSet.has(String(y)), notes[y] || '', stims[y] || null, idx === 0)
+    ).join('');
   }
+  syncNewestYearStimVisibility(container);
   renderTappingHistoryToolbar();
 }
 
-function makeTappingEditorRowHtml(year, val, isInferred = false, note = '') {
+function makeTappingEditorRowHtml(year, val, isInferred = false, note = '', savedStim = null, isNewest = false) {
   const sp = splitTappingToChinhPhu(val || '');
   const badgeHtml = isInferred
     ? '<span class="tap-src-badge inferred" title="Lịch sử được hệ thống tự suy ra — bạn có thể sửa hoặc xóa trực tiếp">Tự suy</span>'
     : (toStr(val) ? '<span class="tap-src-badge saved">Đã lưu</span>' : '');
-  return `<div class="tapping-year-row ${isInferred ? 'tap-row-inferred' : ''}" data-inferred="${isInferred ? '1' : '0'}">
+  const normSaved = normalizeStimEntry(savedStim);
+  const effStim = normSaved || makeDefaultStimEntry(val || '');
+  const isCustomStim = !!(normSaved && normSaved.custom);
+  const showStim = isNewest || !!normSaved;
+  const stimPreview = buildRowStimPreviewHtml(year, val || '', effStim);
+
+  return `<div class="tapping-year-row ${isInferred ? 'tap-row-inferred' : ''} ${showStim ? 'tap-show-stim' : ''}" data-inferred="${isInferred ? '1' : '0'}" data-stim-custom="${isCustomStim ? '1' : '0'}" data-has-saved-stim="${normSaved ? '1' : '0'}">
     <div class="tap-year-cell">
       <input type="number" class="input tap-ed-year" value="${escHtml(year)}" placeholder="Năm" min="1980" max="2099" oninput="onTappingEditorRowEdited(this)">
       ${badgeHtml}
@@ -11971,10 +12299,136 @@ function makeTappingEditorRowHtml(year, val, isInferred = false, note = '') {
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
       <span class="tap-rem-lbl">Bỏ năm</span>
     </button>
+    <div class="tap-ed-stim-wrap">
+      <div class="tap-stim-head">
+        <span>Số lần kích thích trong năm</span>
+        <div class="tap-stim-toggles">
+          <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chế độ kích thích trên PDF"><input type="checkbox" class="tap-ed-stim-enabled" ${effStim.enabled ? 'checked' : ''} onchange="onRowStimEdited(this)"> Hiện</label>
+          <label class="tap-stim-chk" title="Bỏ tick nếu không muốn hiện chữ /y"><input type="checkbox" class="tap-ed-stim-pery" ${effStim.showPerY ? 'checked' : ''} onchange="onRowStimEdited(this)"> Kèm /y</label>
+          <button type="button" class="tap-stim-reset" title="Tự điền lại mặc định theo bảng cạo" onclick="resetRowStimToDefault(this)">↺ Mặc định</button>
+        </div>
+      </div>
+      <div class="tap-stim-inputs ${effStim.enabled ? '' : 'is-disabled'}">
+        <input type="text" class="input tap-ed-stim-et" value="${escHtml(effStim.et)}" placeholder="VD: ET 2,5%" oninput="onRowStimEdited(this)">
+        <div class="tap-stim-count-box">
+          <input type="text" class="input tap-ed-stim-count" value="${escHtml(effStim.count)}" placeholder="Số lần (VD: 5-6)" oninput="onRowStimEdited(this)">
+          <span class="tap-stim-suffix ${effStim.showPerY ? '' : 'is-hidden'}">/y</span>
+        </div>
+      </div>
+      <div class="tap-stim-preview">${stimPreview}</div>
+    </div>
     <div class="tap-ed-note-wrap">
       <textarea class="input tap-ed-note" rows="2" placeholder="Ghi chú chế độ thu hoạch mủ (tùy chọn)..." oninput="onTappingEditorRowEdited(this)">${escHtml(note || '')}</textarea>
     </div>
   </div>`;
+}
+
+function buildRowStimPreviewHtml(year, tappingVal, stimObj) {
+  const baseLine = tappingVal ? `${year ? `${year}: ` : ''}${tappingVal}` : (year ? `${year}: (chưa chọn bảng cạo)` : '(chưa chọn bảng cạo)');
+  const stimTxt = formatStimDisplay(stimObj);
+  if (stimTxt) {
+    return `Xuất PDF: <b>${escHtml(baseLine)} ${escHtml(stimTxt)}</b>`;
+  }
+  return `Xuất PDF: <b>${escHtml(baseLine)}</b> <span style="opacity:0.75;">(không kèm kích thích)</span>`;
+}
+
+function getRowCombinedTapping(row) {
+  if (!row) return '';
+  const c = toStr(row.querySelector('.tap-ed-chinh')?.value);
+  const p = toStr(row.querySelector('.tap-ed-phu')?.value);
+  return c ? (p ? `${c} + ${p}` : c) : p;
+}
+
+function readStimFromRow(row) {
+  if (!row) return null;
+  const enEl = row.querySelector('.tap-ed-stim-enabled');
+  const perYEl = row.querySelector('.tap-ed-stim-pery');
+  const etEl = row.querySelector('.tap-ed-stim-et');
+  const cntEl = row.querySelector('.tap-ed-stim-count');
+  if (!enEl || !cntEl) return null;
+  return {
+    enabled: !!enEl.checked,
+    et: toStr(etEl?.value),
+    count: toStr(cntEl.value),
+    showPerY: perYEl ? !!perYEl.checked : true,
+    custom: row.dataset.stimCustom === '1'
+  };
+}
+
+function refreshRowStimUI(row, autoUpdateCount = false) {
+  if (!row) return;
+  const combined = getRowCombinedTapping(row);
+  const yr = toStr(row.querySelector('.tap-ed-year')?.value);
+  const cntEl = row.querySelector('.tap-ed-stim-count');
+  const etEl = row.querySelector('.tap-ed-stim-et');
+  const enEl = row.querySelector('.tap-ed-stim-enabled');
+  const perYEl = row.querySelector('.tap-ed-stim-pery');
+  const inputsWrap = row.querySelector('.tap-stim-inputs');
+  const suffixEl = row.querySelector('.tap-stim-suffix');
+  const prevEl = row.querySelector('.tap-stim-preview');
+  if (!cntEl || !enEl) return;
+
+  if (autoUpdateCount && row.dataset.stimCustom !== '1') {
+    const defCnt = getDefaultStimCountForTapping(combined);
+    cntEl.value = defCnt;
+    if (etEl && !toStr(etEl.value)) etEl.value = 'ET 2,5%';
+  }
+
+  const enabled = !!enEl.checked;
+  const showPerY = perYEl ? !!perYEl.checked : true;
+  if (inputsWrap) inputsWrap.classList.toggle('is-disabled', !enabled);
+  if (suffixEl) suffixEl.classList.toggle('is-hidden', !showPerY || /\/y\s*$/i.test(toStr(cntEl.value)));
+  if (prevEl) {
+    prevEl.innerHTML = buildRowStimPreviewHtml(yr, combined, readStimFromRow(row));
+  }
+}
+
+function syncNewestYearStimVisibility(container) {
+  if (!container) return;
+  const rows = Array.from(container.querySelectorAll('.tapping-year-row'));
+  if (!rows.length) return;
+  let maxYr = -Infinity;
+  let newestRow = rows[0];
+  rows.forEach(r => {
+    const y = Number(r.querySelector('.tap-ed-year')?.value);
+    if (Number.isFinite(y) && y > maxYr) {
+      maxYr = y;
+      newestRow = r;
+    }
+  });
+  rows.forEach(r => {
+    const isNewest = (r === newestRow);
+    const keepVisible = isNewest || r.dataset.hasSavedStim === '1' || r.dataset.stimCustom === '1';
+    r.classList.toggle('tap-show-stim', keepVisible);
+    if (keepVisible) {
+      refreshRowStimUI(r, isNewest && r.dataset.stimCustom !== '1');
+    }
+  });
+}
+
+function onRowStimEdited(el) {
+  const row = el && el.closest ? el.closest('.tapping-year-row') : null;
+  if (!row) return;
+  row.dataset.stimCustom = '1';
+  if (row.dataset.inferred === '1') row.dataset.edited = '1';
+  refreshRowStimUI(row, false);
+}
+
+function resetRowStimToDefault(btn) {
+  const row = btn && btn.closest ? btn.closest('.tapping-year-row') : null;
+  if (!row) return;
+  const combined = getRowCombinedTapping(row);
+  const def = makeDefaultStimEntry(combined);
+  row.dataset.stimCustom = '0';
+  const enEl = row.querySelector('.tap-ed-stim-enabled');
+  const perYEl = row.querySelector('.tap-ed-stim-pery');
+  const etEl = row.querySelector('.tap-ed-stim-et');
+  const cntEl = row.querySelector('.tap-ed-stim-count');
+  if (enEl) enEl.checked = true;
+  if (perYEl) perYEl.checked = true;
+  if (etEl) etEl.value = def.et;
+  if (cntEl) cntEl.value = def.count;
+  refreshRowStimUI(row, false);
 }
 
 function onTappingEditorRowEdited(el) {
@@ -11982,13 +12436,24 @@ function onTappingEditorRowEdited(el) {
   if (row && row.dataset.inferred === '1') {
     row.dataset.edited = '1';
   }
+  if (row) {
+    const isPanelChange = el.classList && (el.classList.contains('tap-ed-chinh') || el.classList.contains('tap-ed-phu'));
+    const isYearChange = el.classList && el.classList.contains('tap-ed-year');
+    if (isYearChange) {
+      syncNewestYearStimVisibility(row.parentElement);
+    } else if (row.classList.contains('tap-show-stim')) {
+      refreshRowStimUI(row, isPanelChange);
+    }
+  }
   renderTappingHistoryToolbar();
 }
 
 function removeTappingEditorRow(btn) {
   const row = btn.closest('.tapping-year-row');
+  const container = row ? row.parentElement : null;
   if (row) row.remove();
   _tappingEditorKeepImplicit = false;
+  if (container) syncNewestYearStimVisibility(container);
   renderTappingHistoryToolbar();
 }
 
@@ -12079,6 +12544,7 @@ function resizeEditorPanelHistory(panelKind, count) {
   if (!container) return;
   const map = readYearMapFromRows(container);
   const curNotes = readYearNotesFromRows(container);
+  const curStims = readYearStimFromRows(container);
   const st = analyzeEditorTappingStructure(map);
   if (!st.items.length) return;
 
@@ -12100,7 +12566,7 @@ function resizeEditorPanelHistory(panelKind, count) {
       if (!savedSnap[yr]) inferredSet.add(yr);
     }
     _tappingEditorKeepImplicit = false;
-    renderTappingEditorRows(newMap, inferredSet, curNotes);
+    renderTappingEditorRows(newMap, inferredSet, curNotes, curStims);
     showToast(`Đã đổi lịch sử BO-1 thành ${count} năm (${anchorYear - count}–${anchorYear - 1}). Bấm Lưu để áp dụng!`, 'info');
   } else if (panelKind === 'bo2' && st.firstHOorBIIdx >= 0) {
     // Keep everything from firstHOorBIIdx onward untouched
@@ -12124,7 +12590,7 @@ function resizeEditorPanelHistory(panelKind, count) {
       if (!savedSnap[yr]) inferredSet.add(yr);
     }
     _tappingEditorKeepImplicit = false;
-    renderTappingEditorRows(newMap, inferredSet, curNotes);
+    renderTappingEditorRows(newMap, inferredSet, curNotes, curStims);
     showToast(`Đã đổi lịch sử BO-2 thành ${count} năm (BO-1 giữ ${bo1Keep} năm). Bấm Lưu để áp dụng!`, 'info');
   }
 }
@@ -12137,9 +12603,10 @@ function packEditorHistoryYears() {
     const c = toStr(row.querySelector('.tap-ed-chinh')?.value);
     const p = toStr(row.querySelector('.tap-ed-phu')?.value);
     const note = toStr(row.querySelector('.tap-ed-note')?.value);
+    const stim = row.classList.contains('tap-show-stim') ? readStimFromRow(row) : null;
     const val = c ? (p ? `${c} + ${p}` : c) : p;
     const isInf = row.dataset.inferred === '1';
-    return { y, val, note, isInf };
+    return { y, val, note, stim, isInf };
   }).filter(r => r.y >= 1980 && r.y <= 2099 && r.val).sort((a, b) => a.y - b.y);
 
   if (rows.length < 2) return;
@@ -12150,12 +12617,14 @@ function packEditorHistoryYears() {
 
   const newMap = {};
   const newNotes = {};
+  const newStims = {};
   const inferredSet = new Set();
   // Pack rows BEFORE anchorIdx consecutively backward from anchorYear - 1
   for (let i = anchorIdx - 1, step = 1; i >= 0; i--, step++) {
     const yr = String(anchorYear - step);
     newMap[yr] = rows[i].val;
     if (rows[i].note) newNotes[yr] = rows[i].note;
+    if (rows[i].stim) newStims[yr] = rows[i].stim;
     if (rows[i].isInf) inferredSet.add(yr);
   }
   // Keep anchorIdx and after as-is
@@ -12163,10 +12632,11 @@ function packEditorHistoryYears() {
     const yr = String(rows[i].y);
     newMap[yr] = rows[i].val;
     if (rows[i].note) newNotes[yr] = rows[i].note;
+    if (rows[i].stim) newStims[yr] = rows[i].stim;
     if (rows[i].isInf) inferredSet.add(yr);
   }
   _tappingEditorKeepImplicit = false;
-  renderTappingEditorRows(newMap, inferredSet, newNotes);
+  renderTappingEditorRows(newMap, inferredSet, newNotes, newStims);
   showToast(`Đã dồn các năm lịch sử liền mạch đến năm ${anchorYear - 1}!`, 'info');
 }
 
@@ -12174,21 +12644,33 @@ function reinferEditorHistory() {
   const container = document.getElementById('tappingEditorRows');
   if (!container) return;
   const curNotes = readYearNotesFromRows(container);
+  const curStims = readYearStimFromRows(container);
   const baseMap = Object.keys(_tappingEditorSavedSnapshot || {}).length
     ? _tappingEditorSavedSnapshot
     : readYearMapFromRows(container);
   const ctxAge = getActiveContextTappingAge(_currentTappingCtx);
   const built = buildEditableHistoryMap(baseMap, { forceInfer: true, customHistory: false, tuoiCao: ctxAge });
   _tappingEditorKeepImplicit = false;
-  renderTappingEditorRows(built.fullMap, built.inferredYearsSet, { ...(_tappingEditorNoteSnapshot || {}), ...curNotes });
+  renderTappingEditorRows(
+    built.fullMap,
+    built.inferredYearsSet,
+    { ...(_tappingEditorNoteSnapshot || {}), ...curNotes },
+    { ...(_tappingEditorStimSnapshot || {}), ...curStims }
+  );
   showToast(`Đã tự suy lại lịch sử${ctxAge ? ` theo tuổi cạo ${ctxAge}` : ''} (mặc định 6 BO-1, 3 BO-2, tầng 1 S/4).`, 'info');
 }
 
 function keepOnlySavedYearsInEditor() {
   const container = document.getElementById('tappingEditorRows');
   const curNotes = readYearNotesFromRows(container);
+  const curStims = readYearStimFromRows(container);
   _tappingEditorKeepImplicit = true;
-  renderTappingEditorRows(_tappingEditorSavedSnapshot || {}, new Set(), { ...(_tappingEditorNoteSnapshot || {}), ...curNotes });
+  renderTappingEditorRows(
+    _tappingEditorSavedSnapshot || {},
+    new Set(),
+    { ...(_tappingEditorNoteSnapshot || {}), ...curNotes },
+    { ...(_tappingEditorStimSnapshot || {}), ...curStims }
+  );
   showToast('Đã ẩn các dòng Tự suy — chỉ hiển thị các năm đã lưu.', 'info');
 }
 
@@ -12217,6 +12699,20 @@ function readYearNotesFromRows(container) {
   return map;
 }
 
+function readYearStimFromRows(container) {
+  const map = {};
+  if (!container) return map;
+  container.querySelectorAll('.tapping-year-row').forEach(row => {
+    if (!row.classList.contains('tap-show-stim')) return;
+    const y = toStr(row.querySelector('.tap-ed-year')?.value);
+    const combined = getRowCombinedTapping(row);
+    if (!/^(?:19|20)\d{2}$/.test(y) || !combined) return;
+    const stim = readStimFromRow(row);
+    if (stim) map[y] = stim;
+  });
+  return map;
+}
+
 function addTappingEditorRow() {
   const container = document.getElementById('tappingEditorRows');
   if (!container) return;
@@ -12224,10 +12720,11 @@ function addTappingEditorRow() {
     .map(el => Number(el.value))
     .filter(n => n >= 1980 && n <= 2099);
   const nextYear = existingYears.length ? Math.max(...existingYears) + 1 : new Date().getFullYear();
-  const rowHtml = makeTappingEditorRowHtml(String(nextYear), '', false);
+  const rowHtml = makeTappingEditorRowHtml(String(nextYear), '', false, '', null, true);
   const head = container.querySelector('.tapping-year-head');
   if (head) head.insertAdjacentHTML('afterend', rowHtml);
   else container.insertAdjacentHTML('afterbegin', rowHtml);
+  syncNewestYearStimVisibility(container);
   const newRow = head ? head.nextElementSibling : container.firstElementChild;
   if (newRow) {
     newRow.classList.add('tap-row-new');
@@ -12258,9 +12755,14 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
   const container = document.getElementById('tappingEditorRows');
   const map = readYearMapFromRows(container);
   const rawNoteMap = readYearNotesFromRows(container);
+  const rawStimMap = readYearStimFromRows(container);
   const noteMap = {};
+  const stimMap = {};
   Object.keys(rawNoteMap).forEach(y => {
     if (map[y]) noteMap[y] = rawNoteMap[y];
+  });
+  Object.keys(rawStimMap).forEach(y => {
+    if (map[y]) stimMap[y] = rawStimMap[y];
   });
   const keptYears = Object.keys(map).sort((a, b) => Number(a) - Number(b));
   const removedYears = _tappingEditorInitSavedYears.filter(y => !map[y]);
@@ -12285,10 +12787,14 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
       if (!targetRefSet.has(lot) && !targetIdSet.has(lot.id)) return;
       if (!lot.bang_cao_nam || typeof lot.bang_cao_nam !== 'object') lot.bang_cao_nam = {};
       if (!lot.bang_cao_ghi_chu || typeof lot.bang_cao_ghi_chu !== 'object') lot.bang_cao_ghi_chu = {};
+      if (!lot.bang_cao_kich_thich || typeof lot.bang_cao_kich_thich !== 'object') lot.bang_cao_kich_thich = {};
       if (saveCustomHistory) {
         // Replace full schedule so deleted/resized historical years apply cleanly across the group
         lot.bang_cao_nam = { ...map };
         lot.bang_cao_ghi_chu = { ...noteMap };
+        const clonedStim = {};
+        Object.keys(stimMap).forEach(y => { clonedStim[y] = { ...stimMap[y] }; });
+        lot.bang_cao_kich_thich = clonedStim;
         lot.custom_history = true;
         computeLotFormulas(lot);
         touchedLots.push(lot);
@@ -12299,6 +12805,7 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
           lot.bang_cao_nam[y] = map[y];
           if (noteMap[y]) lot.bang_cao_ghi_chu[y] = noteMap[y];
           else if (lot.bang_cao_ghi_chu[y]) delete lot.bang_cao_ghi_chu[y];
+          if (stimMap[y]) lot.bang_cao_kich_thich[y] = { ...stimMap[y] };
           touched = true;
         });
         removedYears.forEach(y => {
@@ -12308,6 +12815,10 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
           }
           if (lot.bang_cao_ghi_chu[y]) {
             delete lot.bang_cao_ghi_chu[y];
+            touched = true;
+          }
+          if (lot.bang_cao_kich_thich[y]) {
+            delete lot.bang_cao_kich_thich[y];
             touched = true;
           }
         });
@@ -12335,6 +12846,7 @@ async function saveTappingYearEditor(applyToAllFiltered = false) {
     const lot = _currentTappingCtx.lot;
     lot.bang_cao_nam = map;
     lot.bang_cao_ghi_chu = noteMap;
+    lot.bang_cao_kich_thich = stimMap;
     lot.custom_history = saveCustomHistory && keptYears.length > 0;
     computeLotFormulas(lot);
     await saveStateToDB(['lots', 'meta']);
@@ -12363,13 +12875,17 @@ async function quickCopySampleToFiltered(sampleOrigIdx) {
   // Copy ALL yearly tapping columns & per-year notes from the sample lot to every filtered lot directly in state.lots!
   const copyMap = {};
   const copyNotes = {};
+  const copyStims = {};
   const srcNotes = (sampleLot.bang_cao_ghi_chu && typeof sampleLot.bang_cao_ghi_chu === 'object') ? sampleLot.bang_cao_ghi_chu : {};
+  const srcStims = (sampleLot.bang_cao_kich_thich && typeof sampleLot.bang_cao_kich_thich === 'object') ? sampleLot.bang_cao_kich_thich : {};
   info.allYears.forEach(y => {
     copyMap[y] = sampleLot.bang_cao_nam[y];
     if (toStr(srcNotes[y])) copyNotes[y] = toStr(srcNotes[y]);
+    const sv = normalizeStimEntry(srcStims[y]);
+    if (sv) copyStims[y] = sv;
   });
 
-  const res = await applyYearlyTappingToTargets(targets, copyMap, { yearNoteMap: copyNotes });
+  const res = await applyYearlyTappingToTargets(targets, copyMap, { yearNoteMap: copyNotes, yearStimMap: copyStims });
   const card = document.getElementById('dashTappingCard');
   if (card && card.style.display !== 'none') {
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -12394,11 +12910,73 @@ function splitTappingToChinhPhu(fullStr) {
   return { chinh: s, phu: '' };
 }
 
+function setBatchStimUI(stimObj, isCustom = false) {
+  const box = document.getElementById('btStimBox');
+  const enEl = document.getElementById('btStimEnabled');
+  const perYEl = document.getElementById('btStimPerY');
+  const etEl = document.getElementById('btStimEt');
+  const cntEl = document.getElementById('btStimCount');
+  if (!box || !enEl || !cntEl) return;
+  const eff = normalizeStimEntry(stimObj) || makeDefaultStimEntry(toStr(document.getElementById('btVal')?.value));
+  box.dataset.stimCustom = isCustom ? '1' : '0';
+  enEl.checked = !!eff.enabled;
+  if (perYEl) perYEl.checked = eff.showPerY !== false;
+  if (etEl) etEl.value = eff.et;
+  cntEl.value = eff.count;
+  refreshBatchStimPreview();
+}
+
+function readBatchStimUI() {
+  const box = document.getElementById('btStimBox');
+  const enEl = document.getElementById('btStimEnabled');
+  const perYEl = document.getElementById('btStimPerY');
+  const etEl = document.getElementById('btStimEt');
+  const cntEl = document.getElementById('btStimCount');
+  if (!enEl || !cntEl) return null;
+  return {
+    enabled: !!enEl.checked,
+    et: toStr(etEl?.value),
+    count: toStr(cntEl.value),
+    showPerY: perYEl ? !!perYEl.checked : true,
+    custom: box?.dataset.stimCustom === '1'
+  };
+}
+
+function refreshBatchStimPreview() {
+  const stim = readBatchStimUI();
+  if (!stim) return;
+  const yr = toStr(document.getElementById('btYear')?.value);
+  const reg = toStr(document.getElementById('btVal')?.value);
+  document.getElementById('btStimInputsWrap')?.classList.toggle('is-disabled', !stim.enabled);
+  const suf = document.getElementById('btStimSuffix');
+  if (suf) suf.classList.toggle('is-hidden', !stim.showPerY || /\/y\s*$/i.test(stim.count));
+  const prev = document.getElementById('btStimPreview');
+  if (prev) prev.innerHTML = buildRowStimPreviewHtml(yr, reg, stim);
+}
+
+function onBatchStimEdited() {
+  const box = document.getElementById('btStimBox');
+  if (box) box.dataset.stimCustom = '1';
+  refreshBatchStimPreview();
+}
+
+function resetBatchStimToDefault() {
+  const reg = toStr(document.getElementById('btVal')?.value);
+  setBatchStimUI(makeDefaultStimEntry(reg), false);
+}
+
 function updateBatchTongHop() {
   const c = toStr(document.getElementById('btChinh')?.value);
   const p = toStr(document.getElementById('btPhu')?.value);
+  const combined = c ? (p ? `${c} + ${p}` : c) : p;
   const valEl = document.getElementById('btVal');
-  if (valEl) valEl.value = c ? (p ? `${c} + ${p}` : c) : p;
+  if (valEl) valEl.value = combined;
+  const box = document.getElementById('btStimBox');
+  if (box && box.dataset.stimCustom !== '1') {
+    const cntEl = document.getElementById('btStimCount');
+    if (cntEl) cntEl.value = getDefaultStimCountForTapping(combined);
+  }
+  refreshBatchStimPreview();
 }
 
 function syncChinhPhuFromBtVal() {
@@ -12408,6 +12986,12 @@ function syncChinhPhuFromBtVal() {
   const pEl = document.getElementById('btPhu');
   if (cEl) cEl.value = sp.chinh;
   if (pEl) pEl.value = sp.phu;
+  const box = document.getElementById('btStimBox');
+  if (box && box.dataset.stimCustom !== '1') {
+    const cntEl = document.getElementById('btStimCount');
+    if (cntEl) cntEl.value = getDefaultStimCountForTapping(v);
+  }
+  refreshBatchStimPreview();
 }
 
 function openBatchTappingModal(preselectOrigIdx = -1, focusClear = false) {
@@ -12466,6 +13050,8 @@ function openBatchTappingModal(preselectOrigIdx = -1, focusClear = false) {
       const btNoteRef = document.getElementById('btNote');
       if (btNoteRef) btNoteRef.value = toStr(targets[0].bang_cao_ghi_chu && targets[0].bang_cao_ghi_chu[refYrKey]);
       updateBatchTongHop();
+      const savedRefStim = normalizeStimEntry(targets[0].bang_cao_kich_thich && targets[0].bang_cao_kich_thich[refYrKey]);
+      setBatchStimUI(savedRefStim || makeDefaultStimEntry(document.getElementById('btVal').value), !!(savedRefStim && savedRefStim.custom));
     } else {
       const pickIdx = (preselectOrigIdx >= 0 && candidates.some(c => c.origIdx === preselectOrigIdx))
         ? preselectOrigIdx
@@ -12486,6 +13072,7 @@ function openBatchTappingModal(preselectOrigIdx = -1, focusClear = false) {
     document.getElementById('btChinh').value = '';
     document.getElementById('btPhu').value = '';
     document.getElementById('btVal').value = '';
+    setBatchStimUI(makeDefaultStimEntry(''), false);
   }
 
   renderBatchClearYearsUI(targets);
@@ -12579,6 +13166,8 @@ function onBatchSourceLotChange() {
   document.getElementById('btVal').value = info.val;
   const btNoteSrc = document.getElementById('btNote');
   if (btNoteSrc) btNoteSrc.value = toStr(lot.bang_cao_ghi_chu && lot.bang_cao_ghi_chu[info.year]);
+  const savedSrcStim = normalizeStimEntry(lot.bang_cao_kich_thich && lot.bang_cao_kich_thich[info.year]);
+  setBatchStimUI(savedSrcStim || makeDefaultStimEntry(info.val), !!(savedSrcStim && savedSrcStim.custom));
 
   if (info.allYears.length > 1) {
     scopeWrap.style.display = 'block';
@@ -12608,15 +13197,19 @@ async function applyBatchTappingModal() {
 
   const yearMapToApply = {};
   const yearNoteMapToApply = {};
+  const yearStimMapToApply = {};
 
   if (scopeMode === 'all_years' && srcVal !== '') {
     const srcLot = state.lots[Number(srcVal)];
     const srcMap = (srcLot && srcLot.bang_cao_nam) ? srcLot.bang_cao_nam : {};
     const srcNotes = (srcLot && srcLot.bang_cao_ghi_chu) ? srcLot.bang_cao_ghi_chu : {};
+    const srcStims = (srcLot && srcLot.bang_cao_kich_thich) ? srcLot.bang_cao_kich_thich : {};
     Object.keys(srcMap).forEach(y => {
       if (/^(?:19|20)\d{2}$/.test(String(y)) && toStr(srcMap[y]) && toStr(srcMap[y]) !== '-') {
         yearMapToApply[String(y)] = toStr(srcMap[y]);
         yearNoteMapToApply[String(y)] = toStr(srcNotes[y]);
+        const sv = normalizeStimEntry(srcStims[y]);
+        if (sv) yearStimMapToApply[String(y)] = sv;
       }
     });
     if (!Object.keys(yearMapToApply).length) {
@@ -12629,12 +13222,14 @@ async function applyBatchTappingModal() {
     const phu = toStr(document.getElementById('btPhu').value);
     const reg = chinh ? (phu ? `${chinh} + ${phu}` : chinh) : (phu || toStr(document.getElementById('btVal').value));
     const btNote = toStr(document.getElementById('btNote')?.value);
+    const btStim = readBatchStimUI();
+    const hasCustomStim = !!(btStim && (btStim.custom || !btStim.enabled || toStr(btStim.count)));
 
-    if (!reg && !ctk && !btNote) {
-      showToast('Vui lòng chọn Bảng cạo chính, nhập Ghi chú hoặc nhập Cách thiết kế.', 'error');
+    if (!reg && !ctk && !btNote && !hasCustomStim) {
+      showToast('Vui lòng chọn Bảng cạo chính, nhập Kích thích/Ghi chú hoặc nhập Cách thiết kế.', 'error');
       return;
     }
-    if (reg || btNote) {
+    if (reg || btNote || hasCustomStim) {
       if (!/^(?:19|20)\d{2}$/.test(yr)) {
         showToast('Vui lòng nhập Năm cạo hợp lệ (VD: 2026).', 'error');
         return;
@@ -12650,9 +13245,12 @@ async function applyBatchTappingModal() {
     if (reg || btNote) {
       yearNoteMapToApply[yr] = btNote;
     }
+    if (btStim && (reg || hasCustomStim)) {
+      yearStimMapToApply[yr] = btStim;
+    }
   }
 
-  const res = await applyYearlyTappingToTargets(targets, yearMapToApply, { onlyEmpty, cachThietKe: ctk, yearNoteMap: yearNoteMapToApply });
+  const res = await applyYearlyTappingToTargets(targets, yearMapToApply, { onlyEmpty, cachThietKe: ctk, yearNoteMap: yearNoteMapToApply, yearStimMap: yearStimMapToApply });
   closeModal('modalBatchTapping');
 
   const card = document.getElementById('dashTappingCard');
@@ -12706,6 +13304,10 @@ async function clearBatchTappingFiltered(clearAll = false) {
         delete lot.bang_cao_ghi_chu[y];
         touched = true;
       }
+      if (lot.bang_cao_kich_thich && lot.bang_cao_kich_thich[y]) {
+        delete lot.bang_cao_kich_thich[y];
+        touched = true;
+      }
     });
     if (touched) {
       if (!Object.keys(lot.bang_cao_nam || {}).length) lot.custom_history = false;
@@ -12726,17 +13328,21 @@ async function clearBatchTappingFiltered(clearAll = false) {
 }
 
 /* ---------- LOT MODAL YEARLY TAPPING ROWS ---------- */
-function populateLotModalYearRows(map, noteMap = {}) {
+function populateLotModalYearRows(map, noteMap = {}, stimMap = {}) {
   const container = document.getElementById('lotModalYearRows');
   if (!container) return;
   const notes = noteMap || {};
+  const stims = stimMap || {};
   const years = Object.keys(map || {}).sort((a, b) => Number(b) - Number(a));
   if (!years.length) {
     container.innerHTML = '<div style="font-size:12px; color:var(--muted);">Chưa có bảng cạo theo năm. Bấm "+ Thêm năm cạo" hoặc nạp từ Excel (cột Bảng cạo 2026, Bảng cạo 2027...).</div>';
     return;
   }
   const headHtml = `<div class="tapping-year-head"><span>Năm (mới → cũ)</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
-  container.innerHTML = headHtml + years.map(y => makeTappingEditorRowHtml(y, map[y] || '', false, notes[y] || '')).join('');
+  container.innerHTML = headHtml + years.map((y, idx) =>
+    makeTappingEditorRowHtml(y, map[y] || '', false, notes[y] || '', stims[y] || null, idx === 0)
+  ).join('');
+  syncNewestYearStimVisibility(container);
 }
 
 function addLotModalYearRow() {
@@ -12749,10 +13355,11 @@ function addLotModalYearRow() {
     .map(el => Number(el.value))
     .filter(n => n >= 1980 && n <= 2099);
   const nextYear = existingYears.length ? Math.max(...existingYears) + 1 : new Date().getFullYear();
-  const rowHtml = makeTappingEditorRowHtml(String(nextYear), '', false);
+  const rowHtml = makeTappingEditorRowHtml(String(nextYear), '', false, '', null, true);
   const head = container.querySelector('.tapping-year-head');
   if (head) head.insertAdjacentHTML('afterend', rowHtml);
   else container.insertAdjacentHTML('afterbegin', rowHtml);
+  syncNewestYearStimVisibility(container);
   const newRow = head ? head.nextElementSibling : container.firstElementChild;
   if (newRow) {
     newRow.classList.add('tap-row-new');
@@ -12766,6 +13373,7 @@ function populateInferredInLotModal() {
   if (!container) return;
   const curMap = readYearMapFromRows(container);
   const curNotes = readYearNotesFromRows(container);
+  const curStims = readYearStimFromRows(container);
   if (!Object.keys(curMap).length) {
     showToast('Vui lòng nhập ít nhất 1 năm bảng cạo hiện tại trước khi tự suy lịch sử.', 'error');
     return;
@@ -12778,7 +13386,10 @@ function populateInferredInLotModal() {
   }
   const years = Object.keys(built.fullMap).sort((a, b) => Number(b) - Number(a));
   const headHtml = `<div class="tapping-year-head"><span>Năm (mới → cũ)</span><span>Bảng cạo chính (chọn từ DS)</span><span>Bảng cạo phụ (tùy chọn)</span><span></span></div>`;
-  container.innerHTML = headHtml + years.map(y => makeTappingEditorRowHtml(y, built.fullMap[y] || '', built.inferredYearsSet.has(String(y)), curNotes[y] || '')).join('');
+  container.innerHTML = headHtml + years.map((y, idx) =>
+    makeTappingEditorRowHtml(y, built.fullMap[y] || '', built.inferredYearsSet.has(String(y)), curNotes[y] || '', curStims[y] || null, idx === 0)
+  ).join('');
+  syncNewestYearStimVisibility(container);
   container.dataset.materializedHistory = '1';
   showToast(`Đã hiện thêm ${built.inferredYearsSet.size} năm lịch sử tự suy để bạn chỉnh sửa!`, 'success');
 }
@@ -12789,6 +13400,10 @@ function collectLotModalYearRows() {
 
 function collectLotModalYearNotes() {
   return readYearNotesFromRows(document.getElementById('lotModalYearRows'));
+}
+
+function collectLotModalYearStims() {
+  return readYearStimFromRows(document.getElementById('lotModalYearRows'));
 }
 
 /* ---------- EXPORT COLORED TECHNICAL DRAWING TO HIGH-RES PNG ---------- */
@@ -13115,7 +13730,7 @@ function openLotModal(idx) {
   document.getElementById('f_coord_quick').value = hasLotCoords(r) ? `${r.lat}, ${r.lng}` : '';
   const lmRows = document.getElementById('lotModalYearRows');
   if (lmRows) lmRows.dataset.materializedHistory = r.custom_history ? '1' : '0';
-  populateLotModalYearRows(r.bang_cao_nam || {}, r.bang_cao_ghi_chu || {});
+  populateLotModalYearRows(r.bang_cao_nam || {}, r.bang_cao_ghi_chu || {}, r.bang_cao_kich_thich || {});
 
   const targets = getDashTargetLots();
   const bcWrap = document.getElementById('lotModalBroadcastWrap');
@@ -13158,6 +13773,7 @@ async function saveLotForm() {
     lng: document.getElementById('f_lng').value,
     bang_cao_nam: collectLotModalYearRows(),
     bang_cao_ghi_chu: collectLotModalYearNotes(),
+    bang_cao_kich_thich: collectLotModalYearStims(),
     custom_history: document.getElementById('lotModalYearRows')?.dataset.materializedHistory === '1'
   };
   const idx = Number(document.getElementById('lotEditIndex').value);
@@ -13179,11 +13795,14 @@ async function saveLotForm() {
       if (!targetRefSet.has(lot) && !targetIdSet.has(lot.id)) return;
       if (!lot.bang_cao_nam || typeof lot.bang_cao_nam !== 'object') lot.bang_cao_nam = {};
       if (!lot.bang_cao_ghi_chu || typeof lot.bang_cao_ghi_chu !== 'object') lot.bang_cao_ghi_chu = {};
+      if (!lot.bang_cao_kich_thich || typeof lot.bang_cao_kich_thich !== 'object') lot.bang_cao_kich_thich = {};
       yrKeys.forEach(y => {
         lot.bang_cao_nam[y] = norm.bang_cao_nam[y];
         const nv = toStr(norm.bang_cao_ghi_chu && norm.bang_cao_ghi_chu[y]);
         if (nv) lot.bang_cao_ghi_chu[y] = nv;
         else if (lot.bang_cao_ghi_chu[y]) delete lot.bang_cao_ghi_chu[y];
+        const sv = normalizeStimEntry(norm.bang_cao_kich_thich && norm.bang_cao_kich_thich[y]);
+        if (sv) lot.bang_cao_kich_thich[y] = { ...sv };
       });
       computeLotFormulas(lot);
       if (lot !== norm) touchedLots.push(lot);
@@ -16540,32 +17159,46 @@ function onPdfScopeModeChange() {
   refreshSurveyPdfPlan();
 }
 
-function getLotRegimeInfoForSurvey(lot, refTapYear) {
+function getLotRegimeInfoForSurvey(lot, refTapYear, includeStim = true) {
   const bcn = (lot && lot.bang_cao_nam && typeof lot.bang_cao_nam === 'object') ? lot.bang_cao_nam : {};
   const bcgc = (lot && lot.bang_cao_ghi_chu && typeof lot.bang_cao_ghi_chu === 'object') ? lot.bang_cao_ghi_chu : {};
+  const bckt = (lot && lot.bang_cao_kich_thich && typeof lot.bang_cao_kich_thich === 'object') ? lot.bang_cao_kich_thich : {};
   const validYears = Object.keys(bcn)
     .filter(y => /^(?:19|20)\d{2}$/.test(String(y)) && toStr(bcn[y]) && toStr(bcn[y]) !== '-')
     .sort((a, b) => Number(a) - Number(b));
 
+  const latestValidYear = validYears.length ? validYears[validYears.length - 1] : '';
   let chosenYear = '';
   let chosenVal = '';
   if (refTapYear && refTapYear !== 'latest') {
     chosenYear = String(refTapYear);
     chosenVal = toStr(bcn[chosenYear]);
   } else if (validYears.length) {
-    chosenYear = validYears[validYears.length - 1];
+    chosenYear = latestValidYear;
     chosenVal = toStr(bcn[chosenYear]);
   }
 
+  const resolveStimTextForYear = (yr, valStr, allowDefault) => {
+    if (!includeStim || !valStr) return '';
+    const saved = normalizeStimEntry(bckt[yr]);
+    if (saved !== null) return formatStimDisplay(saved);
+    if (allowDefault) return formatStimDisplay(makeDefaultStimEntry(valStr));
+    return '';
+  };
+
+  const chosenStimText = resolveStimTextForYear(chosenYear, chosenVal, true);
   const chosenNote = chosenYear ? toStr(bcgc[chosenYear]) : '';
   const canonical = chosenVal ? getCanonicalTappingSig(chosenVal) : '';
   const groupRegimeKey = chosenVal
-    ? `${chosenYear}|${canonical || chosenVal.toUpperCase()}|${chosenNote}`
+    ? `${chosenYear}|${canonical || chosenVal.toUpperCase()}|${chosenStimText}|${chosenNote}`
     : '__EMPTY__';
   const sortLabel = chosenVal || '(Trống)';
-  const displaySingle = chosenVal
+  const baseSingle = chosenVal
     ? (chosenYear ? `${chosenYear}: ${chosenVal}` : chosenVal)
     : '(Chưa thiết kế bảng cạo)';
+  const displaySingle = (chosenVal && chosenStimText)
+    ? `${baseSingle} ${chosenStimText}`
+    : baseSingle;
 
   const yearMapForDiagram = {};
   if (refTapYear && refTapYear !== 'latest') {
@@ -16580,14 +17213,16 @@ function getLotRegimeInfoForSurvey(lot, refTapYear) {
   }
 
   const allYearsLines = validYears.map(y => {
-    const line = `${y}: ${toStr(bcn[y])}`;
+    const valY = toStr(bcn[y]);
+    const yStim = resolveStimTextForYear(y, valY, y === latestValidYear);
+    const line = yStim ? `${y}: ${valY} ${yStim}` : `${y}: ${valY}`;
     const yNote = toStr(bcgc[y]);
-    return yNote ? `${line}
-${yNote}` : line;
+    return yNote ? `${line}\n${yNote}` : line;
   });
   return {
     chosenYear,
     chosenVal,
+    chosenStimText,
     chosenNote,
     groupRegimeKey,
     sortLabel,
@@ -16677,6 +17312,7 @@ function buildSurveyPdfPages() {
   const splitByOrg = document.getElementById('pdfSplitByOrg')?.checked ?? true;
   const autoHistory = document.getElementById('pdfAutoHistory')?.checked ?? true;
   const includeNotes = document.getElementById('pdfIncludeNotes')?.checked ?? false;
+  const includeStim = document.getElementById('pdfIncludeStim')?.checked ?? true;
   const regimeTextMode = document.getElementById('pdfRegimeTextMode')?.value || 'ref_only';
   const avgMode = document.getElementById('pdfAvgMode')?.value || 'weighted';
   const titleYear = toNum(document.getElementById('pdfTitleYear')?.value) || new Date().getFullYear();
@@ -16687,7 +17323,7 @@ function buildSurveyPdfPages() {
 
   const groupMap = new Map();
   lots.forEach(lot => {
-    const reg = getLotRegimeInfoForSurvey(lot, refTapYear);
+    const reg = getLotRegimeInfoForSurvey(lot, refTapYear, includeStim);
     const tcKey = (lot.tuoi_cao !== null && lot.tuoi_cao !== undefined && lot.tuoi_cao !== '') ? Number(lot.tuoi_cao) : null;
     const namTcKey = (lot.nam_tc !== null && lot.nam_tc !== undefined && lot.nam_tc >= 1990 && lot.nam_tc <= 2150) ? Number(lot.nam_tc) : null;
     const orgCo = toStr(lot.cong_ty);
