@@ -6912,7 +6912,7 @@
     <div class="modal-header">
       <h3 style="display:flex; align-items:center; gap:7px;">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#d93025" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        <span>Xuất Phiếu Quy hoạch vỏ cạo (PDF)</span>
+        <span>Xuất Phiếu Quy hoạch vỏ cạo (PDF / Excel)</span>
       </h3>
       <button type="button" class="btn btn-sm" onclick="closeModal('modalSurveyPdf')">Đóng</button>
     </div>
@@ -7005,6 +7005,13 @@
               <option value="simple">Trung bình cộng các lô (như AVERAGE Excel)</option>
             </select>
           </div>
+          <div class="form-group full">
+            <label for="pdfExcelSheetMode">Bố cục sheet khi xuất Phiếu Excel (.xlsx — canh sẵn khung in A4 ngang)</label>
+            <select id="pdfExcelSheetMode" class="input">
+              <option value="by_org">Mỗi Nông trường / Đội 1 sheet (gộp các phiếu trong Đội, có ngắt trang in sẵn)</option>
+              <option value="single">Gộp tất cả các phiếu vào chung 1 sheet (có ngắt trang in sẵn)</option>
+            </select>
+          </div>
         </div>
         <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:9px;">
           <label class="toggle-pill" style="font-size:12px;">
@@ -7025,7 +7032,7 @@
           </label>
           <label class="toggle-pill" style="font-size:12px;">
             <input type="checkbox" id="pdfColorDiagram" onchange="refreshSurveyPdfPlan(false)">
-            Phối màu sơ đồ trên PDF (mặc định trắng đen)
+            Phối màu sơ đồ trên PDF / Excel (mặc định trắng đen)
           </label>
         </div>
         <div style="font-size:11.5px; color:var(--muted); margin-top:7px;">
@@ -7045,6 +7052,7 @@
     </div>
     <div class="modal-footer" style="flex-wrap:wrap; gap:8px;">
       <button type="button" class="btn" onclick="closeModal('modalSurveyPdf')">Đóng</button>
+      <button id="btnDownloadSurveyExcel" type="button" class="btn btn-green perm-excel-only" onclick="downloadSurveyExcelDirect()" title="Xuất file Excel (.xlsx) canh sẵn khung in A4 ngang, có công thức và sơ đồ miệng cạo để chỉnh sửa">Xuất Phiếu Excel (.xlsx)</button>
       <button type="button" class="btn btn-primary" onclick="printSurveyPdfVector()" title="Mở hộp thoại In / Lưu PDF Vector trực tiếp từ trình duyệt">In / Lưu PDF Vector</button>
       <button id="btnDownloadSurveyPdf" type="button" class="btn btn-danger" onclick="downloadSurveyPdfDirect()">Tải file PDF ngay</button>
     </div>
@@ -17898,6 +17906,10 @@ function buildSurveyPdfPages() {
         titleYear,
         company: pageCompany,
         farmTeam: pageFarmTeam,
+        orgCo: grp.orgCo,
+        orgNt: grp.orgNt,
+        orgTo: grp.orgTo,
+        avgMode,
         surveyDate,
         surveyor,
         lots: slice,
@@ -18567,6 +18579,748 @@ async function downloadSurveyPdfDirect() {
   } catch (err) {
     console.error(err);
     showToast('Lỗi tạo file PDF: ' + err.message, 'error');
+  } finally {
+    setLoading(false);
+    if (btn) btn.disabled = false;
+  }
+}
+
+
+
+/* ---------- PATH C: 100%-OFFLINE PRINT-READY SURVEY EXCEL (.XLSX) WITH EMBEDDED DIAGRAMS & FORMULAS (v61) ---------- */
+function xmlEsc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function xlsxColLetter(idx0) {
+  let n = idx0 + 1;
+  let out = '';
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    out = String.fromCharCode(65 + r) + out;
+    n = Math.floor((n - 1) / 26);
+  }
+  return out;
+}
+
+function sanitizeExcelSheetName(raw, usedLowerSet) {
+  let base = toStr(raw)
+    .replace(/[\\\/\?\*\[\]:]/g, '-')
+    .replace(/^'+|'+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!base) base = 'Phieu_Khao_Sat';
+  base = base.slice(0, 31).trim() || 'Phieu_Khao_Sat';
+  let cand = base;
+  let k = 2;
+  while (usedLowerSet.has(cand.toLowerCase())) {
+    const suf = ` (${k})`;
+    cand = base.slice(0, Math.max(1, 31 - suf.length)).trim() + suf;
+    k++;
+  }
+  usedLowerSet.add(cand.toLowerCase());
+  return cand;
+}
+
+const _CRC32_TABLE = (() => {
+  const tbl = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let j = 0; j < 8; j++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    tbl[i] = c >>> 0;
+  }
+  return tbl;
+})();
+
+function crc32Bytes(u8) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) {
+    crc = _CRC32_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZipStoreBlob(entries, mimeType) {
+  const te = new TextEncoder();
+  const now = new Date();
+  const dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+  const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (let i = 0; i < entries.length; i++) {
+    const nameBytes = te.encode(entries[i].name);
+    const dataBytes = (entries[i].data instanceof Uint8Array) ? entries[i].data : te.encode(String(entries[i].data));
+    const crc = crc32Bytes(dataBytes);
+    const size = dataBytes.length;
+
+    const lfh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lfh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8 flag
+    lv.setUint16(8, 0, true);      // STORE (no compression)
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lfh.set(nameBytes, 30);
+
+    localParts.push(lfh, dataBytes);
+
+    const cdh = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cdh.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    cdh.set(nameBytes, 46);
+    centralParts.push(cdh);
+
+    offset += lfh.length + size;
+  }
+
+  let cdSize = 0;
+  centralParts.forEach(p => { cdSize += p.length; });
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: mimeType });
+}
+
+async function renderTappingSvgToExcelPng(svgStr, outW = 414, outH = 898) {
+  const img = await svgStringToImage(svgStr);
+  const canvas = document.createElement('canvas');
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, outW, outH);
+  const pad = 10;
+  const scale = Math.min((outW - pad * 2) / img.width, (outH - pad * 2) / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, (outW - dw) / 2, (outH - dh) / 2, dw, dh);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  const buf = await blob.arrayBuffer();
+  return new Uint8Array(buf);
+}
+
+function buildSurveyExcelStylesXml() {
+  // Programmatic style registry for clean, consistent OOXML styles (Times New Roman)
+  const borders = [
+    '<border><left/><right/><top/><bottom/><diagonal/></border>', // 0: none
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>', // 1: full thin
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 2: lot first
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="dotted"><color rgb="FF444444"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 3: lot mid
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="dotted"><color rgb="FF444444"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>', // 4: lot last
+    '<border><left style="thin"><color rgb="FF000000"/></left><right/><top style="thin"><color rgb="FF000000"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 5: status1 L
+    '<border><left/><right/><top style="thin"><color rgb="FF000000"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 6: status1 M
+    '<border><left/><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 7: status1 R
+    '<border><left style="thin"><color rgb="FF000000"/></left><right/><top style="dotted"><color rgb="FF444444"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 8: statusMid L
+    '<border><left/><right/><top style="dotted"><color rgb="FF444444"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 9: statusMid M
+    '<border><left/><right style="thin"><color rgb="FF000000"/></right><top style="dotted"><color rgb="FF444444"/></top><bottom style="dotted"><color rgb="FF444444"/></bottom><diagonal/></border>', // 10: statusMid R
+    '<border><left style="thin"><color rgb="FF000000"/></left><right/><top style="dotted"><color rgb="FF444444"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>', // 11: statusLast L
+    '<border><left/><right/><top style="dotted"><color rgb="FF444444"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>', // 12: statusLast M
+    '<border><left/><right style="thin"><color rgb="FF000000"/></right><top style="dotted"><color rgb="FF444444"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>', // 13: statusLast R
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom/><diagonal/></border>', // 14: vMerge Top
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top/><bottom/><diagonal/></border>', // 15: vMerge Mid
+    '<border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top/><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border>' // 16: vMerge Bot
+  ];
+
+  const xfs = [];
+  const xfMap = new Map();
+  const getXf = ({ font = 0, border = 0, numFmt = 0, h = 'center', v = 'center', wrap = 0 } = {}) => {
+    const key = `${font}|${border}|${numFmt}|${h}|${v}|${wrap}`;
+    if (xfMap.has(key)) return xfMap.get(key);
+    const id = xfs.length;
+    xfs.push(
+      `<xf numFmtId="${numFmt}" fontId="${font}" fillId="0" borderId="${border}" xfId="0"` +
+      `${numFmt ? ' applyNumberFormat="1"' : ''} applyFont="1" applyBorder="1" applyAlignment="1">` +
+      `<alignment horizontal="${h}" vertical="${v}"${wrap ? ' wrapText="1"' : ''}/></xf>`
+    );
+    xfMap.set(key, id);
+    return id;
+  };
+
+  // Index 0 default style
+  const S = {
+    def: getXf({ font: 0, border: 0, h: 'left', v: 'center' }),
+    hdrReg: getXf({ font: 0, border: 0, h: 'center', v: 'center' }),
+    hdrBold: getXf({ font: 1, border: 0, h: 'center', v: 'center' }),
+    title: getXf({ font: 2, border: 0, h: 'center', v: 'center' }),
+    meta: getXf({ font: 0, border: 0, h: 'left', v: 'center' }),
+    tblHdr: getXf({ font: 1, border: 1, h: 'center', v: 'center', wrap: 1 }),
+    sumText: getXf({ font: 5, border: 1, h: 'center', v: 'center' }),
+    sumArea: getXf({ font: 0, border: 1, numFmt: 164, h: 'center', v: 'center' }),
+    sumInt: getXf({ font: 0, border: 1, numFmt: 165, h: 'center', v: 'center' }),
+    sumDec1: getXf({ font: 0, border: 1, numFmt: 166, h: 'center', v: 'center' }),
+    sumEmpty: getXf({ font: 0, border: 1, h: 'center', v: 'center' }),
+    diagTop: getXf({ font: 4, border: 14, h: 'center', v: 'center', wrap: 1 }),
+    diagMid: getXf({ font: 0, border: 15, h: 'center', v: 'center' }),
+    diagBot: getXf({ font: 0, border: 16, h: 'center', v: 'center' }),
+    regTop: getXf({ font: 0, border: 14, h: 'left', v: 'top', wrap: 1 }),
+    regMid: getXf({ font: 0, border: 15, h: 'left', v: 'top', wrap: 1 }),
+    regBot: getXf({ font: 0, border: 16, h: 'left', v: 'top', wrap: 1 }),
+    stTitleL: getXf({ font: 3, border: 5, h: 'left', v: 'center' }),
+    st1M: getXf({ font: 0, border: 6, h: 'left', v: 'center' }),
+    st1R: getXf({ font: 0, border: 7, h: 'left', v: 'center' }),
+    stMidL: getXf({ font: 0, border: 8, h: 'left', v: 'center', wrap: 1 }),
+    stMidM: getXf({ font: 0, border: 9, h: 'left', v: 'center' }),
+    stMidR: getXf({ font: 0, border: 10, h: 'left', v: 'center' }),
+    stLastL: getXf({ font: 0, border: 11, h: 'left', v: 'center', wrap: 1 }),
+    stLastM: getXf({ font: 0, border: 12, h: 'left', v: 'center' }),
+    stLastR: getXf({ font: 0, border: 13, h: 'left', v: 'center' }),
+    // Lot row styles keyed by [pos: 0=first(b2), 1=mid(b3), 2=last(b4)][type]
+    lotText: [2, 3, 4].map(b => getXf({ font: 0, border: b, h: 'center', v: 'center' })),
+    lotInt0: [2, 3, 4].map(b => getXf({ font: 0, border: b, numFmt: 167, h: 'center', v: 'center' })),
+    lotArea: [2, 3, 4].map(b => getXf({ font: 0, border: b, numFmt: 164, h: 'center', v: 'center' })),
+    lotIntSep: [2, 3, 4].map(b => getXf({ font: 0, border: b, numFmt: 165, h: 'center', v: 'center' })),
+    lotDec1: [2, 3, 4].map(b => getXf({ font: 0, border: b, numFmt: 166, h: 'center', v: 'center' }))
+  };
+
+  const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="4">
+    <numFmt numFmtId="164" formatCode="#,##0.00"/>
+    <numFmt numFmtId="165" formatCode="#,##0"/>
+    <numFmt numFmtId="166" formatCode="0.0"/>
+    <numFmt numFmtId="167" formatCode="0"/>
+  </numFmts>
+  <fonts count="6">
+    <font><sz val="11"/><color rgb="FF000000"/><name val="Times New Roman"/></font>
+    <font><b/><sz val="11"/><color rgb="FF000000"/><name val="Times New Roman"/></font>
+    <font><b/><sz val="13"/><color rgb="FF000000"/><name val="Times New Roman"/></font>
+    <font><u/><sz val="11"/><color rgb="FF000000"/><name val="Times New Roman"/></font>
+    <font><i/><sz val="10"/><color rgb="FF666666"/><name val="Times New Roman"/></font>
+    <font><b/><sz val="10"/><color rgb="FF000000"/><name val="Times New Roman"/></font>
+  </fonts>
+  <fills count="2">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+  </fills>
+  <borders count="${borders.length}">${borders.join('')}</borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+  return { xml, S };
+}
+
+function formatRegimeTextForExcel(page) {
+  const entries = Array.isArray(page.regimeEntries) && page.regimeEntries.length
+    ? page.regimeEntries
+    : null;
+  if (!entries) return toStr(page.regimeText);
+  // In Times New Roman 11pt, "2027: " width = 2.528em; 10 non-breaking spaces = 2.50em (exact alignment under S/2 or S/3)
+  const nbspIndent = '\u00A0'.repeat(10);
+  return entries.map(e => {
+    if (e.isNote) return e.text || '';
+    if (e.indentPrefix) return `${nbspIndent}${e.text || ''}`;
+    return `${e.prefix || ''}${e.text || ''}`;
+  }).join('\n');
+}
+
+function makeInlineStrCell(ref, styleId, text) {
+  return `<c r="${ref}" s="${styleId}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(text)}</t></is></c>`;
+}
+
+function makeRichMetaCell(ref, styleId, label, val) {
+  const r1 = `<r><rPr><b/><sz val="11"/><color rgb="FF000000"/><rFont val="Times New Roman"/></rPr><t xml:space="preserve">${xmlEsc(label)}</t></r>`;
+  const r2 = val
+    ? `<r><rPr><sz val="11"/><color rgb="FF000000"/><rFont val="Times New Roman"/></rPr><t xml:space="preserve">${xmlEsc(val)}</t></r>`
+    : '';
+  return `<c r="${ref}" s="${styleId}" t="inlineStr"><is>${r1}${r2}</is></c>`;
+}
+
+function makeNumCell(ref, styleId, numVal) {
+  if (numVal === null || numVal === undefined || numVal === '' || !Number.isFinite(Number(numVal))) {
+    return `<c r="${ref}" s="${styleId}"/>`;
+  }
+  return `<c r="${ref}" s="${styleId}"><v>${Number(numVal)}</v></c>`;
+}
+
+function makeFormulaCell(ref, styleId, formula, cachedVal) {
+  const vXml = (cachedVal !== null && cachedVal !== undefined && Number.isFinite(Number(cachedVal)))
+    ? `<v>${Number(cachedVal)}</v>`
+    : '';
+  return `<c r="${ref}" s="${styleId}"><f>${xmlEsc(formula)}</f>${vXml}</c>`;
+}
+
+function buildSurveyExcelWorksheet(sheetPages, S, mediaRegistry, isPdfMonochrome) {
+  const BLOCK_ROWS = 33;
+  const rowsXml = [];
+  const merges = [];
+  const rowBreaks = [];
+  const anchors = [];
+
+  // Track ranges of preceding parts for multi-part groups on the same sheet
+  const sheetPartRanges = [];
+
+  sheetPages.forEach((page, pIdx) => {
+    const r0 = 1 + pIdx * BLOCK_ROWS;
+    const rTitle1 = r0;
+    const rTitle2 = r0 + 1;
+    const rTitle3 = r0 + 2;
+    const rMainTitle = r0 + 3;
+    const rMeta1 = r0 + 4;
+    const rMeta2 = r0 + 5;
+    const rTblHdr = r0 + 6;
+    const rLotStart = r0 + 7;
+    const rLotEnd = r0 + 27;
+    const rSum = r0 + 28;
+    const rSt1 = r0 + 29;
+    const rSt2 = r0 + 30;
+    const rSt3 = r0 + 31;
+    const rSt4 = r0 + 32;
+
+    sheetPartRanges.push({ rLotStart, rLotEnd, totalParts: page.totalParts, partIndex: page.partIndex });
+
+    // Rows 1..4: Official Institute Headers
+    rowsXml.push(`<row r="${rTitle1}" ht="15.5" customHeight="1">${makeInlineStrCell(`A${rTitle1}`, S.hdrReg, SURVEY_HEADER_L1)}</row>`);
+    rowsXml.push(`<row r="${rTitle2}" ht="15.5" customHeight="1">${makeInlineStrCell(`A${rTitle2}`, S.hdrReg, SURVEY_HEADER_L2)}</row>`);
+    rowsXml.push(`<row r="${rTitle3}" ht="15.5" customHeight="1">${makeInlineStrCell(`A${rTitle3}`, S.hdrBold, SURVEY_HEADER_L3)}</row>`);
+    rowsXml.push(`<row r="${rMainTitle}" ht="20" customHeight="1">${makeInlineStrCell(`A${rMainTitle}`, S.title, `PHIẾU KHẢO SÁT - KHUYẾN CÁO CHẾ ĐỘ THU HOẠCH MỦ NĂM ${page.titleYear}`)}</row>`);
+    merges.push(`A${rTitle1}:J${rTitle1}`, `A${rTitle2}:J${rTitle2}`, `A${rTitle3}:J${rTitle3}`, `A${rMainTitle}:J${rMainTitle}`);
+
+    // Rows 5..6: Metadata (Công ty / Ngày khảo sát, Nông trường-Đội / Người khảo sát)
+    rowsXml.push(`<row r="${rMeta1}" ht="16.5" customHeight="1">${makeRichMetaCell(`A${rMeta1}`, S.meta, 'Công ty: ', page.company)}${makeRichMetaCell(`I${rMeta1}`, S.meta, 'Ngày khảo sát: ', page.surveyDate)}</row>`);
+    rowsXml.push(`<row r="${rMeta2}" ht="16.5" customHeight="1">${makeRichMetaCell(`A${rMeta2}`, S.meta, 'Nông trường/Đội: ', page.farmTeam)}${makeRichMetaCell(`I${rMeta2}`, S.meta, 'Người khảo sát: ', page.surveyor)}</row>`);
+    merges.push(`A${rMeta1}:H${rMeta1}`, `I${rMeta1}:J${rMeta1}`, `A${rMeta2}:H${rMeta2}`, `I${rMeta2}:J${rMeta2}`);
+
+    // Row 7: 10-Column Table Header
+    const hdrTitles = [
+      'Nhóm\nlô', 'DVT', 'Tuổi cạo', 'Diện tích\n(ha)', 'Mật độ\n(cây/ha)',
+      'Kg/cây', 'Kg/ha', 'Năm dự kiến\ntái canh', 'Vị trí miệng cạo', 'Chế độ thu hoạch mủ'
+    ];
+    rowsXml.push(
+      `<row r="${rTblHdr}" ht="30" customHeight="1">` +
+      hdrTitles.map((t, ci) => makeInlineStrCell(`${xlsxColLetter(ci)}${rTblHdr}`, S.tblHdr, t)).join('') +
+      `</row>`
+    );
+
+    // Prepare Col J regime text
+    const excelRegimeText = formatRegimeTextForExcel(page);
+    const hasDiagram = !!(page.diagramEntries && page.diagramEntries.length);
+
+    // Rows 8..28: 21 Lot Rows
+    for (let i = 0; i < SURVEY_ROWS_PER_PAGE; i++) {
+      const rr = rLotStart + i;
+      const posIdx = i === 0 ? 0 : (i === SURVEY_ROWS_PER_PAGE - 1 ? 2 : 1);
+      const lot = page.lots[i] || null;
+      const cells = [];
+
+      if (lot) {
+        cells.push(toStr(lot.ten_lo) ? makeInlineStrCell(`A${rr}`, S.lotText[posIdx], toStr(lot.ten_lo)) : `<c r="A${rr}" s="${S.lotText[posIdx]}"/>`);
+        cells.push(toStr(lot.giong) ? makeInlineStrCell(`B${rr}`, S.lotText[posIdx], toStr(lot.giong)) : `<c r="B${rr}" s="${S.lotText[posIdx]}"/>`);
+        cells.push(makeNumCell(`C${rr}`, S.lotInt0[posIdx], lot.tuoi_cao));
+        cells.push(makeNumCell(`D${rr}`, S.lotArea[posIdx], lot.dien_tich));
+        cells.push(makeNumCell(`E${rr}`, S.lotIntSep[posIdx], lot.mat_do));
+        cells.push(makeNumCell(`F${rr}`, S.lotDec1[posIdx], lot.kg_cay));
+        cells.push(makeNumCell(`G${rr}`, S.lotIntSep[posIdx], lot.kg_ha));
+        cells.push(makeNumCell(`H${rr}`, S.lotInt0[posIdx], (lot.nam_tc !== null && lot.nam_tc >= 1990) ? lot.nam_tc : null));
+      } else {
+        cells.push(
+          `<c r="A${rr}" s="${S.lotText[posIdx]}"/>`,
+          `<c r="B${rr}" s="${S.lotText[posIdx]}"/>`,
+          `<c r="C${rr}" s="${S.lotInt0[posIdx]}"/>`,
+          `<c r="D${rr}" s="${S.lotArea[posIdx]}"/>`,
+          `<c r="E${rr}" s="${S.lotIntSep[posIdx]}"/>`,
+          `<c r="F${rr}" s="${S.lotDec1[posIdx]}"/>`,
+          `<c r="G${rr}" s="${S.lotIntSep[posIdx]}"/>`,
+          `<c r="H${rr}" s="${S.lotInt0[posIdx]}"/>`
+        );
+      }
+
+      // Col I (Vị trí miệng cạo) & Col J (Chế độ thu hoạch mủ)
+      if (i === 0) {
+        cells.push(hasDiagram
+          ? `<c r="I${rr}" s="${S.diagTop}"/>`
+          : makeInlineStrCell(`I${rr}`, S.diagTop, '(Chưa có bảng cạo)')
+        );
+        cells.push(makeInlineStrCell(`J${rr}`, S.regTop, excelRegimeText));
+      } else {
+        cells.push(`<c r="I${rr}" s="${S.diagMid}"/>`, `<c r="J${rr}" s="${S.regMid}"/>`);
+      }
+
+      rowsXml.push(`<row r="${rr}" ht="15.5" customHeight="1">${cells.join('')}</row>`);
+    }
+
+    // Row 29: Summary Row with live Excel Formulas (supports multi-part group totals cleanly!)
+    const partLabel = page.totalParts > 1
+      ? (page.isLastPart ? `Tổng (${page.partIndex}/${page.totalParts})` : `Tr.${page.partIndex}/${page.totalParts}`)
+      : '';
+
+    let rangesForSum = [{ s: rLotStart, e: rLotEnd }];
+    if (page.totalParts > 1 && page.isLastPart && pIdx >= page.totalParts - 1) {
+      const candidate = [];
+      let matched = true;
+      for (let k = page.totalParts - 1; k >= 0; k--) {
+        const prev = sheetPartRanges[pIdx - k];
+        if (!prev || prev.totalParts !== page.totalParts || prev.partIndex !== (page.totalParts - k)) {
+          matched = false;
+          break;
+        }
+        candidate.push({ s: prev.rLotStart, e: prev.rLotEnd });
+      }
+      if (matched && candidate.length === page.totalParts) {
+        rangesForSum = candidate;
+      }
+    }
+
+    const colRefs = col => rangesForSum.map(rg => `${col}${rg.s}:${col}${rg.e}`).join(',');
+    const sumD = `SUM(${colRefs('D')})`;
+    const fArea = `IF(COUNT(${colRefs('D')})>0,${sumD},"")`;
+
+    let fMatDo, fKgCay, fKgHa;
+    if (page.avgMode === 'simple') {
+      fMatDo = `IF(COUNT(${colRefs('E')})>0,AVERAGE(${colRefs('E')}),"")`;
+      fKgCay = `IF(COUNT(${colRefs('F')})>0,AVERAGE(${colRefs('F')}),"")`;
+      fKgHa = `IF(COUNT(${colRefs('G')})>0,AVERAGE(${colRefs('G')}),"")`;
+    } else {
+      const spDE = rangesForSum.map(rg => `SUMPRODUCT(D${rg.s}:D${rg.e},E${rg.s}:E${rg.e})`).join('+');
+      const spDEF = rangesForSum.map(rg => `SUMPRODUCT(D${rg.s}:D${rg.e},E${rg.s}:E${rg.e},F${rg.s}:F${rg.e})`).join('+');
+      const spDG = rangesForSum.map(rg => `SUMPRODUCT(D${rg.s}:D${rg.e},G${rg.s}:G${rg.e})`).join('+');
+      fMatDo = `IF(COUNT(${colRefs('E')})=0,"",IF(${sumD}>0,(${spDE})/${sumD},AVERAGE(${colRefs('E')})))`;
+      fKgCay = `IF(COUNT(${colRefs('F')})=0,"",IF((${spDE})>0,(${spDEF})/(${spDE}),AVERAGE(${colRefs('F')})))`;
+      fKgHa = `IF(COUNT(${colRefs('G')})=0,"",IF(${sumD}>0,(${spDG})/${sumD},AVERAGE(${colRefs('G')})))`;
+    }
+
+    const t = page.totals || {};
+    const sumCells = [
+      partLabel ? makeInlineStrCell(`A${rSum}`, S.sumText, partLabel) : `<c r="A${rSum}" s="${S.sumEmpty}"/>`,
+      `<c r="B${rSum}" s="${S.sumEmpty}"/>`,
+      `<c r="C${rSum}" s="${S.sumEmpty}"/>`,
+      makeFormulaCell(`D${rSum}`, S.sumArea, fArea, t.area > 0 ? Number(t.area.toFixed(2)) : null),
+      makeFormulaCell(`E${rSum}`, S.sumInt, fMatDo, t.matDo !== null ? Math.round(t.matDo) : null),
+      makeFormulaCell(`F${rSum}`, S.sumDec1, fKgCay, t.kgCay !== null ? Number(t.kgCay.toFixed(1)) : null),
+      makeFormulaCell(`G${rSum}`, S.sumInt, fKgHa, t.kgHa !== null ? Math.round(t.kgHa) : null),
+      `<c r="H${rSum}" s="${S.sumEmpty}"/>`,
+      `<c r="I${rSum}" s="${S.diagBot}"/>`,
+      `<c r="J${rSum}" s="${S.regBot}"/>`
+    ];
+    rowsXml.push(`<row r="${rSum}" ht="17.5" customHeight="1">${sumCells.join('')}</row>`);
+    merges.push(`I${rLotStart}:I${rSum}`, `J${rLotStart}:J${rSum}`);
+
+    // Register diagram image anchor (0-based row = rLotStart - 1, col = 8 = Col I)
+    if (hasDiagram) {
+      const svgStr = renderTappingSVG(page.diagramEntries, -1, 'void', { monochrome: isPdfMonochrome });
+      const mediaIdx = mediaRegistry.registerSvg(svgStr);
+      anchors.push({
+        row0: rLotStart - 1,
+        mediaIdx,
+        name: `SoDo_${pIdx + 1}`
+      });
+    }
+
+    // Rows 30..33: Bottom Status Box ("HIỆN TRẠNG VƯỜN CÂY:")
+    const stLines = [
+      page.noteLines && page.noteLines[0] ? page.noteLines[0] : '',
+      page.noteLines && page.noteLines[1] ? page.noteLines[1] : '',
+      page.noteLines && page.noteLines.length > 2 ? page.noteLines.slice(2).join(' | ') : ''
+    ];
+
+    const buildStatusRow = (rr, text, sL, sM, sR) => {
+      const cells = [text ? makeInlineStrCell(`A${rr}`, sL, text) : `<c r="A${rr}" s="${sL}"/>`];
+      for (let ci = 1; ci <= 8; ci++) cells.push(`<c r="${xlsxColLetter(ci)}${rr}" s="${sM}"/>`);
+      cells.push(`<c r="J${rr}" s="${sR}"/>`);
+      return `<row r="${rr}" ht="16.5" customHeight="1">${cells.join('')}</row>`;
+    };
+
+    rowsXml.push(buildStatusRow(rSt1, 'HIỆN TRẠNG VƯỜN CÂY:', S.stTitleL, S.st1M, S.st1R));
+    rowsXml.push(buildStatusRow(rSt2, stLines[0], S.stMidL, S.stMidM, S.stMidR));
+    rowsXml.push(buildStatusRow(rSt3, stLines[1], S.stMidL, S.stMidM, S.stMidR));
+    rowsXml.push(buildStatusRow(rSt4, stLines[2], S.stLastL, S.stLastM, S.stLastR));
+    merges.push(`A${rSt1}:J${rSt1}`, `A${rSt2}:J${rSt2}`, `A${rSt3}:J${rSt3}`, `A${rSt4}:J${rSt4}`);
+
+    // Manual horizontal page break right after each form (except the very last form on this sheet)
+    if (pIdx < sheetPages.length - 1) {
+      rowBreaks.push(`<brk id="${rSt4}" max="16383" man="1"/>`);
+    }
+  });
+
+  const lastRow = sheetPages.length * BLOCK_ROWS;
+  const colWidths = [9.0, 10.0, 8.5, 11.0, 11.0, 8.5, 9.5, 11.5, 30.0, 36.0];
+  const colsXml = colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+  const rowBreaksXml = rowBreaks.length
+    ? `<rowBreaks count="${rowBreaks.length}" manualBreakCount="${rowBreaks.length}">${rowBreaks.join('')}</rowBreaks>`
+    : '';
+  const drawingRefXml = anchors.length ? '<drawing r:id="rId1"/>' : '';
+
+  const firstPg = sheetPages[0] || {};
+  const footLeft = [firstPg.company, firstPg.farmTeam].filter(Boolean).join(' - ');
+  const footerXml = `<headerFooter><oddFooter>&amp;L&amp;"Times New Roman,Regular"&amp;9${xmlEsc(footLeft)}&amp;R&amp;"Times New Roman,Regular"&amp;9Trang &amp;P / &amp;N</oddFooter></headerFooter>`;
+
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <dimension ref="A1:J${lastRow}"/>
+  <sheetViews><sheetView workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="15.5"/>
+  <cols>${colsXml}</cols>
+  <sheetData>${rowsXml.join('')}</sheetData>
+  <mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>
+  <printOptions horizontalCentered="1"/>
+  <pageMargins left="0.28" right="0.28" top="0.28" bottom="0.28" header="0.15" footer="0.15"/>
+  <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+  ${footerXml}
+  ${rowBreaksXml}
+  ${drawingRefXml}
+</worksheet>`;
+
+  return { sheetXml, lastRow, anchors };
+}
+
+function buildDrawingPartsForSheet(anchors) {
+  // Exact 1-cell anchors inside Col I (col=8), preserving 207x449 px (1971675 x 4279900 EMU) aspect ratio
+  const rels = [];
+  const relMap = new Map();
+  let nextRel = 1;
+  const anchorXmls = anchors.map((anc, idx) => {
+    let rId = relMap.get(anc.mediaIdx);
+    if (!rId) {
+      rId = `rId${nextRel++}`;
+      relMap.set(anc.mediaIdx, rId);
+      rels.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${anc.mediaIdx}.png"/>`);
+    }
+    const picId = idx + 2;
+    return `<xdr:oneCellAnchor>
+      <xdr:from><xdr:col>8</xdr:col><xdr:colOff>38100</xdr:colOff><xdr:row>${anc.row0}</xdr:row><xdr:rowOff>38100</xdr:rowOff></xdr:from>
+      <xdr:ext cx="1971675" cy="4279900"/>
+      <xdr:pic>
+        <xdr:nvPicPr>
+          <xdr:cNvPr id="${picId}" name="${xmlEsc(anc.name)}"/>
+          <xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr>
+        </xdr:nvPicPr>
+        <xdr:blipFill>
+          <a:blip r:embed="${rId}"/>
+          <a:stretch><a:fillRect/></a:stretch>
+        </xdr:blipFill>
+        <xdr:spPr>
+          <a:xfrm><a:off x="0" y="0"/><a:ext cx="1971675" cy="4279900"/></a:xfrm>
+          <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+        </xdr:spPr>
+      </xdr:pic>
+      <xdr:clientData/>
+    </xdr:oneCellAnchor>`;
+  });
+
+  const drawingXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+${anchorXmls.join('\n')}
+</xdr:wsDr>`;
+
+  const drawingRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+${rels.join('\n')}
+</Relationships>`;
+
+  return { drawingXml, drawingRelsXml };
+}
+
+function groupSurveyPagesIntoExcelSheets(pages, sheetMode = 'by_org') {
+  const usedNames = new Set();
+  if (sheetMode === 'single') {
+    const first = pages[0] || {};
+    const label = formatSurveyFarmTeam(first.orgNt, first.orgTo) || first.farmTeam || first.company || 'Phieu_Khao_Sat';
+    const uniqueOrgs = new Set(pages.map(p => `${toStr(p.orgNt)}||${toStr(p.orgTo)}`));
+    const rawName = uniqueOrgs.size > 1 ? (first.company || 'Tong_Hop_Phieu') : label;
+    return [{ name: sanitizeExcelSheetName(rawName, usedNames), pages }];
+  }
+
+  // Group by Nông trường / Đội (preserving exact page order)
+  const map = new Map();
+  pages.forEach(pg => {
+    const orgLabel = formatSurveyFarmTeam(pg.orgNt, pg.orgTo) || toStr(pg.farmTeam) || toStr(pg.company) || 'Phieu_Khao_Sat';
+    const key = orgLabel.toLowerCase();
+    if (!map.has(key)) {
+      map.set(key, { rawName: orgLabel, pages: [] });
+    }
+    map.get(key).pages.push(pg);
+  });
+
+  return Array.from(map.values()).map(g => ({
+    name: sanitizeExcelSheetName(g.rawName, usedNames),
+    pages: g.pages
+  }));
+}
+
+async function downloadSurveyExcelDirect() {
+  refreshSurveyPdfPlan(false);
+  const pages = _surveyPdfPagesCache;
+  if (!pages.length) {
+    showToast('Không có dữ liệu lô nào để xuất Phiếu Excel.', 'error');
+    return;
+  }
+
+  const sheetMode = document.getElementById('pdfExcelSheetMode')?.value || 'by_org';
+  const isPdfMonochrome = !(document.getElementById('pdfColorDiagram')?.checked);
+  const sheetGroups = groupSurveyPagesIntoExcelSheets(pages, sheetMode);
+
+  const btn = document.getElementById('btnDownloadSurveyExcel');
+  if (btn) btn.disabled = true;
+  setLoading(true, `Đang tạo Phiếu Excel (${sheetGroups.length} sheet, ${pages.length} trang)...`);
+
+  try {
+    const { xml: stylesXml, S } = buildSurveyExcelStylesXml();
+
+    // Deduplicate SVG diagrams across all pages for fast rendering & compact .xlsx size
+    const svgToIdx = new Map();
+    const uniqueSvgs = [];
+    const mediaRegistry = {
+      registerSvg(svgStr) {
+        if (svgToIdx.has(svgStr)) return svgToIdx.get(svgStr);
+        const idx = uniqueSvgs.length + 1;
+        svgToIdx.set(svgStr, idx);
+        uniqueSvgs.push(svgStr);
+        return idx;
+      }
+    };
+
+    const builtSheets = sheetGroups.map(sg => ({
+      name: sg.name,
+      ...buildSurveyExcelWorksheet(sg.pages, S, mediaRegistry, isPdfMonochrome)
+    }));
+
+    // Rasterize unique SVG tapping diagrams to crisp PNG bytes
+    const mediaPngs = [];
+    for (let i = 0; i < uniqueSvgs.length; i++) {
+      setLoading(true, `Đang vẽ sơ đồ miệng cạo cho Excel (${i + 1}/${uniqueSvgs.length})...`);
+      await new Promise(r => setTimeout(r, 8));
+      const pngBytes = await renderTappingSvgToExcelPng(uniqueSvgs[i], 414, 898);
+      mediaPngs.push({ idx: i + 1, bytes: pngBytes });
+    }
+
+    setLoading(true, 'Đang đóng gói file Excel (.xlsx)...');
+    const zipEntries = [];
+    const contentTypeOverrides = [
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+    ];
+    const wbSheetsXml = [];
+    const wbRelsXml = [];
+    const definedNamesXml = [];
+
+    builtSheets.forEach((sh, idx) => {
+      const sheetNum = idx + 1;
+      const rId = `rId${sheetNum}`;
+      const escapedSheetRef = `'${sh.name.replace(/'/g, "''")}'`;
+
+      wbSheetsXml.push(`<sheet name="${xmlEsc(sh.name)}" sheetId="${sheetNum}" r:id="${rId}"/>`);
+      wbRelsXml.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${sheetNum}.xml"/>`);
+      definedNamesXml.push(`<definedName name="_xlnm.Print_Area" localSheetId="${idx}">${xmlEsc(escapedSheetRef)}!$A$1:$J$${sh.lastRow}</definedName>`);
+      contentTypeOverrides.push(`<Override PartName="/xl/worksheets/sheet${sheetNum}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+
+      zipEntries.push({ name: `xl/worksheets/sheet${sheetNum}.xml`, data: sh.sheetXml });
+
+      if (sh.anchors.length) {
+        const { drawingXml, drawingRelsXml } = buildDrawingPartsForSheet(sh.anchors);
+        contentTypeOverrides.push(`<Override PartName="/xl/drawings/drawing${sheetNum}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
+        zipEntries.push({
+          name: `xl/worksheets/_rels/sheet${sheetNum}.xml.rels`,
+          data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${sheetNum}.xml"/>
+</Relationships>`
+        });
+        zipEntries.push({ name: `xl/drawings/drawing${sheetNum}.xml`, data: drawingXml });
+        zipEntries.push({ name: `xl/drawings/_rels/drawing${sheetNum}.xml.rels`, data: drawingRelsXml });
+      }
+    });
+
+    mediaPngs.forEach(m => {
+      zipEntries.push({ name: `xl/media/image${m.idx}.png`, data: m.bytes });
+    });
+
+    const stylesRelId = `rId${builtSheets.length + 1}`;
+    wbRelsXml.push(`<Relationship Id="${stylesRelId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`);
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  ${contentTypeOverrides.join('\n  ')}
+</Types>`;
+
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <workbookPr defaultThemeVersion="166925"/>
+  <sheets>${wbSheetsXml.join('')}</sheets>
+  <definedNames>${definedNamesXml.join('')}</definedNames>
+  <calcPr fullCalcOnLoad="1"/>
+</workbook>`;
+
+    const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${wbRelsXml.join('\n  ')}
+</Relationships>`;
+
+    zipEntries.unshift(
+      { name: '[Content_Types].xml', data: contentTypesXml },
+      { name: '_rels/.rels', data: rootRelsXml },
+      { name: 'xl/workbook.xml', data: workbookXml },
+      { name: 'xl/_rels/workbook.xml.rels', data: workbookRelsXml },
+      { name: 'xl/styles.xml', data: stylesXml }
+    );
+
+    const xlsxBlob = buildZipStoreBlob(
+      zipEntries,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    const filename = buildSurveyPdfFilename(pages).replace(/\.pdf$/i, '.xlsx');
+    const url = URL.createObjectURL(xlsxBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(`Đã tải xuống ${filename} (${builtSheets.length} sheet, ${pages.length} trang A4 ngang sẵn in)!`, 'success');
+  } catch (err) {
+    console.error(err);
+    showToast('Lỗi tạo file Excel phiếu: ' + err.message, 'error');
   } finally {
     setLoading(false);
     if (btn) btn.disabled = false;
