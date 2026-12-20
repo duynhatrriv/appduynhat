@@ -3415,67 +3415,85 @@
      ===================================================================== */
   .chart-readout {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 5px 10px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 7px;
     min-height: 36px;
-    padding: 6px 11px;
-    margin-bottom: 8px;
-    border-radius: 9px;
+    padding: 7px 11px;
+    margin-bottom: 10px;
+    border-radius: 11px;
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
     color: #64748b;
     font-size: 12px;
     line-height: 1.35;
-    transition: background 0.14s ease, border-color 0.14s ease;
+    overflow: hidden;
+    transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
   }
   .chart-readout.is-active {
-    background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%);
+    padding: 9px 11px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
     border: 1px solid #86efac;
     color: #0f172a;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.08);
+    box-shadow: 0 3px 10px rgba(16, 185, 129, 0.10);
+  }
+  .cro-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
   }
   .cro-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
     font-weight: 800;
-    font-size: 12.5px;
+    font-size: 13px;
     color: #0f172a;
-    padding-right: 8px;
-    border-right: 1px solid rgba(148, 163, 184, 0.35);
-    white-space: nowrap;
+    line-height: 1.32;
+    min-width: 0;
+    flex: 1;
+    word-break: break-word;
   }
   .cro-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
     flex-shrink: 0;
+    margin-top: 4px;
   }
   .cro-metrics {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 11px;
-    flex: 1;
-    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 6px;
+    width: 100%;
   }
   .cro-item {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
-    white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(16, 185, 129, 0.18);
+    min-width: 0;
   }
   .cro-item span {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     color: #64748b;
+    line-height: 1.2;
   }
   .cro-item b {
     font-size: 12.5px;
     font-weight: 800;
     color: #0f172a;
     font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
   .cro-item.accent-green b { color: #059669; }
   .cro-item.accent-blue b { color: #0284c7; }
@@ -3483,11 +3501,23 @@
   .cro-badge {
     font-size: 10.5px;
     font-weight: 700;
-    padding: 1px 7px;
+    padding: 2px 8px;
     border-radius: 12px;
     background: #dcfce7;
     color: #065f46;
     white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .cro-tap-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #475569;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .cro-hint {
     display: inline-flex;
@@ -3515,16 +3545,27 @@
   }
   body.dark-mode .cro-title,
   body.dark-mode .cro-item b { color: #f8fafc; }
+  body.dark-mode .cro-item {
+    background: rgba(15, 23, 42, 0.62);
+    border-color: rgba(148, 163, 184, 0.18);
+  }
   body.dark-mode .cro-item span,
   body.dark-mode .cro-hint { color: #94a3b8; }
   body.dark-mode .cro-item.accent-green b { color: #34d399; }
   body.dark-mode .cro-item.accent-blue b { color: #38bdf8; }
   body.dark-mode .cro-item.accent-amber b { color: #fbbf24; }
   body.dark-mode .cro-badge { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+  body.dark-mode .cro-tap-pill {
+    background: rgba(15, 23, 42, 0.72);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #cbd5e1;
+  }
   @media (max-width: 680px) {
-    .chart-readout { padding: 6px 9px; gap: 4px 8px; }
-    .cro-title { border-right: none; padding-right: 0; font-size: 12.5px; }
-    .cro-item span { font-size: 10.5px; }
+    .chart-readout.is-active { padding: 8px 9px; gap: 6px; }
+    .cro-title { font-size: 12.5px; }
+    .cro-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .cro-item { padding: 5px 7px; }
+    .cro-item span { font-size: 10px; }
     .cro-item b { font-size: 12px; }
   }
 
@@ -5207,6 +5248,35 @@
   body.dark-mode .tap-stim-preview-lines {
     background: rgba(15, 23, 42, 0.55);
     border-color: rgba(16, 185, 129, 0.28);
+  }
+
+
+  /* =====================================================================
+     v60: EXACT HANGING INDENT FOR SUB-PANEL LINE IN PDF & EDITOR PREVIEW
+     ===================================================================== */
+  .sv-reg-row {
+    display: flex;
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+  .sv-reg-prefix {
+    white-space: pre;
+    flex-shrink: 0;
+  }
+  .sv-reg-ghost {
+    visibility: hidden;
+    user-select: none;
+  }
+  .sv-reg-body {
+    flex: 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .sv-reg-note {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.45;
   }
 
 </style>
@@ -7676,7 +7746,7 @@ function formatStimDisplay(stimObj) {
   return cTxt;
 }
 
-function formatTappingRegimeLines(year, tappingVal, stimObj = null, { includeStim = true, allowDefault = true } = {}) {
+function formatTappingRegimeEntries(year, tappingVal, stimObj = null, { includeStim = true, allowDefault = true } = {}) {
   const raw = toStr(tappingVal);
   if (!raw) return [];
   const sp = typeof splitTappingToChinhPhu === 'function'
@@ -7696,18 +7766,58 @@ function formatTappingRegimeLines(year, tappingVal, stimObj = null, { includeSti
     return '';
   };
 
-  const lines = [];
+  const entries = [];
   if (sp.chinh && sp.phu) {
     const cStim = getSingleStim(sp.chinh, normStim);
     const pStim = getSingleStim(sp.phu, normStim && normStim.phu ? normStim.phu : null);
-    lines.push(`${yrPrefix}${sp.chinh}${cStim ? ` ${cStim}` : ''}`);
-    lines.push(`${sp.phu}${pStim ? ` ${pStim}` : ''}`);
+    entries.push({
+      prefix: yrPrefix,
+      indentPrefix: '',
+      text: `${sp.chinh}${cStim ? ` ${cStim}` : ''}`,
+      isSub: false,
+      isNote: false
+    });
+    entries.push({
+      prefix: '',
+      indentPrefix: yrPrefix,
+      text: `${sp.phu}${pStim ? ` ${pStim}` : ''}`,
+      isSub: true,
+      isNote: false
+    });
   } else {
     const singlePanel = sp.chinh || sp.phu;
     const sStim = getSingleStim(singlePanel, normStim);
-    lines.push(`${yrPrefix}${singlePanel}${sStim ? ` ${sStim}` : ''}`);
+    entries.push({
+      prefix: yrPrefix,
+      indentPrefix: '',
+      text: `${singlePanel}${sStim ? ` ${sStim}` : ''}`,
+      isSub: false,
+      isNote: false
+    });
   }
-  return lines;
+  return entries;
+}
+
+function formatTappingRegimeLines(year, tappingVal, stimObj = null, opts = {}) {
+  return formatTappingRegimeEntries(year, tappingVal, stimObj, opts).map(e => `${e.prefix}${e.text}`);
+}
+
+function renderSurveyRegimeEntriesHtml(entries, fallbackText = '') {
+  if (!Array.isArray(entries) || !entries.length) {
+    return escHtml(fallbackText || '');
+  }
+  return entries.map(e => {
+    if (e.isNote) {
+      return `<div class="sv-reg-note">${escHtml(e.text)}</div>`;
+    }
+    if (e.indentPrefix) {
+      return `<div class="sv-reg-row"><span class="sv-reg-prefix sv-reg-ghost" aria-hidden="true">${escHtml(e.indentPrefix)}</span><span class="sv-reg-body">${escHtml(e.text)}</span></div>`;
+    }
+    if (e.prefix) {
+      return `<div class="sv-reg-row"><span class="sv-reg-prefix">${escHtml(e.prefix)}</span><span class="sv-reg-body">${escHtml(e.text)}</span></div>`;
+    }
+    return `<div class="sv-reg-note">${escHtml(e.text)}</div>`;
+  }).join('');
 }
 
 function extractYearlyTappingCols(raw) {
@@ -9677,7 +9787,7 @@ const smartDataLabelsPlugin = {
       meta.data.forEach((bar, i) => {
         const val = ds.data[i];
         if (!val) return;
-        const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0';
+        const pct = (total > 0 ? ((val / total) * 100).toFixed(1) : '0').replace('.', ',');
         const txt = opt.showPct ? `${fmtCompact(val)} ha (${pct}%)` : `${fmtCompact(val)} ha`;
         ctx.fillText(txt, bar.x + 6, bar.y);
       });
@@ -10032,32 +10142,34 @@ function renderDockedReadoutHtml(el, item, { totalArea = 0, totalLots = 0, prima
     el.innerHTML = `<span class="cro-hint">👆 ${escHtml(idleText || 'Chạm hoặc rà vào cột để xem chi tiết thông số')}</span>`;
     return;
   }
-  const pctArea = totalArea > 0 ? ((item.area / totalArea) * 100).toFixed(1) : '0.0';
-  const pctLots = totalLots > 0 ? ((item.lots / totalLots) * 100).toFixed(1) : '0.0';
+  const pctArea = (totalArea > 0 ? ((item.area / totalArea) * 100).toFixed(1) : '0.0').replace('.', ',');
+  const pctLots = (totalLots > 0 ? ((item.lots / totalLots) * 100).toFixed(1) : '0.0').replace('.', ',');
   const isSel = selectedValues.includes(item.label);
   const titleTxt = displayLabel || item.label;
   const metrics = [];
   if (primaryMetric === 'lots') {
-    metrics.push(`<span class="cro-item accent-green"><span>Số lô:</span><b>${fmtNum(item.lots)} lô (${pctLots}%)</b></span>`);
-    metrics.push(`<span class="cro-item"><span>DT:</span><b>${fmtNum(item.area, 2)} ha</b></span>`);
+    metrics.push(`<div class="cro-item accent-green"><span>Số lô</span><b>${fmtNum(item.lots)} lô (${pctLots}%)</b></div>`);
+    metrics.push(`<div class="cro-item"><span>Diện tích</span><b>${fmtNum(item.area, 2)} ha</b></div>`);
   } else {
-    metrics.push(`<span class="cro-item accent-green"><span>Diện tích:</span><b>${fmtNum(item.area, 2)} ha (${pctArea}%)</b></span>`);
-    metrics.push(`<span class="cro-item"><span>Số lô:</span><b>${fmtNum(item.lots)}</b></span>`);
+    metrics.push(`<div class="cro-item accent-green"><span>Diện tích</span><b>${fmtNum(item.area, 2)} ha (${pctArea}%)</b></div>`);
+    metrics.push(`<div class="cro-item"><span>Số lô</span><b>${fmtNum(item.lots)} lô</b></div>`);
   }
   if (item.avgYield !== null && item.avgYield !== undefined) {
-    metrics.push(`<span class="cro-item accent-blue"><span>NS BQ:</span><b>${fmtNum(item.avgYield, 0)} kg/ha</b></span>`);
+    metrics.push(`<div class="cro-item accent-blue"><span>NS bình quân</span><b>${fmtNum(item.avgYield, 0)} kg/ha</b></div>`);
   }
   if (item.avgDensity !== null && item.avgDensity !== undefined) {
-    metrics.push(`<span class="cro-item accent-amber"><span>Mật độ bình quân:</span><b>${fmtNum(item.avgDensity, 0)} cây/ha</b></span>`);
+    metrics.push(`<div class="cro-item accent-amber"><span>Mật độ bình quân</span><b>${fmtNum(item.avgDensity, 0)} cây/ha</b></div>`);
   }
   const badgeHtml = isSel
     ? '<span class="cro-badge">Đang lọc ✓</span>'
-    : (item.label !== 'Khác' ? '<span style="font-size:10.5px; color:var(--muted); white-space:nowrap;">Nhấp để lọc</span>' : '');
+    : (item.label !== 'Khác' ? '<span class="cro-tap-pill">Nhấp để lọc</span>' : '');
   el.classList.add('is-active');
   el.innerHTML = `
-    <span class="cro-title"><i class="cro-dot" style="background:${escHtml(resolveReadoutColor(dotColor))};"></i>${escHtml(titleTxt)}</span>
-    <span class="cro-metrics">${metrics.join('')}</span>
-    ${badgeHtml}
+    <div class="cro-head">
+      <div class="cro-title"><i class="cro-dot" style="background:${escHtml(resolveReadoutColor(dotColor))};"></i><span>${escHtml(titleTxt)}</span></div>
+      ${badgeHtml}
+    </div>
+    <div class="cro-metrics">${metrics.join('')}</div>
   `;
 }
 
@@ -10763,7 +10875,7 @@ function renderAllDashCharts() {
         options: {
           responsive: true, maintainAspectRatio: false, indexAxis: 'y',
           ...makeChartInteractiveHandlers(d2.items, 'to_khu_vuc'),
-          layout: { padding: { right: showLabels ? (mob ? 66 : 78) : 14 } },
+          layout: { padding: { right: showLabels ? (mob ? 102 : 114) : 14 } },
           plugins: {
             legend: { display: false },
             tooltip: buildRichTooltip(d2.items, d2.shownArea, roOpts2),
@@ -10953,7 +11065,7 @@ function renderAllDashCharts() {
         options: {
           responsive: true, maintainAspectRatio: false, indexAxis: 'y',
           ...makeChartInteractiveHandlers(d6.items, 'bang_cao_gan_nhat'),
-          layout: { padding: { right: showLabels ? (mob ? 66 : 78) : 14 } },
+          layout: { padding: { right: showLabels ? (mob ? 102 : 114) : 14 } },
           plugins: {
             legend: { display: false },
             tooltip: buildRichTooltip(d6.items, d6.shownArea, roOpts6),
@@ -12516,15 +12628,19 @@ function makeTappingEditorRowHtml(year, val, isInferred = false, note = '', save
 }
 
 function buildRowStimPreviewHtml(year, tappingVal, stimObj) {
-  const lines = formatTappingRegimeLines(year, tappingVal, stimObj, { includeStim: true, allowDefault: false });
-  if (!lines.length) {
+  const entries = formatTappingRegimeEntries(year, tappingVal, stimObj, { includeStim: true, allowDefault: false });
+  if (!entries.length) {
     const fallback = year ? `${year}: (chưa chọn bảng cạo)` : '(chưa chọn bảng cạo)';
     return `Xuất PDF: <b>${escHtml(fallback)}</b>`;
   }
-  if (lines.length === 1) {
-    return `Xuất PDF: <b>${escHtml(lines[0])}</b>`;
+  if (entries.length === 1) {
+    return `Xuất PDF: <b>${escHtml(entries[0].prefix + entries[0].text)}</b>`;
   }
-  return `Xuất PDF:<div class="tap-stim-preview-lines">${lines.map(ln => `<div><b>${escHtml(ln)}</b></div>`).join('')}</div>`;
+  return `Xuất PDF:<div class="tap-stim-preview-lines">${entries.map(e =>
+    e.indentPrefix
+      ? `<div class="sv-reg-row"><span class="sv-reg-prefix sv-reg-ghost" aria-hidden="true"><b>${escHtml(e.indentPrefix)}</b></span><span class="sv-reg-body"><b>${escHtml(e.text)}</b></span></div>`
+      : `<div class="sv-reg-row"><span class="sv-reg-prefix"><b>${escHtml(e.prefix)}</b></span><span class="sv-reg-body"><b>${escHtml(e.text)}</b></span></div>`
+  ).join('')}</div>`;
 }
 
 function getRowCombinedTapping(row) {
@@ -15607,11 +15723,11 @@ function renderYieldResult(animatePie = true) {
                   }
                   const pct = totalBaseMetric > 0 ? ((it.val / totalBaseMetric) * 100).toFixed(1) : '0.0';
                   const dotCol = it.giong === 'Khác' ? '#94a3b8' : BI_PALETTE[idx % BI_PALETTE.length];
-                  const mParts = [`<span class="cro-item accent-green"><span>Tỷ lệ:</span><b>${pct}% (${fmtNum(it.val, baseHasArea ? 2 : 0)} ${metricUnit})</b></span>`];
-                  if (baseHasLots) mParts.push(`<span class="cro-item"><span>Số lô:</span><b>${fmtNum(it.lots, 0)}</b></span>`);
-                  if (baseHasArea) mParts.push(`<span class="cro-item accent-blue"><span>Diện tích:</span><b>${fmtNum(it.area, 2)} ha</b></span>`);
+                  const mParts = [`<div class="cro-item accent-green"><span>Tỷ lệ</span><b>${pct.replace('.', ',')}% (${fmtNum(it.val, baseHasArea ? 2 : 0)} ${metricUnit})</b></div>`];
+                  if (baseHasLots) mParts.push(`<div class="cro-item"><span>Số lô</span><b>${fmtNum(it.lots, 0)} lô</b></div>`);
+                  if (baseHasArea) mParts.push(`<div class="cro-item accent-blue"><span>Diện tích</span><b>${fmtNum(it.area, 2)} ha</b></div>`);
                   roEl.classList.add('is-active');
-                  roEl.innerHTML = `<span class="cro-title"><i class="cro-dot" style="background:${dotCol};"></i>${escHtml(it.giong)}</span><span class="cro-metrics">${mParts.join('')}</span>`;
+                  roEl.innerHTML = `<div class="cro-head"><div class="cro-title"><i class="cro-dot" style="background:${dotCol};"></i><span>${escHtml(it.giong)}</span></div></div><div class="cro-metrics">${mParts.join('')}</div>`;
                 };
                 if (!tt || tt.opacity === 0 || !tt.dataPoints || !tt.dataPoints.length) {
                   renderPieRo(selIdx);
@@ -15684,12 +15800,14 @@ function renderYieldResult(animatePie = true) {
                 const isPk = idx === peakIndex;
                 roEl.classList.add('is-active');
                 roEl.innerHTML = `
-                  <span class="cro-title"><i class="cro-dot" style="background:${isPk ? '#f59e0b' : '#059669'};"></i>Tuổi cạo ${ag.age}</span>
-                  <span class="cro-metrics">
-                    <span class="cro-item accent-green"><span>Năng suất:</span><b>${fmtNum(ag.val, 0)} kg/ha</b></span>
-                    <span class="cro-item accent-amber"><span>BQ chung:</span><b>${fmtNum(avgAll, 0)} kg/ha</b></span>
-                  </span>
-                  ${isPk ? '<span class="cro-badge">★ Năng suất đỉnh</span>' : ''}
+                  <div class="cro-head">
+                    <div class="cro-title"><i class="cro-dot" style="background:${isPk ? '#f59e0b' : '#059669'};"></i><span>Tuổi cạo ${ag.age}</span></div>
+                    ${isPk ? '<span class="cro-badge">★ Năng suất đỉnh</span>' : ''}
+                  </div>
+                  <div class="cro-metrics">
+                    <div class="cro-item accent-green"><span>Năng suất</span><b>${fmtNum(ag.val, 0)} kg/ha</b></div>
+                    <div class="cro-item accent-amber"><span>Bình quân chung</span><b>${fmtNum(avgAll, 0)} kg/ha</b></div>
+                  </div>
                 `;
               }
             }
@@ -17524,9 +17642,10 @@ function getLotRegimeInfoForSurvey(lot, refTapYear, includeStim = true) {
     chosenVal = toStr(bcn[chosenYear]);
   }
 
-  const chosenLines = chosenVal
-    ? formatTappingRegimeLines(chosenYear, chosenVal, bckt[chosenYear], { includeStim, allowDefault: true })
-    : [];
+  const chosenEntries = chosenVal
+    ? formatTappingRegimeEntries(chosenYear, chosenVal, bckt[chosenYear], { includeStim, allowDefault: true })
+    : [{ prefix: '', indentPrefix: '', text: '(Chưa thiết kế bảng cạo)', isSub: false, isNote: true }];
+  const chosenLines = chosenEntries.map(e => `${e.prefix}${e.text}`);
   const chosenNote = chosenYear ? toStr(bcgc[chosenYear]) : '';
   const canonical = chosenVal ? getCanonicalTappingSig(chosenVal) : '';
   const displaySingle = chosenLines.length ? chosenLines.join('\n') : '(Chưa thiết kế bảng cạo)';
@@ -17548,17 +17667,26 @@ function getLotRegimeInfoForSurvey(lot, refTapYear, includeStim = true) {
     validYears.forEach(y => { yearMapForDiagram[y] = toStr(bcn[y]); });
   }
 
+  const allYearsEntries = [];
   const allYearsLines = validYears.map(y => {
     const valY = toStr(bcn[y]);
-    const yLines = formatTappingRegimeLines(y, valY, bckt[y], { includeStim, allowDefault: y === latestValidYear });
-    const block = yLines.join('\n');
+    const yEntries = formatTappingRegimeEntries(y, valY, bckt[y], { includeStim, allowDefault: y === latestValidYear });
+    yEntries.forEach(ent => allYearsEntries.push(ent));
+    const block = yEntries.map(ent => `${ent.prefix}${ent.text}`).join('\n');
     const yNote = toStr(bcgc[y]);
+    if (yNote) {
+      yNote.split('\n').forEach(nl => {
+        allYearsEntries.push({ prefix: '', indentPrefix: '', text: nl, isSub: false, isNote: true });
+      });
+    }
     return yNote ? `${block}\n${yNote}` : block;
   });
   return {
     chosenYear,
     chosenVal,
     chosenNote,
+    chosenEntries,
+    allYearsEntries,
     groupRegimeKey,
     sortLabel,
     displaySingle,
@@ -17730,12 +17858,17 @@ function buildSurveyPdfPages() {
     const priorEntries = (useAuto && userEntries.length) ? buildInferredPriorHistory(userEntries, { tuoiCao: grp.tuoiCao }) : [];
     const diagramEntries = [...priorEntries, ...userEntries];
 
-    // Regime text for right column (include per-year note right below "2027: S/2 BO-2.3")
+    // Regime text & aligned structured entries for right column
     let regimeText = grp.reg.displaySingle;
+    let regimeEntries = (grp.reg.chosenEntries || []).map(e => ({ ...e }));
     if (regimeTextMode === 'all_years' && grp.reg.allYearsLines.length) {
       regimeText = grp.reg.allYearsLines.join('\n');
+      regimeEntries = (grp.reg.allYearsEntries || []).map(e => ({ ...e }));
     } else if (grp.reg.chosenNote) {
       regimeText = `${grp.reg.displaySingle}\n${grp.reg.chosenNote}`;
+      grp.reg.chosenNote.split('\n').forEach(nl => {
+        regimeEntries.push({ prefix: '', indentPrefix: '', text: nl, isSub: false, isNote: true });
+      });
     }
 
     // Header Công ty & Nông trường/Đội for this group
@@ -17775,6 +17908,7 @@ function buildSurveyPdfPages() {
         totals: pageTotals,
         regimeLabel: grp.reg.displaySingle,
         regimeText,
+        regimeEntries,
         namTc: grp.namTc,
         tuoiCao: grp.tuoiCao,
         diagramEntries,
@@ -17845,7 +17979,7 @@ function buildSurveySheetHtml(page, pageNum, totalPages) {
   for (let i = 0; i < SURVEY_ROWS_PER_PAGE; i++) {
     const r = page.lots[i];
     const mergeCols = (i === 0)
-      ? `<td class="sv-diagram-cell" rowspan="${totalRowCount}">${svgHtml}</td><td class="sv-regime-cell" rowspan="${totalRowCount}">${escHtml(page.regimeText)}</td>`
+      ? `<td class="sv-diagram-cell" rowspan="${totalRowCount}">${svgHtml}</td><td class="sv-regime-cell" rowspan="${totalRowCount}">${renderSurveyRegimeEntriesHtml(page.regimeEntries, page.regimeText)}</td>`
       : '';
     if (r) {
       rowsHtml += `<tr>
@@ -18219,17 +18353,34 @@ async function renderSurveyPageToJpegBytes(page, pageNum, totalPages) {
     ctx.fillStyle = '#000000';
   }
 
-  // Draw Col 10: Chế độ khai thác (top-left aligned, clean wrapping)
+  // Draw Col 10: Chế độ thu hoạch mủ (top-left aligned, exact hanging indent for sub-panel)
   const regX = colXs[9] + 16;
   const regMaxW = colW(9) - 32;
   ctx.fillStyle = '#000000';
   ctx.font = `400 26px ${serif}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  const regLines = wrapCanvasTextLines(ctx, page.regimeText, regMaxW);
-  regLines.slice(0, 26).forEach((ln, li) => {
-    ctx.fillText(ln, regX, bodyTop + 14 + li * 36, regMaxW);
-  });
+  const regEntries = (Array.isArray(page.regimeEntries) && page.regimeEntries.length)
+    ? page.regimeEntries
+    : String(page.regimeText || '').split('\n').map(t => ({ prefix: '', indentPrefix: '', text: t, isNote: true }));
+  let lineIdx = 0;
+  const maxLines = 26;
+  for (let ei = 0; ei < regEntries.length && lineIdx < maxLines; ei++) {
+    const ent = regEntries[ei];
+    const prefStr = ent.prefix || ent.indentPrefix || '';
+    const prefW = prefStr ? ctx.measureText(prefStr).width : 0;
+    const availW = Math.max(80, regMaxW - prefW);
+    const wrapped = wrapCanvasTextLines(ctx, ent.text || '', availW);
+    const linesToDraw = wrapped.length ? wrapped : [''];
+    for (let wi = 0; wi < linesToDraw.length && lineIdx < maxLines; wi++) {
+      const yPos = bodyTop + 14 + lineIdx * 36;
+      if (wi === 0 && ent.prefix) {
+        ctx.fillText(ent.prefix, regX, yPos);
+      }
+      ctx.fillText(linesToDraw[wi], regX + prefW, yPos, availW);
+      lineIdx++;
+    }
+  }
 
   // Draw Solid Main Table Borders
   ctx.strokeStyle = '#000000';
