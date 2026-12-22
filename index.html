@@ -5279,6 +5279,466 @@
     line-height: 1.45;
   }
 
+
+  /* =====================================================================
+     v63: REFINED BOTANICAL PALETTE, ACCESSIBILITY (A+) & BEGINNER-FRIENDLY UX
+     ===================================================================== */
+  :root {
+    --primary: #0b6fa4;
+    --primary-dark: #085680;
+    --green: #0e7c54;
+    --green-light: #e3f5ec;
+    --red: #c9332b;
+    --red-light: #fdecea;
+    --purple: #4f46e5;
+    --orange: #c96a09;
+    --teal: #0f766e;
+    --bg: #f2f6f3;
+    --card: #ffffff;
+    --border: #d8e3dc;
+    --text: #15231c;
+    --muted: #506359;
+    --radius: 13px;
+    --shadow: 0 2px 10px rgba(15, 45, 30, 0.045), 0 1px 2px rgba(15, 45, 30, 0.03);
+  }
+  body.dark-mode {
+    --bg: #070c0a;
+    --card: #101915;
+    --border: #1e2d26;
+    --text: #edf5f0;
+    --muted: #93a89d;
+    --green: #10b981;
+    --green-light: rgba(16, 185, 129, 0.16);
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --purple: #818cf8;
+    --orange: #f59e0b;
+    --red: #f43f5e;
+    --shadow: 0 3px 14px rgba(0, 0, 0, 0.42);
+  }
+  body.dark-mode .topbar { background: rgba(10, 17, 14, 0.90); }
+  body.dark-mode .bottom-nav { background: rgba(12, 20, 16, 0.95); }
+
+  /* Smoother elevated cards & subtle sage surfaces */
+  .card {
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+  .btn {
+    border-radius: 9px;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-green {
+    background: linear-gradient(135deg, #0f8a5f 0%, #0d7450 100%);
+    border-color: #0d7450;
+    box-shadow: 0 2px 8px rgba(14, 124, 84, 0.22);
+  }
+  .btn-green:hover {
+    background: linear-gradient(135deg, #0d7a54 0%, #0a6343 100%);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0c7bb5 0%, #0b6fa4 100%);
+    border-color: #0b6fa4;
+  }
+  .btn-purple {
+    background: linear-gradient(135deg, #5b52eb 0%, #4f46e5 100%);
+    border-color: #4f46e5;
+  }
+  .app-logo-icon {
+    background: linear-gradient(135deg, #0e7c54, #0f766e);
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(14, 124, 84, 0.24);
+  }
+  .home-hero {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 56%, #0e7490 100%);
+    box-shadow: 0 10px 28px rgba(6, 78, 59, 0.22);
+  }
+
+  /* Refined KPI Cards (clean top-accent bar instead of harsh rainbow left borders) */
+  .kpi-card {
+    border-left: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: 13px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .kpi-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 45, 30, 0.08);
+  }
+  .kpi-card.green { border-top-color: var(--green); border-left-color: var(--border); }
+  .kpi-card.purple { border-top-color: var(--purple); border-left-color: var(--border); }
+  .kpi-card.orange { border-top-color: var(--orange); border-left-color: var(--border); }
+
+  /* Redesign Dashboard Circle Actions into Clean Tactile Pill Buttons */
+  .circle-actions {
+    gap: 8px;
+  }
+  .circle-btn {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px 6px 7px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text) !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+  }
+  .circle-btn:hover {
+    background: var(--card);
+    border-color: var(--green);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 45, 30, 0.09);
+  }
+  .circle-btn .ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    box-shadow: none;
+    flex-shrink: 0;
+  }
+  .circle-btn .ico svg {
+    width: 14px;
+    height: 14px;
+  }
+  .circle-btn:hover .ico { transform: none; }
+  .circle-btn.act-primary-pill {
+    background: var(--green-light);
+    border-color: rgba(14, 124, 84, 0.35);
+    color: var(--green) !important;
+  }
+  body.dark-mode .circle-btn {
+    background: #14211b;
+    border-color: #24382f;
+    color: #e6f2ec !important;
+  }
+  body.dark-mode .circle-btn:hover {
+    background: #1a2b23;
+    border-color: #10b981;
+  }
+  body.dark-mode .circle-btn.act-primary-pill {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7 !important;
+  }
+
+  /* Topbar Help (?) Button */
+  .topbar-help-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--green);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .topbar-help-btn:hover {
+    background: var(--green-light);
+    border-color: rgba(14, 124, 84, 0.38);
+  }
+  body.dark-mode .topbar-help-btn {
+    background: #14211b;
+    border-color: #24382f;
+    color: #6ee7b7;
+  }
+
+  /* Symmetric 2+2 Mobile Topbar: [Cloud][Help] | [Title] | [GPS][Theme] */
+  @media (max-width: 900px) {
+    .topbar {
+      grid-template-columns: 84px minmax(0, 1fr) 84px !important;
+    }
+    .topbar-help-btn {
+      position: absolute !important;
+      left: 50px;
+      top: calc(env(safe-area-inset-top) + 12px);
+      width: 34px !important;
+      height: 34px !important;
+      padding: 0 !important;
+      justify-content: center;
+      border-radius: 9px;
+      z-index: 2;
+    }
+    .topbar-help-btn .help-lbl {
+      display: none !important;
+    }
+  }
+  @media (max-width: 365px) {
+    .topbar {
+      grid-template-columns: 78px minmax(0, 1fr) 78px !important;
+    }
+    .topbar-help-btn {
+      left: 45px;
+      width: 32px !important;
+    }
+  }
+
+  /* Home: "Bạn muốn làm gì bây giờ?" 4-Task Quick Launcher */
+  .quick-tasks-wrap {
+    margin-bottom: 16px;
+  }
+  .quick-tasks-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .quick-tasks-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .quick-tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .qt-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    min-width: 0;
+  }
+  .qt-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--green);
+    box-shadow: 0 8px 20px rgba(14, 124, 84, 0.11);
+  }
+  .qt-card:active { transform: scale(0.98); }
+  .qt-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .qt-body { min-width: 0; flex: 1; }
+  .qt-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .qt-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.32;
+  }
+  @media (max-width: 1024px) {
+    .quick-tasks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  }
+  @media (max-width: 680px) {
+    .qt-card {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 12px 11px;
+      gap: 8px;
+    }
+    .qt-ico { width: 38px; height: 38px; font-size: 18px; border-radius: 10px; }
+    .qt-title { font-size: 13.5px; }
+    .qt-desc { font-size: 11px; }
+  }
+
+  /* Dashboard 3-Step Friendly Guide Strip */
+  .guide-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 13px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #e7f6ee 0%, #eef7fb 100%);
+    border: 1px solid #bce3cf;
+    color: #134e3a;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .guide-strip.is-hidden { display: none; }
+  .guide-strip-steps {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .guide-step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+  .guide-step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .guide-strip-dismiss {
+    border: 1px solid rgba(14, 124, 84, 0.3);
+    background: rgba(255, 255, 255, 0.78);
+    color: #0f5c41;
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .guide-strip-dismiss:hover { background: #ffffff; }
+  body.dark-mode .guide-strip {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(14, 165, 233, 0.10) 100%);
+    border-color: rgba(16, 185, 129, 0.38);
+    color: #a7f3d0;
+  }
+  body.dark-mode .guide-strip-dismiss {
+    background: rgba(16, 25, 21, 0.8);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+  }
+
+  /* Quick Guide Modal Styling */
+  .qg-display-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 520px) {
+    .qg-display-bar { grid-template-columns: 1fr; }
+  }
+  .qg-toggle-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .qg-toggle-card:hover { border-color: var(--green); }
+  .qg-toggle-card.is-on {
+    background: var(--green-light);
+    border-color: var(--green);
+  }
+  .qg-toggle-card b { display: block; font-size: 13.5px; color: var(--text); }
+  .qg-toggle-card span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .qg-pill-state {
+    padding: 3px 10px;
+    border-radius: 14px;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .qg-toggle-card.is-on .qg-pill-state {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+  }
+  .qg-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .qg-step-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .qg-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .qg-content { flex: 1; min-width: 0; }
+  .qg-content h4 { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+  .qg-content p { font-size: 12.5px; color: var(--muted); line-height: 1.48; }
+  .qg-content .qg-cta { margin-top: 7px; }
+
+  /* Large-Text Accessibility Mode (Chữ lớn dễ đọc cho người lớn tuổi / đi vườn nắng) */
+  body.large-text-mode {
+    font-size: 16.5px;
+    line-height: 1.55;
+  }
+  body.large-text-mode .nav-item { font-size: 15.5px; padding: 11px 13px; }
+  body.large-text-mode .card-title { font-size: 17px; }
+  body.large-text-mode .kpi-label { font-size: 13px; }
+  body.large-text-mode .kpi-value { font-size: 24px; }
+  body.large-text-mode .kpi-sub { font-size: 13px; }
+  body.large-text-mode .btn { font-size: 15px; padding: 9px 15px; min-height: 42px; }
+  body.large-text-mode .btn-sm { font-size: 14px; padding: 7px 12px; min-height: 38px; }
+  body.large-text-mode .input,
+  body.large-text-mode select.input,
+  body.large-text-mode textarea.input { font-size: 16.5px; padding: 10px 12px; }
+  body.large-text-mode .filter-field label,
+  body.large-text-mode .form-group label { font-size: 14px; }
+  body.large-text-mode .ms-trigger { min-height: 46px; font-size: 15.5px; }
+  body.large-text-mode table { font-size: 15px; }
+  body.large-text-mode th, body.large-text-mode td { padding: 10px 11px; }
+  body.large-text-mode .qt-title,
+  body.large-text-mode .home-card h3 { font-size: 16px; }
+  body.large-text-mode .qt-desc,
+  body.large-text-mode .home-card p { font-size: 13.5px; }
+  body.large-text-mode .m-card-title { font-size: 16.5px; }
+  body.large-text-mode .m-card-sub,
+  body.large-text-mode .m-metric b { font-size: 14.5px; }
+  body.large-text-mode .bnav-item { font-size: 12px; }
+  body.large-text-mode .guide-strip { font-size: 14px; }
+  body.large-text-mode .circle-btn { font-size: 14px; padding: 8px 14px 8px 9px; }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -5346,11 +5806,15 @@
   </div>
   <div class="topbar-right">
     <div id="dataStatusBadge" class="badge-status empty">Chưa nạp dữ liệu Excel</div>
-    <button id="topbarCloudBtn" class="topbar-cloud-btn" onclick="openCloudModal()" title="Đồng bộ Online (Supabase) &amp; Tài khoản">
+    <button id="topbarCloudBtn" class="topbar-cloud-btn" onclick="openCloudModal()" title="Tài khoản, Đồng bộ &amp; Chế độ Offline">
       <svg class="cloud-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
       <span class="cloud-dot"></span>
-      <span id="topbarCloudLabel">Cloud</span>
+      <span id="topbarCloudLabel">Tài khoản</span>
       <span id="topbarCloudMobBadge" class="cloud-mob-badge" style="display:none;"></span>
+    </button>
+    <button id="topbarHelpBtn" class="topbar-help-btn" onclick="openQuickGuideModal()" title="Hướng dẫn dùng nhanh &amp; Cỡ chữ lớn (A+)">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="help-lbl">Hướng dẫn</span>
     </button>
     <button id="topbarLocateBtn" class="topbar-locate-btn" onclick="openLocateLotModal(true)" title="Định vị lô đang đứng (1 chạm GPS)">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -5379,14 +5843,14 @@
     Trang chủ
   </button>
 
-  <div class="nav-group-title">1. Data vườn cây</div>
+  <div class="nav-group-title">1. Quản lý vườn cây</div>
   <button class="nav-item" data-view="dashboard" onclick="switchView('dashboard')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-    Dashboard & Lọc
+    Tra cứu &amp; Lọc lô
   </button>
   <button class="nav-item" data-view="data" onclick="switchView('data')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-    Dữ liệu vườn cây
+    Danh sách toàn bộ lô
     <span id="navCountData" class="nav-count">0</span>
   </button>
   <button class="nav-item" data-view="yield" onclick="switchView('yield')">
@@ -5396,7 +5860,7 @@
   </button>
   <button class="nav-item" data-view="notes" onclick="switchView('notes')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-    Ghi chú lô
+    Ghi chú hiện trường
     <span id="navCountNotes" class="nav-count">0</span>
   </button>
 
@@ -5407,10 +5871,21 @@
     <span id="navCountContracts" class="nav-count">0</span>
   </button>
 
-  <div class="nav-group-title">3. Hệ thống cục bộ</div>
+  <div class="nav-group-title">3. Dữ liệu &amp; Hệ thống</div>
   <button class="nav-item" data-view="sync" onclick="switchView('sync')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-    Excel & Sao lưu
+    Nhập Excel &amp; Sao lưu
+  </button>
+
+  <div class="nav-group-title">4. Hỗ trợ &amp; Hiển thị</div>
+  <button id="sbLargeTextBtn" type="button" class="nav-item" onclick="toggleLargeTextMode()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19L9 5l5 14"/><path d="M6 14h6"/><path d="M17 10v8"/><path d="M14 14h6"/></svg>
+    <span>Chữ lớn dễ đọc</span>
+    <span id="sbLargeTextState" class="nav-count">Tắt</span>
+  </button>
+  <button type="button" class="nav-item" onclick="closeMobileSidebar(); openQuickGuideModal();">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>Hướng dẫn dùng nhanh</span>
   </button>
 </aside>
 
@@ -5425,14 +5900,52 @@
     <div class="home-hero">
       <div>
         <h2 id="homeGreetingTitle">Xin chào, Duy Nhất</h2>
-        <p>Quản lý vườn cây, sơ đồ bảng cạo, tra cứu năng suất &amp; hợp đồng — đồng bộ Cloud Realtime &amp; chạy Offline 100%.</p>
+        <p>Tra cứu lô, xem sơ đồ bảng cạo, định vị GPS tại vườn và xuất phiếu in nhanh — dùng được ngay cả khi vào lô mất sóng.</p>
         <div id="homeLastSyncMeta" class="home-hero-meta">Chưa có bản ghi đồng bộ</div>
       </div>
       <div class="home-hero-actions">
         <button class="btn btn-hero-white" onclick="openLocateLotModal(true)">📍 Định vị lô đang đứng</button>
-        <button class="btn btn-hero-ghost perm-admin-only" onclick="openImportModal()">+ Nạp Excel</button>
+        <button class="btn btn-hero-ghost" onclick="openQuickGuideModal()">❓ Hướng dẫn nhanh</button>
+        <button class="btn btn-hero-ghost perm-admin-only" onclick="openImportModal()">+ Nhập Excel</button>
         <button class="btn btn-hero-ghost perm-edit-only" data-req-view="notes" onclick="openNoteModal(null)">+ Ghi chú mới</button>
-        <button class="btn btn-hero-ghost perm-excel-only" onclick="exportJsonBackup()">Sao lưu JSON</button>
+      </div>
+    </div>
+
+    <!-- 1-Tap Quick Task Launcher for Everyday & Non-Tech Users -->
+    <div class="quick-tasks-wrap">
+      <div class="quick-tasks-head">
+        <div class="quick-tasks-title">✨ Việc hay làm nhất (1 chạm)</div>
+        <button type="button" class="btn btn-sm" onclick="toggleLargeTextMode()" title="Bật/tắt chế độ chữ to dễ đọc">A+ Cỡ chữ lớn</button>
+      </div>
+      <div class="quick-tasks-grid">
+        <button type="button" class="qt-card" onclick="openLocateLotModal(true)">
+          <div class="qt-ico" style="background:#fff3e0; color:#c96a09;">📍</div>
+          <div class="qt-body">
+            <div class="qt-title">Tôi đang đứng ở lô nào?</div>
+            <div class="qt-desc">Bật GPS tìm ngay lô gần nhất, hiện giống, tuổi cạo &amp; sơ đồ</div>
+          </div>
+        </button>
+        <button type="button" class="qt-card" data-req-view="dashboard" onclick="switchView('dashboard')">
+          <div class="qt-ico" style="background:#e3f5ec; color:#0e7c54;">🔍</div>
+          <div class="qt-body">
+            <div class="qt-title">Lọc lô &amp; Xem sơ đồ cạo</div>
+            <div class="qt-desc">Chọn Nông trường, Đội, Tuổi cạo rồi xem biểu đồ &amp; bảng cạo</div>
+          </div>
+        </button>
+        <button type="button" class="qt-card perm-pdf-only" onclick="openSurveyPdfModal()">
+          <div class="qt-ico" style="background:#fdecea; color:#c9332b;">🖨</div>
+          <div class="qt-body">
+            <div class="qt-title">Xuất Phiếu &amp; Biên bản</div>
+            <div class="qt-desc">Tải ngay Phiếu PDF, Excel sẵn khung in hoặc Biên bản Word</div>
+          </div>
+        </button>
+        <button type="button" class="qt-card" data-req-view="notes" onclick="openHomeQuickNote()">
+          <div class="qt-ico" style="background:#e6f2fa; color:#0b6fa4;">📝</div>
+          <div class="qt-body">
+            <div class="qt-title">Ghi chú &amp; Chụp ảnh lô</div>
+            <div class="qt-desc">Chụp ảnh hiện trường, lưu vị trí GPS để mở chỉ đường lại</div>
+          </div>
+        </button>
       </div>
     </div>
 
@@ -5461,19 +5974,19 @@
 
     <div id="homeWidgetsWrap" class="home-widgets-grid" style="display:none;"></div>
 
-    <div class="home-section-title">1. Data vườn cây <span class="pill">4</span></div>
+    <div class="home-section-title">1. Quản lý vườn cây <span class="pill">4</span></div>
     <div class="home-grid">
       <div class="home-card" data-home-view="data" onclick="switchView('data')">
         <div class="home-card-icon" style="background:#e8f0fe; color:#1a73e8;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
         </div>
-        <div><h3>Dữ liệu vườn cây các Công ty</h3><p>Xem, tìm kiếm, thêm/sửa từng lô</p></div>
+        <div><h3>Danh sách toàn bộ lô</h3><p>Tìm nhanh theo tên lô, giống và xem/sửa từng lô</p></div>
       </div>
       <div class="home-card" data-home-view="dashboard" onclick="switchView('dashboard')">
         <div class="home-card-icon" style="background:#e6f4ea; color:#1e8e3e;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
         </div>
-        <div><h3>Dashboard</h3><p>Lọc đa điều kiện, biểu đồ, bảng cạo & cập nhật hàng loạt</p></div>
+        <div><h3>Tra cứu &amp; Lọc lô</h3><p>Lọc theo Nông trường, Đội, xem biểu đồ &amp; vẽ sơ đồ bảng cạo</p></div>
       </div>
       <div class="home-card" data-home-view="yield" onclick="switchView('yield')">
         <div class="home-card-icon" style="background:#f3e8fd; color:#7b1fa2;">
@@ -5501,7 +6014,7 @@
         <div class="home-card-icon" style="background:#eceff1; color:#455a64;">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
         </div>
-        <div><h3>Nạp Excel & Sao lưu JSON</h3><p>Cập nhật dữ liệu mới & đồng bộ máy khác</p></div>
+        <div><h3>Nhập Excel &amp; Sao lưu</h3><p>Cập nhật dữ liệu từ Excel, đồng bộ và cài chạy không cần mạng</p></div>
       </div>
     </div>
   </section>
@@ -5509,43 +6022,51 @@
   <!-- VIEW: DASHBOARD -->
   <section id="view-dashboard" class="view">
     <div id="dashPermScopeBanner" class="perm-scope-banner"></div>
+    <div id="dashGuideStrip" class="guide-strip">
+      <div class="guide-strip-steps">
+        <span class="guide-step-badge"><span class="guide-step-num">1</span>Chọn Nông trường / Đội bên dưới</span>
+        <span class="guide-step-badge"><span class="guide-step-num">2</span>Chạm cột biểu đồ để lọc nhanh</span>
+        <span class="guide-step-badge"><span class="guide-step-num">3</span>Bấm <b>Sơ đồ</b> trên từng lô hoặc <b>Xuất Phiếu / Biên bản</b></span>
+      </div>
+      <button type="button" class="guide-strip-dismiss" onclick="dismissDashGuideStrip()">Đã hiểu, ẩn gợi ý</button>
+    </div>
     <div class="card">
       <div class="card-header">
         <div class="card-title" style="flex-wrap:wrap;">
-          <span>LỌC DỮ LIỆU</span>
+          <span>CHỌN ĐIỀU KIỆN LỌC</span>
           <span id="dashFilterCountBadge" class="tag tag-green" style="display:none;">0 đang lọc</span>
           <button id="dashFilterToggleBtn" type="button" class="filter-collapse-btn" onclick="toggleMobileFilter('dash')">Thu gọn lọc ▴</button>
         </div>
         <div class="circle-actions">
-          <button class="circle-btn" onclick="resetDashFilters()" style="color:var(--green);">
-            <div class="ico" style="background:var(--green);">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </div>
-            Hủy lọc
-          </button>
-          <button class="circle-btn perm-excel-only" onclick="exportFilteredExcel()" style="color:var(--purple);">
-            <div class="ico" style="background:var(--purple);">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            </div>
-            Xuất file Excel
-          </button>
-          <button class="circle-btn perm-excel-only" onclick="exportSummaryExcel()" style="color:var(--primary);">
-            <div class="ico" style="background:var(--primary);">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            </div>
-            Xuất Tổng hợp
-          </button>
-          <button class="circle-btn perm-pdf-only" onclick="openSurveyPdfModal()" style="color:var(--red);">
-            <div class="ico" style="background:var(--red);">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            </div>
-            Xuất Phiếu PDF
-          </button>
-          <button class="circle-btn" onclick="openLocateLotModal(true)" style="color:var(--orange);">
+          <button class="circle-btn" onclick="openLocateLotModal(true)">
             <div class="ico" style="background:var(--orange);">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
             Định vị lô
+          </button>
+          <button class="circle-btn act-primary-pill perm-pdf-only" onclick="openSurveyPdfModal()">
+            <div class="ico" style="background:var(--red);">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            Xuất Phiếu / Biên bản
+          </button>
+          <button class="circle-btn perm-excel-only" onclick="exportFilteredExcel()">
+            <div class="ico" style="background:var(--green);">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            Xuất DS Excel
+          </button>
+          <button class="circle-btn perm-excel-only" onclick="exportSummaryExcel()">
+            <div class="ico" style="background:var(--primary);">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            </div>
+            Báo cáo tổng hợp
+          </button>
+          <button class="circle-btn" onclick="resetDashFilters()">
+            <div class="ico" style="background:#64748b;">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </div>
+            Xóa bộ lọc
           </button>
         </div>
       </div>
@@ -5816,7 +6337,7 @@
           <button id="tappingEditBtn" type="button" class="btn btn-sm" onclick="toggleTappingYearEditor()">+ Sửa năm cạo</button>
           <button id="tappingQuickNoteBtn" type="button" class="btn btn-sm perm-edit-only" data-req-view="notes" style="display:none;" onclick="openNoteForActiveTappingLot()" title="Tạo ghi chú hiện trường điền sẵn thông tin lô này">+ Ghi chú lô</button>
           <button id="tappingApplyAllBtn" type="button" class="btn btn-green btn-sm" style="display:none;" onclick="applyCurrentLotToFiltered()">Áp dụng cho danh sách lọc</button>
-          <button type="button" class="btn btn-danger btn-sm perm-pdf-only" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Quy hoạch vỏ cạo ra file PDF">Xuất Phiếu PDF</button>
+          <button type="button" class="btn btn-danger btn-sm perm-pdf-only" onclick="openSurveyPdfModal()" title="Xuất Phiếu PDF, Excel hoặc Biên bản Word">Xuất Phiếu / Biên bản</button>
           <button type="button" class="btn btn-purple btn-sm" onclick="downloadTappingPng()">Tải PNG</button>
           <label class="toggle-pill" style="font-size:12px;">
             <input type="checkbox" id="optTappingAutoHistory" checked onchange="renderDashTappingDiagram()">
@@ -5919,9 +6440,9 @@
           </div>
           <select id="dashSortSelect" class="sort-select-compact" title="Sắp xếp danh sách lô" onchange="onSortSelectChange('dash', this.value)"><option value="">Sắp xếp: Mặc định</option><option value="kg_ha:desc">Năng suất (kg/ha) cao → thấp</option><option value="kg_ha:asc">Năng suất (kg/ha) thấp → cao</option><option value="dien_tich:desc">Diện tích lớn → nhỏ</option><option value="san_luong:desc">Sản lượng cao → thấp</option><option value="tuoi_cao:asc">Tuổi cạo nhỏ → lớn</option><option value="tuoi_cao:desc">Tuổi cạo lớn → nhỏ</option><option value="ten_lo:asc">Tên lô A → Z</option></select>
           <input id="dashQuickSearch" class="input" style="width:220px;" placeholder="Tìm nhanh trong kết quả..." oninput="debouncedDashTable()">
-          <button id="btnDashBatchTap" type="button" class="btn btn-green btn-sm" onclick="openBatchTappingModal()">Cập nhật BC chung</button>
-          <button id="btnDashClearTap" type="button" class="btn btn-danger btn-sm" style="display:none;" onclick="openBatchTappingModal(-1, true)" title="Xóa trắng bảng cạo theo từng năm (2026, 2027, 2028...) của các lô đang lọc">Xóa BC năm</button>
-          <button type="button" class="btn btn-danger btn-sm perm-pdf-only" onclick="openSurveyPdfModal()" title="Xuất Phiếu Khảo sát - Khuyến cáo chế độ thu hoạch mủ (PDF)">Xuất Phiếu PDF</button>
+          <button id="btnDashBatchTap" type="button" class="btn btn-green btn-sm" onclick="openBatchTappingModal()">Nhập bảng cạo chung</button>
+          <button id="btnDashClearTap" type="button" class="btn btn-danger btn-sm" style="display:none;" onclick="openBatchTappingModal(-1, true)" title="Xóa trắng bảng cạo theo từng năm (2026, 2027, 2028...) của các lô đang lọc">Xóa bảng cạo</button>
+          <button type="button" class="btn btn-danger btn-sm perm-pdf-only" onclick="openSurveyPdfModal()" title="Xuất Phiếu PDF, Excel hoặc Biên bản Word">Xuất Phiếu / Biên bản</button>
           <button class="btn btn-purple btn-sm perm-excel-only" onclick="exportFilteredExcel()">Xuất Excel</button>
         </div>
       </div>
@@ -6870,7 +7391,7 @@
     <div class="bnav-pill">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
     </div>
-    <span>Dashboard</span>
+    <span>Tra cứu</span>
   </button>
   <button class="bnav-item" data-view="yield" onclick="switchView('yield')">
     <div class="bnav-pill">
@@ -7221,6 +7742,90 @@
     <div class="modal-footer">
       <button type="button" class="btn" onclick="closeModal('modalAddMember')">Hủy</button>
       <button id="btnSubmitAddMember" type="button" class="btn btn-green" onclick="submitAddMember()">Tạo tài khoản ngay</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: HƯỚNG DẪN SỬ DỤNG NHANH & CỠ CHỮ DỄ ĐỌC (v63) -->
+<div id="modalQuickGuide" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalQuickGuide')">
+  <div class="modal modal-lg">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h3 style="display:flex; align-items:center; gap:7px;">
+        <span>📖 Hướng dẫn dùng nhanh &amp; Hiển thị dễ đọc</span>
+      </h3>
+      <button type="button" class="btn btn-sm" onclick="closeModal('modalQuickGuide')">Đóng</button>
+    </div>
+    <div class="modal-body">
+      <div class="qg-display-bar">
+        <div id="qgLargeTextCard" class="qg-toggle-card" onclick="toggleLargeTextMode()">
+          <div>
+            <b>A+ Chế độ Chữ lớn dễ đọc</b>
+            <span>Phóng to chữ, nút bấm &amp; bảng cho dễ nhìn ngoài vườn</span>
+          </div>
+          <span id="qgLargeTextPill" class="qg-pill-state">Đang tắt</span>
+        </div>
+        <div id="qgDarkModeCard" class="qg-toggle-card" onclick="toggleDarkMode(); syncQuickGuideDisplayCards();">
+          <div>
+            <b>🌙 Giao diện Sáng / Tối</b>
+            <span>Nền sáng khi ra nắng • Nền tối dịu mắt ban đêm</span>
+          </div>
+          <span id="qgDarkModePill" class="qg-pill-state">Nền sáng</span>
+        </div>
+      </div>
+
+      <div style="font-size:13px; font-weight:800; color:var(--text); margin-bottom:9px;">5 thao tác cơ bản — ai cũng làm được ngay:</div>
+      <div class="qg-steps-list">
+        <div class="qg-step-card">
+          <div class="qg-num">1</div>
+          <div class="qg-content">
+            <h4>Tìm lô mình đang đứng bằng GPS (1 chạm)</h4>
+            <p>Khi đi ngoài vườn cây, chỉ cần chạm biểu tượng <b>📍 Định vị lô</b> ở góc trên bên phải. Ứng dụng tự tìm lô gần bạn nhất và hiện ngay giống, tuổi cạo, năng suất cùng sơ đồ bảng cạo (dùng được cả khi mất sóng 4G).</p>
+            <div class="qg-cta"><button type="button" class="btn btn-green btn-sm" onclick="closeModal('modalQuickGuide'); openLocateLotModal(true);">📍 Mở Định vị lô ngay</button></div>
+          </div>
+        </div>
+
+        <div class="qg-step-card">
+          <div class="qg-num">2</div>
+          <div class="qg-content">
+            <h4>Xem &amp; Lọc lô theo Nông trường, Đội, Tuổi cạo, Giống</h4>
+            <p>Vào mục <b>Tra cứu &amp; Lọc lô</b> → chạm từng ô lọc (Nông trường, Tổ/Đội, Tuổi cạo, Giống...) rồi bấm <b>Xong</b>. Bạn cũng có thể chạm trực tiếp vào bất kỳ cột nào trên biểu đồ để lọc nhanh, hoặc bấm <b>Xóa bộ lọc</b> để xem lại từ đầu.</p>
+            <div class="qg-cta"><button type="button" class="btn btn-sm" onclick="closeModal('modalQuickGuide'); switchView('dashboard');">🔍 Vào Tra cứu &amp; Lọc lô</button></div>
+          </div>
+        </div>
+
+        <div class="qg-step-card">
+          <div class="qg-num">3</div>
+          <div class="qg-content">
+            <h4>Xem sơ đồ miệng cạo &amp; Chỉnh sửa bảng cạo</h4>
+            <p>Trong bảng danh sách lô, bấm nút <b>Sơ đồ</b> ở dòng lô bất kỳ để mở sơ đồ thân cây (có thể bấm <b>Phóng to / Zoom</b> để xem rõ từng năm). Nếu có quyền chỉnh sửa, bấm <b>+ Sửa năm cạo</b> hoặc <b>Nhập bảng cạo chung</b> để điền nhanh cho cả nhóm lô đang lọc.</p>
+          </div>
+        </div>
+
+        <div class="qg-step-card perm-pdf-only">
+          <div class="qg-num">4</div>
+          <div class="qg-content">
+            <h4>Xuất Phiếu Khảo sát (PDF / Excel) &amp; Biên bản Word</h4>
+            <p>Sau khi lọc đúng Nông trường hoặc Đội cần làm, bấm <b>Xuất Phiếu / Biên bản</b> → chọn tải <b>PDF</b> (gửi Zalo/in ngay), <b>Excel (.xlsx)</b> (canh sẵn khung in A4 ngang, có công thức để sửa tiếp) hoặc <b>Biên bản Word (.docx)</b>.</p>
+            <div class="qg-cta"><button type="button" class="btn btn-primary btn-sm" onclick="closeModal('modalQuickGuide'); openSurveyPdfModal();">🖨 Mở khung Xuất Phiếu / Biên bản</button></div>
+          </div>
+        </div>
+
+        <div class="qg-step-card">
+          <div class="qg-num">5</div>
+          <div class="qg-content">
+            <h4>Chuẩn bị trước khi vào lô mất sóng 4G (Chạy Offline)</h4>
+            <p>Trước khi đi công tác vùng không có sóng, chạm biểu tượng <b>☁ Tài khoản</b> ở góc trên bên trái → bấm nút xanh <b>Lưu đệm &amp; Kiểm tra Offline ngay</b>. Khi hiện chữ <b>Sẵn sàng chạy Offline 100%</b>, bạn cứ yên tâm vào vườn mở app xem sơ đồ và ghi chú bình thường.</p>
+            <div class="qg-cta"><button type="button" class="btn btn-sm" onclick="closeModal('modalQuickGuide'); openCloudModal();">☁ Mở Tài khoản &amp; Kiểm tra Offline</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--muted);">
+        <span>Mẹo: Nếu đã ẩn thanh gợi ý 3 bước ở màn hình Tra cứu, bạn có thể bật lại bất cứ lúc nào.</span>
+        <button type="button" class="btn btn-sm" onclick="restoreDashGuideStrip()">Hiện lại gợi ý 3 bước</button>
+      </div>
     </div>
   </div>
 </div>
@@ -19934,23 +20539,23 @@ function updateCloudStatusUI() {
     topBtn.classList.remove('is-synced', 'is-pending', 'is-syncing', 'is-error');
     if (mobBadge) { mobBadge.style.display = 'none'; mobBadge.textContent = ''; }
     if (!logged) {
-      topLbl.textContent = 'Cloud';
+      topLbl.textContent = 'Tài khoản';
     } else if (cloudState.syncing) {
       topBtn.classList.add('is-syncing');
       topLbl.textContent = 'Đang đồng bộ...';
     } else if (qLen > 0) {
       topBtn.classList.add('is-pending');
-      topLbl.textContent = `Chờ đẩy (${qLen})`;
+      topLbl.textContent = `Chờ lưu (${qLen})`;
       if (mobBadge) {
         mobBadge.textContent = qLen > 99 ? '99+' : String(qLen);
         mobBadge.style.display = 'inline-flex';
       }
     } else if (!isOnline) {
       topBtn.classList.add('is-pending');
-      topLbl.textContent = 'Offline';
+      topLbl.textContent = 'Không mạng';
     } else {
       topBtn.classList.add('is-synced');
-      topLbl.innerHTML = 'Cloud<span class="cloud-lbl-long"> ✓</span>';
+      topLbl.innerHTML = 'Đã đồng bộ<span class="cloud-lbl-long"> ✓</span>';
     }
   }
 
@@ -21256,11 +21861,78 @@ async function initSupabaseCloudOnBoot() {
   }
 }
 
+
+/* =========================================================================
+   16. ACCESSIBILITY (LARGE TEXT A+), QUICK GUIDE & BEGINNER UX HELPERS (v63)
+   ========================================================================= */
+function applyLargeTextMode(enabled, notify = false) {
+  const on = !!enabled;
+  document.body.classList.toggle('large-text-mode', on);
+  try { localStorage.setItem('vc_large_text', on ? '1' : '0'); } catch (_) {}
+  const sbState = document.getElementById('sbLargeTextState');
+  if (sbState) sbState.textContent = on ? 'Bật' : 'Tắt';
+  syncQuickGuideDisplayCards();
+  if (notify) {
+    showToast(on ? 'Đã bật Chế độ Chữ lớn dễ đọc (A+)' : 'Đã chuyển về cỡ chữ tiêu chuẩn', 'info');
+  }
+}
+
+function toggleLargeTextMode() {
+  applyLargeTextMode(!document.body.classList.contains('large-text-mode'), true);
+}
+
+function syncQuickGuideDisplayCards() {
+  const isLarge = document.body.classList.contains('large-text-mode');
+  const isDark = isDarkMode();
+  const ltCard = document.getElementById('qgLargeTextCard');
+  const ltPill = document.getElementById('qgLargeTextPill');
+  if (ltCard) ltCard.classList.toggle('is-on', isLarge);
+  if (ltPill) ltPill.textContent = isLarge ? 'Đang bật' : 'Đang tắt';
+
+  const dkCard = document.getElementById('qgDarkModeCard');
+  const dkPill = document.getElementById('qgDarkModePill');
+  if (dkCard) dkCard.classList.toggle('is-on', isDark);
+  if (dkPill) dkPill.textContent = isDark ? 'Nền tối' : 'Nền sáng';
+}
+
+function openQuickGuideModal() {
+  syncQuickGuideDisplayCards();
+  openModal('modalQuickGuide');
+}
+
+function openHomeQuickNote() {
+  if (canUserEdit()) openNoteModal(null);
+  else switchView('notes');
+}
+
+function dismissDashGuideStrip() {
+  document.getElementById('dashGuideStrip')?.classList.add('is-hidden');
+  try { localStorage.setItem('vc_hide_dash_guide', '1'); } catch (_) {}
+}
+
+function restoreDashGuideStrip() {
+  document.getElementById('dashGuideStrip')?.classList.remove('is-hidden');
+  try { localStorage.removeItem('vc_hide_dash_guide'); } catch (_) {}
+  showToast('Đã bật lại thanh gợi ý 3 bước ở màn hình Tra cứu & Lọc lô.', 'success');
+}
+
+function initAccessibilityPrefsOnBoot() {
+  try {
+    if (localStorage.getItem('vc_large_text') === '1') {
+      applyLargeTextMode(true, false);
+    }
+    if (localStorage.getItem('vc_hide_dash_guide') === '1') {
+      document.getElementById('dashGuideStrip')?.classList.add('is-hidden');
+    }
+  } catch (_) {}
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   // Restore saved AMOLED Dark/Light theme
   const savedTheme = localStorage.getItem('vc_theme');
   if (savedTheme === 'dark') applyTheme(true, false);
   else applyTheme(false, false);
+  initAccessibilityPrefsOnBoot();
 
   syncListModeButtons();
   setupDropzone();
