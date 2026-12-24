@@ -5739,6 +5739,204 @@
   body.large-text-mode .guide-strip { font-size: 14px; }
   body.large-text-mode .circle-btn { font-size: 14px; padding: 8px 14px 8px 9px; }
 
+
+  /* =====================================================================
+     v64: MULTI-LOT SELECTION & SHARED PHOTO IN FIELD NOTES MODAL
+     ===================================================================== */
+  .note-sel-lots-wrap {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--green-light);
+    border: 1px solid rgba(14, 124, 84, 0.32);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .note-sel-lots-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .note-sel-clear-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--red);
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .note-sel-clear-btn:hover { background: #ffffff; }
+  .note-sel-lots-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 116px;
+    overflow-y: auto;
+  }
+  .note-sel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px 3px 9px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid rgba(14, 124, 84, 0.35);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    max-width: 100%;
+  }
+  .note-sel-chip small {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .note-sel-chip button {
+    border: none;
+    background: var(--green-light);
+    color: var(--green);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .note-sel-chip button:hover {
+    background: var(--red);
+    color: #ffffff;
+  }
+  .note-lot-dd-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .note-lot-dd-act {
+    border: 1px solid rgba(14, 124, 84, 0.35);
+    background: #ffffff;
+    color: var(--green);
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .note-lot-dd-act:hover { background: var(--green-light); }
+  .note-lot-dd-act.is-done {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+  }
+  .note-lot-dd-act.is-clear {
+    color: var(--red);
+    border-color: rgba(201, 51, 43, 0.35);
+  }
+  .note-lot-check-ui {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #94a3b8;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+  .note-lot-check-ui svg {
+    width: 13px;
+    height: 13px;
+    stroke: #ffffff;
+    stroke-width: 3;
+    fill: none;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.14s ease;
+  }
+  .note-lot-dd-item.selected .note-lot-check-ui {
+    background: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 2px 7px rgba(14, 124, 84, 0.32);
+  }
+  .note-lot-dd-item.selected .note-lot-check-ui svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .note-photo-share-box {
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--green-light);
+    border: 1px solid rgba(14, 124, 84, 0.35);
+    color: var(--text);
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .note-photo-share-box.show { display: flex; }
+  .note-photo-share-box label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+    cursor: pointer;
+    margin: 0;
+  }
+  .note-photo-share-box input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--green);
+    cursor: pointer;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .note-photo-share-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    padding-left: 25px;
+    line-height: 1.35;
+  }
+  body.dark-mode .note-sel-lots-wrap,
+  body.dark-mode .note-photo-share-box {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+  body.dark-mode .note-sel-chip {
+    background: #101915;
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #edf5f0;
+  }
+  body.dark-mode .note-sel-clear-btn,
+  body.dark-mode .note-lot-dd-act {
+    background: #14211b;
+    border-color: #24382f;
+    color: #6ee7b7;
+  }
+  body.dark-mode .note-lot-dd-act.is-clear,
+  body.dark-mode .note-sel-clear-btn { color: #fda4af; }
+  body.dark-mode .note-lot-dd-act.is-done {
+    background: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -6919,16 +7117,17 @@
         </div>
         <div class="form-group full note-combo-field" id="n_lot_field_wrap">
           <div class="note-lot-label-row">
-            <label for="n_ten_lo">Tên lô (chọn từ DS hoặc nhập mới)</label>
+            <label id="n_ten_lo_label" for="n_ten_lo">Tên lô (chọn 1 hoặc nhiều lô, hoặc nhập mới)</label>
             <span id="n_lot_count_tag" class="note-lot-count-pill" onclick="toggleNoteLotDropdown(event)" title="Bấm để mở danh sách lô thỏa điều kiện">0 lô thỏa ĐK</span>
           </div>
           <div class="tap-combo-wrap" id="n_lot_combo_wrap">
-            <input id="n_ten_lo" type="text" class="input" autocomplete="off" placeholder="Chạm để chọn lô hoặc gõ tên lô mới..." onfocus="openNoteLotDropdown(false)" onclick="openNoteLotDropdown(false)" oninput="onNoteLotInput(this.value)" onchange="onNoteLotPicked()">
+            <input id="n_ten_lo" type="text" class="input" autocomplete="off" placeholder="Chạm để chọn nhiều lô hoặc gõ tìm / nhập lô mới..." onfocus="openNoteLotDropdown(false)" onclick="openNoteLotDropdown(false)" oninput="onNoteLotInput(this.value)" onchange="onNoteLotPicked()">
             <span class="tap-combo-tools">
-              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa tên lô" onclick="clearNoteLotInput(event)">×</button>
+              <button type="button" class="tap-combo-clear" tabindex="-1" title="Xóa chữ tìm" onclick="clearNoteLotInput(event)">×</button>
               <button type="button" class="tap-combo-caret" tabindex="-1" title="Mở danh sách lô" onclick="toggleNoteLotDropdown(event)">▾</button>
             </span>
           </div>
+          <div id="n_selected_lots_wrap" class="note-sel-lots-wrap" style="display:none;"></div>
           <div id="n_lot_dropdown" class="note-lot-dropdown"></div>
         </div>
         <div class="form-group">
@@ -6993,12 +7192,19 @@
               <div><button type="button" class="btn btn-danger btn-sm" onclick="clearEntityImage('note')">Xóa ảnh</button></div>
             </div>
           </div>
+          <div id="n_photo_share_wrap" class="note-photo-share-box">
+            <label>
+              <input type="checkbox" id="n_photo_apply_all" checked>
+              <span id="n_photo_share_label">Áp dụng hình chụp này chung cho tất cả các lô đã chọn</span>
+            </label>
+            <div class="note-photo-share-hint">Ảnh chỉ tải lên Cloud 1 lần duy nhất rồi gắn chung cho từng lô, giúp lưu nhanh và tiết kiệm dung lượng.</div>
+          </div>
         </div>
       </div>
     </div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('modalNote')">Hủy</button>
-      <button class="btn btn-green" onclick="saveNoteForm()">Lưu ghi chú</button>
+      <button id="btnSaveNoteSubmit" class="btn btn-green" onclick="saveNoteForm()">Lưu ghi chú</button>
     </div>
   </div>
 </div>
@@ -16558,6 +16764,10 @@ function captureNoteGpsLocation() {
 }
 
 function findMatchedLotForNoteModal() {
+  if (Array.isArray(_noteSelectedLots) && _noteSelectedLots.length) {
+    const withGps = _noteSelectedLots.find(hasLotCoords);
+    if (withGps) return withGps;
+  }
   const co = getLockedSingleCompany() || toStr(document.getElementById('n_cong_ty')?.value);
   const nt = toStr(document.getElementById('n_nong_truong')?.value);
   const lo = toStr(document.getElementById('n_ten_lo')?.value);
@@ -16733,6 +16943,39 @@ let _noteFieldFilterTyped = {};
 let _noteMatchingLots = [];
 let _noteLotDropdownLimit = 120;
 let _noteLotFilterByTyped = false;
+let _noteSelectedLots = [];
+
+function isNoteModalMultiMode() {
+  const idxEl = document.getElementById('noteEditIdx');
+  return !idxEl || Number(idxEl.value) < 0;
+}
+
+function getNoteLotUniqueKey(lot) {
+  if (!lot) return '';
+  if (lot._selKey) return lot._selKey;
+  if (lot.id && !lot._fromNote && !lot._custom) return `ID:${lot.id}`;
+  return `KEY:${toStr(lot.cong_ty).toLowerCase()}|${toStr(lot.nong_truong).toLowerCase()}|${toStr(lot.to_khu_vuc).toLowerCase()}|${toStr(lot.tuoi_cao).toLowerCase()}|${toStr(lot.giong).toLowerCase()}|${toStr(lot.ten_lo).toLowerCase()}`;
+}
+
+function makeSelectedLotSnapshot(lot, isCustom = false) {
+  const f = getNoteModalFilterValues();
+  const snap = {
+    id: lot.id || '',
+    cong_ty: toStr(lot.cong_ty) || f.co,
+    nong_truong: toStr(lot.nong_truong) || (isCustom ? f.nt : ''),
+    to_khu_vuc: toStr(lot.to_khu_vuc) || (isCustom ? f.tkv : ''),
+    tuoi_cao: (lot.tuoi_cao !== undefined && lot.tuoi_cao !== null && lot.tuoi_cao !== '') ? lot.tuoi_cao : (isCustom && f.tc ? (toNum(f.tc) ?? f.tc) : null),
+    giong: toStr(lot.giong) || (isCustom ? f.g : ''),
+    ten_lo: toStr(lot.ten_lo),
+    kg_ha: (lot.kg_ha !== undefined && lot.kg_ha !== null && lot.kg_ha !== '') ? toNum(lot.kg_ha) : (isCustom ? toNum(document.getElementById('n_kg_ha')?.value) : null),
+    lat: lot.lat ?? null,
+    lng: lot.lng ?? null,
+    _fromNote: !!lot._fromNote,
+    _custom: !!isCustom
+  };
+  snap._selKey = getNoteLotUniqueKey(snap);
+  return snap;
+}
 
 function openNoteModal(idx, presetLot = null) {
   const isEdit = idx !== null && idx >= 0 && state.notes[idx];
@@ -16755,10 +16998,28 @@ function openNoteModal(idx, presetLot = null) {
   document.getElementById('n_nong_truong').value = n.nong_truong || '';
   document.getElementById('n_tuoi_cao').value = (n.tuoi_cao !== undefined && n.tuoi_cao !== null) ? String(n.tuoi_cao) : '';
   document.getElementById('n_giong').value = n.giong || '';
-  document.getElementById('n_ten_lo').value = n.ten_lo || '';
+  document.getElementById('n_ten_lo').value = isEdit ? (n.ten_lo || '') : '';
   document.getElementById('n_kg_ha').value = n.kg_ha ?? '';
   document.getElementById('n_to_khu_vuc').value = n.to_khu_vuc || '';
   document.getElementById('n_ghi_chu').value = n.ghi_chu || '';
+
+  // Multi-lot state: empty on fresh note, pre-seeded with [presetLot] on quick note from a lot, disabled on edit
+  _noteSelectedLots = (!isEdit && presetLot) ? [makeSelectedLotSnapshot(presetLot, false)] : [];
+  const applyAllChk = document.getElementById('n_photo_apply_all');
+  if (applyAllChk) applyAllChk.checked = true;
+
+  const lblEl = document.getElementById('n_ten_lo_label');
+  const inpEl = document.getElementById('n_ten_lo');
+  if (lblEl) {
+    lblEl.textContent = isEdit
+      ? 'Tên lô (chọn từ DS hoặc nhập mới)'
+      : 'Tên lô (chọn 1 hoặc nhiều lô, hoặc nhập mới)';
+  }
+  if (inpEl) {
+    inpEl.placeholder = isEdit
+      ? 'Chạm để chọn lô hoặc gõ tên lô mới...'
+      : 'Chạm để chọn nhiều lô hoặc gõ tìm / nhập lô mới...';
+  }
 
   const d = n.ngay_tao ? new Date(n.ngay_tao) : new Date();
   const localIso = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
@@ -16766,9 +17027,10 @@ function openNoteModal(idx, presetLot = null) {
 
   refreshNoteMatchingLots();
   setNoteModalCoords(n.lat ?? null, n.lng ?? null, n.gps_acc ?? null, true);
-  syncNoteLotCoordBtn();
   closeAllNoteDropdowns();
   setEntityImagePreview('note', n.hinh_anh || '');
+  syncNoteMultiLotUI();
+  syncNoteLotCoordBtn();
   openModal('modalNote');
 }
 
@@ -17119,13 +17381,147 @@ function onNoteLotInput(val) {
   onNoteLotPicked();
 }
 
+function syncNoteMultiLotUI() {
+  const isMulti = isNoteModalMultiMode();
+  const wrap = document.getElementById('n_selected_lots_wrap');
+  const selCount = isMulti ? _noteSelectedLots.length : 0;
+
+  if (wrap) {
+    if (selCount > 0) {
+      // Detect duplicate lot names among selected chips so we can append helpful disambiguator (NT / Tuổi)
+      const nameCounts = {};
+      _noteSelectedLots.forEach(s => {
+        const k = toStr(s.ten_lo).toLowerCase();
+        nameCounts[k] = (nameCounts[k] || 0) + 1;
+      });
+      const chipsHtml = _noteSelectedLots.map((s, idx) => {
+        const isDupName = (nameCounts[toStr(s.ten_lo).toLowerCase()] || 0) > 1;
+        const subBits = [];
+        if (isDupName || _noteSelectedLots.length <= 6) {
+          if (s.tuoi_cao !== null && s.tuoi_cao !== undefined && s.tuoi_cao !== '') subBits.push(`T${s.tuoi_cao}`);
+          if (isDupName && s.nong_truong) subBits.push(s.nong_truong);
+        }
+        const subHtml = subBits.length ? `<small>(${escHtml(subBits.join(' • '))})</small>` : '';
+        return `<span class="note-sel-chip">
+          <span>${escHtml(s.ten_lo || '(Trống)')}</span>
+          ${subHtml}
+          <button type="button" title="Bỏ lô này" onclick="removeSelectedNoteLot(${idx})">×</button>
+        </span>`;
+      }).join('');
+      wrap.style.display = 'flex';
+      wrap.innerHTML = `
+        <div class="note-sel-lots-head">
+          <span>✓ Đã chọn ${fmtNum(selCount)} lô cho ghi chú này</span>
+          <button type="button" class="note-sel-clear-btn" onclick="clearSelectedNoteLots()">Bỏ chọn hết</button>
+        </div>
+        <div class="note-sel-lots-chips">${chipsHtml}</div>
+      `;
+    } else {
+      wrap.style.display = 'none';
+      wrap.innerHTML = '';
+    }
+  }
+
+  // Update Save button text
+  const saveBtn = document.getElementById('btnSaveNoteSubmit');
+  if (saveBtn) {
+    saveBtn.textContent = selCount >= 2 ? `Lưu ghi chú (${fmtNum(selCount)} lô)` : 'Lưu ghi chú';
+  }
+
+  // Update Shared Photo box visibility & label
+  const shareBox = document.getElementById('n_photo_share_wrap');
+  const shareLbl = document.getElementById('n_photo_share_label');
+  const hasPhoto = isRenderableImageSrc(state.tempNoteImage);
+  if (shareBox) {
+    shareBox.classList.toggle('show', isMulti && selCount >= 2 && hasPhoto);
+  }
+  if (shareLbl && selCount >= 2) {
+    shareLbl.textContent = `Áp dụng hình chụp này chung cho tất cả ${fmtNum(selCount)} lô đã chọn`;
+  }
+}
+
+function removeSelectedNoteLot(selIdx) {
+  if (selIdx < 0 || selIdx >= _noteSelectedLots.length) return;
+  _noteSelectedLots.splice(selIdx, 1);
+  syncNoteMultiLotUI();
+  syncNoteLotCoordBtn();
+  const dd = document.getElementById('n_lot_dropdown');
+  if (dd && dd.classList.contains('open')) renderNoteLotDropdown();
+}
+
+function clearSelectedNoteLots(ev) {
+  if (ev) ev.stopPropagation();
+  _noteSelectedLots = [];
+  syncNoteMultiLotUI();
+  syncNoteLotCoordBtn();
+  const dd = document.getElementById('n_lot_dropdown');
+  if (dd && dd.classList.contains('open')) renderNoteLotDropdown();
+}
+
+function getCurrentFilteredNoteLotItems() {
+  const curVal = toStr(document.getElementById('n_ten_lo')?.value);
+  let items = _noteMatchingLots.map((lot, idx) => ({ lot, idx }));
+  if (_noteLotFilterByTyped && curVal) {
+    const q = normKey(curVal);
+    const qRaw = curVal.toLowerCase();
+    items = items.filter(({ lot }) => {
+      const hayRaw = `${lot.ten_lo} ${lot.to_khu_vuc} ${lot.nong_truong}`.toLowerCase();
+      return hayRaw.includes(qRaw) || normKey(lot.ten_lo).includes(q);
+    });
+  }
+  return items;
+}
+
+function selectAllFilteredNoteLots(ev) {
+  if (ev) ev.stopPropagation();
+  if (!isNoteModalMultiMode()) return;
+  const items = getCurrentFilteredNoteLotItems();
+  if (!items.length) return;
+  if (items.length > 100) {
+    if (!confirm(`Đang có ${fmtNum(items.length)} lô thỏa điều kiện. Bạn có chắc muốn chọn tất cả ${fmtNum(items.length)} lô này cùng lúc không?\n(Mẹo: Nên chọn Nông trường / Tuổi cạo / Giống ở trên trước để thu gọn danh sách.)`)) {
+      return;
+    }
+  }
+  const existingKeys = new Set(_noteSelectedLots.map(s => s._selKey));
+  let added = 0;
+  items.forEach(({ lot }) => {
+    const snap = makeSelectedLotSnapshot(lot, false);
+    if (!existingKeys.has(snap._selKey)) {
+      existingKeys.add(snap._selKey);
+      _noteSelectedLots.push(snap);
+      added++;
+    }
+  });
+  if (items[0] && items[0].lot.cong_ty && !getLockedSingleCompany() && !toStr(document.getElementById('n_cong_ty').value)) {
+    document.getElementById('n_cong_ty').value = items[0].lot.cong_ty;
+  }
+  syncNoteMultiLotUI();
+  syncNoteLotCoordBtn();
+  renderNoteLotDropdown();
+  if (added > 0) showToast(`Đã chọn thêm ${fmtNum(added)} lô (tổng ${fmtNum(_noteSelectedLots.length)} lô).`, 'success');
+}
+
 function confirmNewNoteLotValue() {
   const inp = document.getElementById('n_ten_lo');
   const val = toStr(inp?.value);
+  if (!val) return;
+  if (isNoteModalMultiMode()) {
+    const snap = makeSelectedLotSnapshot({ ten_lo: val }, true);
+    if (!_noteSelectedLots.some(s => s._selKey === snap._selKey)) {
+      _noteSelectedLots.push(snap);
+    }
+    if (inp) inp.value = '';
+    _noteLotFilterByTyped = false;
+    syncNoteMultiLotUI();
+    syncNoteLotCoordBtn();
+    renderNoteLotDropdown();
+    showToast(`Đã thêm tên lô mới "${val}" vào danh sách chọn`, 'info');
+    return;
+  }
   if (inp) inp.value = val;
   syncNoteLotCoordBtn();
   closeNoteLotDropdown();
-  if (val) showToast(`Đã dùng tên lô mới: "${val}"`, 'info');
+  showToast(`Đã dùng tên lô mới: "${val}"`, 'info');
 }
 
 function loadMoreNoteLotDropdown() {
@@ -17136,32 +17532,35 @@ function loadMoreNoteLotDropdown() {
 function renderNoteLotDropdown() {
   const dd = document.getElementById('n_lot_dropdown');
   if (!dd) return;
+  const isMulti = isNoteModalMultiMode();
   const curVal = toStr(document.getElementById('n_ten_lo')?.value);
   const ntSelected = !!toStr(document.getElementById('n_nong_truong')?.value);
   const tcSelected = !!toStr(document.getElementById('n_tuoi_cao')?.value);
   const gSelected = !!toStr(document.getElementById('n_giong')?.value);
 
-  let items = _noteMatchingLots.map((lot, idx) => ({ lot, idx }));
-  if (_noteLotFilterByTyped && curVal) {
-    const q = normKey(curVal);
-    const qRaw = curVal.toLowerCase();
-    items = items.filter(({ lot }) => {
-      const hayRaw = `${lot.ten_lo} ${lot.to_khu_vuc} ${lot.nong_truong}`.toLowerCase();
-      return hayRaw.includes(qRaw) || normKey(lot.ten_lo).includes(q);
-    });
-  }
+  const items = getCurrentFilteredNoteLotItems();
+  const selKeySet = isMulti ? new Set(_noteSelectedLots.map(s => s._selKey)) : null;
 
   const exactExists = !!curVal && _noteMatchingLots.some(r => toStr(r.ten_lo).toLowerCase() === curVal.toLowerCase());
   const addNewHtml = (curVal && !exactExists)
     ? `<button type="button" class="note-dd-add-btn" onclick="confirmNewNoteLotValue()">
         <span class="add-ico">+</span>
-        <span>Thêm tên lô mới: "${escHtml(curVal)}"</span>
+        <span>${isMulti ? `Thêm lô mới "${escHtml(curVal)}" vào danh sách chọn` : `Thêm tên lô mới: "${escHtml(curVal)}"`}</span>
       </button>`
     : '';
 
+  const selCount = isMulti ? _noteSelectedLots.length : 0;
+  const headActionsHtml = isMulti
+    ? `<div class="note-lot-dd-actions">
+        ${items.length > 0 ? `<button type="button" class="note-lot-dd-act" onclick="selectAllFilteredNoteLots(event)">✓ Chọn tất cả</button>` : ''}
+        ${selCount > 0 ? `<button type="button" class="note-lot-dd-act is-clear" onclick="clearSelectedNoteLots(event)">Bỏ chọn</button>` : ''}
+        <button type="button" class="note-lot-dd-act is-done" onclick="closeNoteLotDropdown()">${selCount > 0 ? `Xong (${fmtNum(selCount)})` : 'Đóng'}</button>
+      </div>`
+    : `<button type="button" class="note-lot-dd-close" onclick="closeNoteLotDropdown()">Đóng</button>`;
+
   const headHtml = `<div class="note-lot-dd-head">
-    <span>Danh sách lô thỏa điều kiện (${fmtNum(items.length)})</span>
-    <button type="button" class="note-lot-dd-close" onclick="closeNoteLotDropdown()">Đóng</button>
+    <span>${isMulti ? `Chọn nhiều lô (${fmtNum(items.length)})` : `Danh sách lô thỏa điều kiện (${fmtNum(items.length)})`}</span>
+    ${headActionsHtml}
   </div>`;
 
   if (!items.length) {
@@ -17174,7 +17573,10 @@ function renderNoteLotDropdown() {
 
   const shown = items.slice(0, _noteLotDropdownLimit);
   const rowsHtml = shown.map(({ lot, idx }) => {
-    const isSel = curVal && toStr(lot.ten_lo).toLowerCase() === curVal.toLowerCase();
+    const lotKey = getNoteLotUniqueKey(lot);
+    const isSel = isMulti
+      ? selKeySet.has(lotKey)
+      : (curVal && toStr(lot.ten_lo).toLowerCase() === curVal.toLowerCase());
     const metaParts = [];
     if (lot._fromNote) metaParts.push('Từ ghi chú cũ');
     if (!ntSelected && lot.nong_truong) metaParts.push(lot.nong_truong);
@@ -17186,12 +17588,15 @@ function renderNoteLotDropdown() {
     if (lot.dien_tich !== null && lot.dien_tich !== undefined) metaParts.push(`${fmtNum(lot.dien_tich, 2)} ha`);
     if (lot.kg_ha !== null && lot.kg_ha !== undefined) metaParts.push(`${fmtNum(lot.kg_ha, 0)} kg/ha`);
     const gpsMark = hasLotCoords(lot) ? '<span title="Có tọa độ GPS" style="font-size:12px;">📍</span>' : '';
+    const rightUi = isMulti
+      ? `<span class="note-lot-check-ui" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>`
+      : `<div class="note-lot-dd-right">${isSel ? '✓ Đã chọn' : 'Chọn ›'}</div>`;
     return `<button type="button" class="note-lot-dd-item ${isSel ? 'selected' : ''}" onclick="pickNoteLotFromList(${idx})">
       <div style="min-width:0; flex:1;">
         <div class="note-lot-dd-name">${escHtml(lot.ten_lo || '(Không tên)')} ${gpsMark}</div>
         ${metaParts.length ? `<div class="note-lot-dd-meta">${escHtml(metaParts.join(' • '))}</div>` : ''}
       </div>
-      <div class="note-lot-dd-right">${isSel ? '✓ Đã chọn' : 'Chọn ›'}</div>
+      ${rightUi}
     </button>`;
   }).join('');
 
@@ -17205,6 +17610,37 @@ function renderNoteLotDropdown() {
 function pickNoteLotFromList(idx) {
   const lot = _noteMatchingLots[idx];
   if (!lot) return;
+
+  if (isNoteModalMultiMode()) {
+    const snap = makeSelectedLotSnapshot(lot, false);
+    const existPos = _noteSelectedLots.findIndex(s => s._selKey === snap._selKey);
+    if (existPos >= 0) {
+      _noteSelectedLots.splice(existPos, 1);
+    } else {
+      _noteSelectedLots.push(snap);
+      // Auto-fill Công ty if still blank so validation passes effortlessly
+      if (lot.cong_ty && !getLockedSingleCompany() && !toStr(document.getElementById('n_cong_ty').value)) {
+        document.getElementById('n_cong_ty').value = lot.cong_ty;
+      }
+      if (_noteSelectedLots.length === 1) {
+        if (lot.kg_ha !== null && lot.kg_ha !== undefined && !toStr(document.getElementById('n_kg_ha').value)) {
+          document.getElementById('n_kg_ha').value = lot.kg_ha;
+        }
+        if (lot.to_khu_vuc && !toStr(document.getElementById('n_to_khu_vuc').value)) {
+          document.getElementById('n_to_khu_vuc').value = lot.to_khu_vuc;
+        }
+      }
+    }
+    syncNoteMultiLotUI();
+    syncNoteLotCoordBtn();
+    const listEl = document.querySelector('#n_lot_dropdown .note-lot-dd-list');
+    const prevScroll = listEl ? listEl.scrollTop : 0;
+    renderNoteLotDropdown();
+    const listEl2 = document.querySelector('#n_lot_dropdown .note-lot-dd-list');
+    if (listEl2) listEl2.scrollTop = prevScroll;
+    return;
+  }
+
   document.getElementById('n_ten_lo').value = lot.ten_lo || '';
   if (lot.kg_ha !== null && lot.kg_ha !== undefined) document.getElementById('n_kg_ha').value = lot.kg_ha;
   if (lot.to_khu_vuc) document.getElementById('n_to_khu_vuc').value = lot.to_khu_vuc;
@@ -17285,6 +17721,9 @@ function setEntityImagePreview(target, dataUrl) {
     if (wrap) wrap.style.display = 'flex';
   } else {
     if (wrap) wrap.style.display = 'none';
+  }
+  if (target === 'note' && typeof syncNoteMultiLotUI === 'function') {
+    syncNoteMultiLotUI();
   }
 }
 
@@ -17394,11 +17833,14 @@ function snapLiveCameraPhoto() {
 
 async function saveNoteForm() {
   const lockedCo = getLockedSingleCompany();
-  const co = lockedCo || toStr(document.getElementById('n_cong_ty').value);
+  const idx = Number(document.getElementById('noteEditIdx').value);
+  const isEdit = idx >= 0 && !!state.notes[idx];
+  const formCo = lockedCo || toStr(document.getElementById('n_cong_ty').value);
+  const firstSelCo = (!isEdit && _noteSelectedLots.length) ? toStr(_noteSelectedLots[0].cong_ty) : '';
+  const co = formCo || firstSelCo;
   const txt = toStr(document.getElementById('n_ghi_chu').value);
   if (!co) { showToast('Vui lòng chọn hoặc nhập tên Công ty.', 'error'); return; }
 
-  const idx = Number(document.getElementById('noteEditIdx').value);
   const dtVal = document.getElementById('n_ngay_tao').value;
   if (!requireEditPermission()) return;
   const authorName = (cloudState.perm && cloudState.perm.display_name)
@@ -17410,25 +17852,76 @@ async function saveNoteForm() {
     if (fallbackCoord) noteCoords = fallbackCoord;
   }
   const noteAcc = toNum(document.getElementById('n_gps_acc')?.value);
+  const formNt = toStr(document.getElementById('n_nong_truong').value);
+  const formTkv = toStr(document.getElementById('n_to_khu_vuc').value);
+  const formTc = (() => { const raw = toStr(document.getElementById('n_tuoi_cao').value); const n = toNum(raw); return n !== null ? n : (raw || null); })();
+  const formG = toStr(document.getElementById('n_giong').value);
+  const formKgHa = toNum(document.getElementById('n_kg_ha').value);
+  const createdIso = dtVal ? new Date(dtVal).toISOString() : new Date().toISOString();
+  const finalAcc = (noteCoords.lat !== null && noteCoords.lng !== null && noteAcc !== null) ? Math.round(noteAcc) : null;
+
+  // Multi-lot creation mode (1 or many lots selected via checkboxes/chips)
+  if (!isEdit && _noteSelectedLots.length > 0) {
+    const applyPhotoAll = document.getElementById('n_photo_apply_all')?.checked ?? true;
+    const baseTs = Date.now();
+    const createdNotes = _noteSelectedLots.map((sel, i) => ({
+      id: `N_${baseTs}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+      cong_ty: lockedCo || toStr(sel.cong_ty) || co,
+      nong_truong: toStr(sel.nong_truong) || formNt,
+      to_khu_vuc: toStr(sel.to_khu_vuc) || formTkv,
+      tuoi_cao: (sel.tuoi_cao !== undefined && sel.tuoi_cao !== null && sel.tuoi_cao !== '') ? sel.tuoi_cao : formTc,
+      giong: toStr(sel.giong) || formG,
+      ten_lo: toStr(sel.ten_lo),
+      kg_ha: (sel.kg_ha !== undefined && sel.kg_ha !== null && sel.kg_ha !== '') ? toNum(sel.kg_ha) : formKgHa,
+      nam_tc: null,
+      ghi_chu: txt,
+      hinh_anh: (applyPhotoAll || i === 0) ? state.tempNoteImage : '',
+      lat: noteCoords.lat,
+      lng: noteCoords.lng,
+      gps_acc: finalAcc,
+      ngay_tao: createdIso,
+      nguoi_tao: authorName
+    }));
+
+    // Prepend all newly created notes preserving picked order
+    state.notes.unshift(...createdNotes);
+    _noteSelectedLots = [];
+    await saveStateToDB(['notes', 'meta']);
+    await enqueueCloudUpsertMany('notes', createdNotes);
+    closeModal('modalNote');
+    refreshAllUI();
+    const hasPhoto = isRenderableImageSrc(state.tempNoteImage);
+    const photoMsg = (createdNotes.length >= 2 && hasPhoto)
+      ? (applyPhotoAll ? ' (đã gắn chung hình chụp)' : ' (chỉ gắn hình cho lô đầu tiên)')
+      : '';
+    showToast(
+      createdNotes.length > 1
+        ? `Đã lưu ghi chú cho ${fmtNum(createdNotes.length)} lô${photoMsg}!`
+        : 'Đã lưu ghi chú!',
+      'success'
+    );
+    return;
+  }
+
   const obj = {
-    id: idx >= 0 ? state.notes[idx].id : `N_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    id: isEdit ? state.notes[idx].id : `N_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     cong_ty: co,
-    nong_truong: toStr(document.getElementById('n_nong_truong').value),
-    to_khu_vuc: toStr(document.getElementById('n_to_khu_vuc').value),
-    tuoi_cao: (() => { const raw = toStr(document.getElementById('n_tuoi_cao').value); const n = toNum(raw); return n !== null ? n : (raw || null); })(),
-    giong: toStr(document.getElementById('n_giong').value),
+    nong_truong: formNt,
+    to_khu_vuc: formTkv,
+    tuoi_cao: formTc,
+    giong: formG,
     ten_lo: toStr(document.getElementById('n_ten_lo').value),
-    kg_ha: toNum(document.getElementById('n_kg_ha').value),
+    kg_ha: formKgHa,
     nam_tc: null,
     ghi_chu: txt,
     hinh_anh: state.tempNoteImage,
     lat: noteCoords.lat,
     lng: noteCoords.lng,
-    gps_acc: (noteCoords.lat !== null && noteCoords.lng !== null && noteAcc !== null) ? Math.round(noteAcc) : null,
-    ngay_tao: dtVal ? new Date(dtVal).toISOString() : new Date().toISOString(),
-    nguoi_tao: idx >= 0 ? (state.notes[idx].nguoi_tao || authorName) : authorName
+    gps_acc: finalAcc,
+    ngay_tao: createdIso,
+    nguoi_tao: isEdit ? (state.notes[idx].nguoi_tao || authorName) : authorName
   };
-  if (idx >= 0) state.notes[idx] = obj;
+  if (isEdit) state.notes[idx] = obj;
   else state.notes.unshift(obj);
 
   await saveStateToDB(['notes', 'meta']);
@@ -20978,25 +21471,31 @@ function scheduleCloudFlush() {
   }, 450);
 }
 
-async function uploadNoteBase64IfNeeded(noteData) {
+async function uploadNoteBase64IfNeeded(noteData, sharedUrlCache = null) {
   if (!noteData || !noteData.hinh_anh || !noteData.hinh_anh.startsWith('data:image/')) return noteData;
   if (!cloudState.client) return noteData;
+  const rawDataUrl = noteData.hinh_anh;
   try {
-    const res = await fetch(noteData.hinh_anh);
-    const blob = await res.blob();
-    const safeId = String(noteData.id || 'note').replace(/[^a-zA-Z0-9_-]/g, '_');
-    const path = `notes/${safeId}_${Date.now()}.jpg`;
-    const { error } = await cloudState.client.storage
-      .from('field-photos')
-      .upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: true });
-    if (error) throw error;
-    const { data: pub } = cloudState.client.storage.from('field-photos').getPublicUrl(path);
-    if (pub && pub.publicUrl) {
-      noteData = { ...noteData, hinh_anh: pub.publicUrl };
+    let publicUrl = sharedUrlCache && sharedUrlCache.get(rawDataUrl);
+    if (!publicUrl) {
+      const res = await fetch(rawDataUrl);
+      const blob = await res.blob();
+      const safeId = String(noteData.id || 'note').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const path = `notes/${safeId}_${Date.now()}.jpg`;
+      const { error } = await cloudState.client.storage
+        .from('field-photos')
+        .upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: true });
+      if (error) throw error;
+      const { data: pub } = cloudState.client.storage.from('field-photos').getPublicUrl(path);
+      publicUrl = pub && pub.publicUrl ? pub.publicUrl : '';
+      if (publicUrl && sharedUrlCache) sharedUrlCache.set(rawDataUrl, publicUrl);
+    }
+    if (publicUrl) {
+      noteData = { ...noteData, hinh_anh: publicUrl };
       const localNote = state.notes.find(n => n.id === noteData.id);
       if (localNote) {
-        localNote.hinh_anh = pub.publicUrl;
-        await dbSet('notes', state.notes);
+        localNote.hinh_anh = publicUrl;
+        if (!sharedUrlCache) await dbSet('notes', state.notes);
       }
     }
   } catch (err) {
@@ -21020,11 +21519,16 @@ async function flushCloudQueue({ silent = false } = {}) {
     const ops = groups[table];
     if (!ops.length) continue;
     if (table === 'notes') {
+      const sharedPhotoCache = new Map();
+      let anyUploaded = false;
       for (let i = 0; i < ops.length; i++) {
         if (!ops[i].deleted) {
-          ops[i].data = await uploadNoteBase64IfNeeded(ops[i].data);
+          const prevImg = ops[i].data?.hinh_anh;
+          ops[i].data = await uploadNoteBase64IfNeeded(ops[i].data, sharedPhotoCache);
+          if (prevImg && prevImg !== ops[i].data?.hinh_anh) anyUploaded = true;
         }
       }
+      if (anyUploaded) await dbSet('notes', state.notes);
     }
     const CHUNK = 400;
     for (let i = 0; i < ops.length; i += CHUNK) {
@@ -21222,9 +21726,14 @@ async function pushTableBulkToCloud(table, items, { replaceAll = false, replaceC
     const slice = items.slice(i, i + CHUNK);
     setLoading(true, `Đang đẩy ${table} lên Cloud: ${fmtNum(Math.min(i + CHUNK, items.length))} / ${fmtNum(items.length)} dòng...`);
     if (table === 'notes') {
+      const sharedPhotoCache = new Map();
+      let anyUploaded = false;
       for (let k = 0; k < slice.length; k++) {
-        slice[k] = await uploadNoteBase64IfNeeded(slice[k]);
+        const prevImg = slice[k]?.hinh_anh;
+        slice[k] = await uploadNoteBase64IfNeeded(slice[k], sharedPhotoCache);
+        if (prevImg && prevImg !== slice[k]?.hinh_anh) anyUploaded = true;
       }
+      if (anyUploaded) await dbSet('notes', state.notes);
     }
     const dedupMap = new Map();
     slice.forEach((it, idx2) => {
