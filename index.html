@@ -6245,9 +6245,10 @@
   /* =====================================================================
      v68: CHART HEADER LAYOUT FIX + SIMPLIFIED, INTUITIVE APP UX
      ===================================================================== */
-  /* Fix Chart Header: prevent .chart-actions from crushing .chart-title-wrap */
+  /* Fix Chart Header: prevent .chart-actions from crushing .chart-title-wrap & keep .chart-dot inline */
   .chart-head {
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
@@ -6260,8 +6261,23 @@
     gap: 3px;
   }
   .chart-head h4 {
-    flex-wrap: wrap;
-    line-height: 1.32;
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 7px;
+    line-height: 1.34;
+  }
+  .chart-head h4 .chart-dot {
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .chart-head h4 > span:not(.chart-dot) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .chart-head h4 .chart-clear-chip {
+    flex: 0 0 auto;
+    margin-top: 1px;
   }
   .chart-actions {
     display: flex;
@@ -6320,9 +6336,9 @@
 
   /* Sleek minimal idle readout strip (no bulky dashed empty box until hovering/tapping) */
   .chart-readout {
-    min-height: 24px;
-    padding: 2px 4px;
-    margin-bottom: 6px;
+    min-height: 20px;
+    padding: 0 2px;
+    margin-bottom: 5px;
     border: 1px solid transparent;
     background: transparent;
     border-radius: 10px;
@@ -6537,6 +6553,43 @@
   }
 
   @media (max-width: 680px) {
+    /* Fix mobile column flex-basis height bug: never let flex-basis: 240px become 240px vertical height! */
+    .chart-card {
+      padding: 12px 12px 10px;
+    }
+    .chart-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .chart-head-top {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .chart-title-wrap,
+    .chart-head-top .chart-title-wrap {
+      flex: 0 0 auto !important;
+      width: 100%;
+      min-width: 0;
+    }
+    .chart-head h4 {
+      font-size: 13.5px;
+      gap: 6px;
+    }
+    .chart-head h4 .chart-dot {
+      margin-top: 4.5px;
+    }
+    .chart-actions {
+      width: 100%;
+      flex: 0 0 auto;
+      gap: 6px;
+    }
+    .chart-icon-btn {
+      padding: 3px 9px;
+      font-size: 11px;
+    }
     .chart-controls-strip {
       padding: 6px 8px;
       gap: 6px;
