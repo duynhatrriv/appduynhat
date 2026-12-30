@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" id="metaThemeColor" content="#ffffff">
+<meta name="theme-color" id="metaThemeColor" content="#064e3b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -6618,6 +6618,414 @@
     }
   }
 
+
+  /* =====================================================================
+     v69: EXECUTIVE DEEP-EMERALD TOPBAR (DESKTOP & MOBILE) + HARMONIZED HOME HERO
+     ===================================================================== */
+  :root {
+    --header-h: 60px;
+  }
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 12px;
+    padding: env(safe-area-inset-top) 18px 0 16px;
+    background: linear-gradient(135deg, #064e3b 0%, #0b664b 54%, #0d7466 100%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 3px 14px rgba(6, 78, 59, 0.22);
+    color: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  body.dark-mode .topbar {
+    background: linear-gradient(135deg, #071913 0%, #0c261d 55%, #0d2b26 100%) !important;
+    border-bottom: 1px solid rgba(16, 185, 129, 0.24);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Left: Menu + Brand Emblem + Compact Single-Line Status Pill */
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .menu-toggle {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 9px;
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+  .app-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px 4px 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    flex-shrink: 0;
+  }
+  .app-logo:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.30);
+  }
+  .app-logo-leaf {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .app-logo-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .topbar .badge-status {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #d1fae5;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 230px;
+    flex-shrink: 1;
+    display: inline-flex;
+    align-items: center;
+  }
+  .topbar .badge-status.empty {
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.34);
+    color: #fde68a;
+  }
+  @media (max-width: 1280px) {
+    #dataStatusBadge { display: none !important; }
+  }
+
+  /* Center: Prominent, Crisp White Executive Owner Name + Warm Gold Accent */
+  .topbar-center {
+    justify-self: center;
+    align-items: center;
+    text-align: center;
+    padding: 2px 10px;
+    gap: 2px;
+  }
+  .topbar-owner-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    line-height: 1.22;
+  }
+  .topbar-owner-accent {
+    display: block;
+    width: 46px;
+    height: 2.5px;
+    margin-top: 2px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.15), #fbbf24, rgba(251, 191, 36, 0.15));
+  }
+
+  /* Right: Unified Frosted-Glass Controls + Crisp White Primary CTA */
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    justify-self: end;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .topbar-divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.22);
+    margin: 0 1px;
+    flex-shrink: 0;
+  }
+  .topbar .topbar-cloud-btn,
+  .topbar .topbar-locate-btn,
+  .topbar .topbar-help-btn,
+  .topbar .theme-toggle-btn,
+  .topbar .topbar-export-btn {
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: none;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+  .topbar .topbar-cloud-btn:hover,
+  .topbar .topbar-locate-btn:hover,
+  .topbar .topbar-help-btn:hover,
+  .topbar .theme-toggle-btn:hover,
+  .topbar .topbar-export-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.36);
+    color: #ffffff;
+  }
+  .topbar .topbar-cloud-btn.is-synced {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(110, 231, 183, 0.42);
+    color: #ecfdf5;
+  }
+  .topbar .topbar-cloud-btn.is-synced .cloud-dot {
+    background: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28);
+  }
+  .topbar .topbar-cloud-btn.is-pending {
+    background: rgba(245, 158, 11, 0.24);
+    border-color: rgba(253, 224, 71, 0.48);
+    color: #fef3c7;
+  }
+  .topbar .topbar-cloud-btn.is-pending .cloud-dot {
+    background: #fbbf24;
+  }
+  .topbar .topbar-cloud-btn.is-syncing {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: rgba(125, 211, 252, 0.48);
+    color: #e0f2fe;
+  }
+  .topbar .topbar-cloud-btn.is-syncing .cloud-dot {
+    background: #38bdf8;
+  }
+  .topbar .topbar-cloud-btn.is-error {
+    background: rgba(244, 63, 94, 0.26);
+    border-color: rgba(253, 164, 175, 0.5);
+    color: #ffe4e6;
+  }
+  .topbar .topbar-locate-btn {
+    padding: 0 11px;
+    color: #fef9c3;
+  }
+  .topbar .topbar-locate-btn svg {
+    color: #fde047;
+  }
+  .topbar .topbar-import-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: #ffffff !important;
+    border: 1px solid #ffffff !important;
+    color: #065f46 !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  }
+  .topbar .topbar-import-btn:hover {
+    background: #ecfdf5 !important;
+    border-color: #ecfdf5 !important;
+    color: #064e3b !important;
+  }
+  body.dark-mode .topbar .topbar-import-btn {
+    background: #10b981 !important;
+    border-color: #10b981 !important;
+    color: #042016 !important;
+  }
+  body.dark-mode .topbar .topbar-import-btn:hover {
+    background: #34d399 !important;
+    border-color: #34d399 !important;
+  }
+  .topbar .topbar-export-btn {
+    padding: 0 10px;
+  }
+  @media (max-width: 1420px) {
+    .topbar .topbar-export-btn {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+    .topbar .topbar-export-btn .exp-lbl {
+      display: none;
+    }
+  }
+  @media (min-width: 901px) and (max-width: 1180px) {
+    .topbar {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .topbar-owner-name {
+      font-size: 15px;
+      letter-spacing: 0.6px;
+    }
+    .topbar .topbar-locate-btn {
+      width: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+    .topbar .topbar-locate-btn .loc-lbl {
+      display: none;
+    }
+    .topbar .topbar-import-btn .btn-lbl-long {
+      display: none;
+    }
+    .topbar-divider {
+      display: none;
+    }
+  }
+
+  /* Mobile Topbar (<= 900px): Rich Emerald Header + Warm Gold Subtitle + Pure White Owner Name */
+  @media (max-width: 900px) {
+    :root {
+      --header-h: 60px;
+    }
+    .topbar {
+      grid-template-columns: 84px minmax(0, 1fr) 84px !important;
+      padding: env(safe-area-inset-top) 10px 0 10px !important;
+    }
+    .topbar-divider,
+    .topbar-owner-accent {
+      display: none !important;
+    }
+    .topbar-app-sub {
+      display: block !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #fde68a !important;
+      line-height: 1.2 !important;
+    }
+    .topbar-owner-name {
+      display: block !important;
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.45px;
+      color: #ffffff !important;
+      line-height: 1.3 !important;
+      padding-top: 2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+    .topbar .topbar-cloud-btn {
+      top: calc(env(safe-area-inset-top) + 13px);
+      background: rgba(255, 255, 255, 0.14) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    .topbar .topbar-cloud-btn .cloud-dot {
+      border-color: #064e3b;
+    }
+    body.dark-mode .topbar .topbar-cloud-btn .cloud-dot {
+      border-color: #071913;
+    }
+    .topbar .topbar-cloud-btn .cloud-mob-badge {
+      border-color: #064e3b;
+    }
+    .topbar .topbar-help-btn {
+      top: calc(env(safe-area-inset-top) + 13px);
+      background: rgba(255, 255, 255, 0.14) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    .topbar .topbar-locate-btn,
+    .topbar .theme-toggle-btn {
+      background: rgba(255, 255, 255, 0.14) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+    }
+    .topbar .topbar-locate-btn svg {
+      color: #fde047 !important;
+    }
+  }
+  @media (max-width: 365px) {
+    .topbar-app-sub { font-size: 9.8px !important; letter-spacing: 0.6px; }
+    .topbar-owner-name { font-size: 12px !important; letter-spacing: 0.25px; }
+  }
+
+  /* Harmonize Home Hero Card so it contrasts cleanly beneath the Deep-Emerald Topbar */
+  .home-hero {
+    background: linear-gradient(135deg, #ffffff 0%, #effaf4 62%, #e6f6f2 100%) !important;
+    color: var(--text) !important;
+    border: 1px solid #c5e6d7;
+    border-left: 4px solid var(--green);
+    box-shadow: 0 4px 16px rgba(14, 124, 84, 0.08) !important;
+  }
+  .home-hero::after {
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+  }
+  .home-hero h2 {
+    color: #064e3b;
+  }
+  .home-hero p {
+    color: var(--muted);
+  }
+  .home-hero-meta {
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid rgba(14, 124, 84, 0.22);
+  }
+  .home-hero .btn-hero-white {
+    background: linear-gradient(135deg, #0f8a5f 0%, #0b6e4b 100%);
+    color: #ffffff;
+    border-color: #0b6e4b;
+    box-shadow: 0 4px 12px rgba(14, 124, 84, 0.26);
+  }
+  .home-hero .btn-hero-white:hover {
+    background: linear-gradient(135deg, #0d7a54 0%, #085c3e 100%);
+  }
+  .home-hero .btn-hero-ghost {
+    background: #ffffff;
+    color: var(--green);
+    border-color: rgba(14, 124, 84, 0.32);
+  }
+  .home-hero .btn-hero-ghost:hover {
+    background: var(--green-light);
+  }
+  body.dark-mode .home-hero {
+    background: linear-gradient(135deg, #0d1d17 0%, #10261f 65%, #0e2422 100%) !important;
+    color: #edf5f0 !important;
+    border-color: #1f3d32;
+    border-left-color: #10b981;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
+  }
+  body.dark-mode .home-hero h2 {
+    color: #ecfdf5;
+  }
+  body.dark-mode .home-hero p {
+    color: #93a89d;
+  }
+  body.dark-mode .home-hero-meta {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.32);
+  }
+  body.dark-mode .home-hero .btn-hero-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.38);
+  }
+  body.dark-mode .home-hero .btn-hero-ghost:hover {
+    background: rgba(16, 185, 129, 0.18);
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -6669,47 +7077,54 @@
 <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
 <div id="msBackdrop" class="ms-backdrop" onclick="closeAllMsDropdowns()"></div>
 
-<!-- Topbar -->
+<!-- Topbar (v69: Executive Deep-Emerald Balanced Header) -->
 <header class="topbar">
   <div class="topbar-left">
-    <button class="menu-toggle" onclick="toggleSidebar()" title="Đóng/mở menu">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <button class="menu-toggle" onclick="toggleSidebar()" title="Đóng/mở menu" aria-label="Đóng/mở menu">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
     <div class="app-logo" onclick="switchView('home')" title="Về Trang chủ">
-      <div class="app-logo-icon">Quản lý vườn cây</div>
+      <span class="app-logo-leaf" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="18" height="18"><path d="M32 10c-12 9.5-16.5 20-16.5 29.5a16.5 16.5 0 0 0 33 0C48.5 30 44 19.5 32 10z" fill="#e6f4ea"/><path d="M32 20v31M32 34l-8-5.5M32 41.5l8-5.5" stroke="#065f46" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+      </span>
+      <span class="app-logo-text">Quản lý vườn cây</span>
     </div>
+    <div id="dataStatusBadge" class="badge-status empty" title="Tóm tắt dữ liệu đang xem">Chưa nạp Excel</div>
   </div>
+
   <div class="topbar-center" onclick="switchView('home')" title="Về Trang chủ">
     <div class="topbar-app-sub">Quản lý vườn cây</div>
     <div class="topbar-owner-name">NGUYỄN VĂN DUY NHẤT</div>
+    <span class="topbar-owner-accent" aria-hidden="true"></span>
   </div>
+
   <div class="topbar-right">
-    <div id="dataStatusBadge" class="badge-status empty">Chưa nạp dữ liệu Excel</div>
     <button id="topbarCloudBtn" class="topbar-cloud-btn" onclick="openCloudModal()" title="Tài khoản, Đồng bộ &amp; Chế độ Offline">
       <svg class="cloud-ico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
       <span class="cloud-dot"></span>
       <span id="topbarCloudLabel">Tài khoản</span>
       <span id="topbarCloudMobBadge" class="cloud-mob-badge" style="display:none;"></span>
     </button>
-    <button id="topbarHelpBtn" class="topbar-help-btn" onclick="openQuickGuideModal()" title="Hướng dẫn dùng nhanh &amp; Cỡ chữ lớn (A+)">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      <span class="help-lbl">Hướng dẫn</span>
-    </button>
     <button id="topbarLocateBtn" class="topbar-locate-btn" onclick="openLocateLotModal(true)" title="Định vị lô đang đứng (1 chạm GPS)">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      <span class="loc-lbl">Định vị lô</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span class="loc-lbl">Định vị</span>
     </button>
-    <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleDarkMode()" title="Bật/tắt Chế độ Tối (AMOLED)">
-      <svg id="themeIconSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-      <svg id="themeIconMoon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </button>
-    <button class="btn btn-green btn-sm topbar-import-btn" onclick="openImportModal()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <button class="btn btn-sm topbar-import-btn" onclick="openImportModal()" title="Nạp hoặc cập nhật dữ liệu từ file Excel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       <span>Nạp</span><span class="btn-lbl-long"> Excel</span>
     </button>
+    <span class="topbar-divider" aria-hidden="true"></span>
     <button class="btn btn-sm topbar-export-btn" onclick="exportFullWorkbook()" title="Xuất toàn bộ các bảng ra 1 file Excel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Xuất tổng
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span class="exp-lbl">Xuất tổng</span>
+    </button>
+    <button id="topbarHelpBtn" class="topbar-help-btn" onclick="openQuickGuideModal()" title="Hướng dẫn dùng nhanh &amp; Cỡ chữ lớn (A+)" aria-label="Hướng dẫn">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="help-lbl">Hướng dẫn</span>
+    </button>
+    <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleDarkMode()" title="Bật/tắt Chế độ Tối (AMOLED)" aria-label="Đổi giao diện Sáng/Tối">
+      <svg id="themeIconSun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg id="themeIconMoon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
   </div>
 </header>
@@ -10680,7 +11095,7 @@ function applyTheme(dark, redrawCharts = true) {
     moon.style.display = dark ? 'none' : 'block';
   }
   const meta = document.getElementById('metaThemeColor');
-  if (meta) meta.setAttribute('content', dark ? '#090d16' : '#ffffff');
+  if (meta) meta.setAttribute('content', dark ? '#071913' : '#064e3b');
   if (redrawCharts) {
     if (state.activeView === 'dashboard') renderAllDashCharts();
     if (state.activeView === 'yield') renderYieldResult(false);
@@ -11256,16 +11671,26 @@ function refreshAllUI() {
 
   const lockedCo = typeof getLockedSingleCompany === 'function' ? getLockedSingleCompany() : '';
 
-  // Topbar status
+  // Topbar status (compact single-line pill on left side of topbar)
   const badge = document.getElementById('dataStatusBadge');
   if (activeLots.length > 0) {
+    const badgeCoCnt = new Set(activeLots.map(r => r.cong_ty).filter(Boolean)).size;
+    const shortYr = (state.activeDataYear && state.activeDataYear !== 'latest')
+      ? state.activeDataYear
+      : (activeYrLbl.replace(/^Mới nhất\s*\(/, '').replace(/\)$/, '') || DEFAULT_DATA_YEAR);
     badge.className = 'badge-status';
     badge.textContent = lockedCo
+      ? `${shortYr} • ${activeLots.length.toLocaleString('vi-VN')} lô`
+      : (badgeCoCnt > 1
+          ? `${shortYr} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${badgeCoCnt} CT`
+          : `${shortYr} • ${activeLots.length.toLocaleString('vi-VN')} lô`);
+    badge.title = lockedCo
       ? `${activeYrLbl} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${lockedCo}`
-      : `${activeYrLbl} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${new Set(activeLots.map(r=>r.cong_ty).filter(Boolean)).size} công ty`;
+      : `${activeYrLbl} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${badgeCoCnt} công ty`;
   } else {
     badge.className = 'badge-status empty';
-    badge.textContent = 'Chưa nạp dữ liệu Excel';
+    badge.textContent = 'Chưa nạp Excel';
+    badge.title = 'Chưa nạp dữ liệu Excel';
   }
 
   // Home KPIs
@@ -14489,6 +14914,11 @@ function renderDashBatchBanner() {
       </div>
     `;
   } else if (filledLots.length > 0) {
+    // Keep table clean & avoid accidental bulk overwrite when viewing > 50 mixed lots (user can still use header button)
+    if (lots.length > 50) {
+      banner.style.display = 'none';
+      return;
+    }
     const sample = filledLots[0];
     const remain = lots.length - filledLots.length;
     const sampleOrigIdx = state.lots.indexOf(sample.lot);
