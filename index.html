@@ -6208,6 +6208,39 @@
     border-color: rgba(16, 185, 129, 0.42);
   }
 
+
+  /* =====================================================================
+     v67: NOTES AUTHOR BADGE & AUTO-SYNC EPOCH / CONCURRENT MERGE SUPPORT
+     ===================================================================== */
+  .note-author-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .note-author-pill.is-me {
+    background: var(--green-light);
+    border-color: rgba(14, 124, 84, 0.34);
+    color: var(--green);
+  }
+  body.dark-mode .note-author-pill {
+    background: #14211b;
+    border-color: #24382f;
+    color: #edf5f0;
+  }
+  body.dark-mode .note-author-pill.is-me {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.44);
+    color: #6ee7b7;
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -7051,7 +7084,8 @@
             <button id="sw_notes_card" type="button" onclick="setListMode('notes','card')">Thẻ</button>
             <button id="sw_notes_table" type="button" onclick="setListMode('notes','table')">Bảng</button>
           </div>
-          <input id="notesSearch" class="input" style="width:240px;" placeholder="Tìm công ty, lô, nội dung ghi chú..." oninput="renderNotesTable()">
+          <select id="notesAuthorFilter" class="sort-select-compact" title="Lọc ghi chú theo người tạo" onchange="renderNotesTable()"><option value="">Tất cả người ghi</option></select>
+          <input id="notesSearch" class="input" style="width:230px;" placeholder="Tìm công ty, lô, người ghi, nội dung..." oninput="renderNotesTable()">
           <button class="btn btn-green btn-sm perm-edit-only" onclick="openNoteModal(null)">+ Tạo ghi chú</button>
           <button class="btn btn-purple btn-sm perm-excel-only" onclick="exportNotesExcel()">Xuất Excel</button>
         </div>
@@ -7062,6 +7096,7 @@
           <thead>
             <tr>
               <th>Ngày tạo</th>
+              <th>Người ghi</th>
               <th class="col-cong-ty">Công ty</th>
               <th>Nông trường</th>
               <th>Tổ/KV</th>
@@ -9101,14 +9136,19 @@ function normalizeLotRow(raw, idx, fallbackYear = DEFAULT_DATA_YEAR) {
   const latestY = yrs[yrs.length - 1];
   const activeY = (state.activeDataYear && state.activeDataYear !== 'latest' && duLieuNam[state.activeDataYear]) ? state.activeDataYear : latestY;
 
+  const bcn = extractYearlyTappingCols(raw);
   const row = {
     id: toStr(raw.id ?? nm.id) || `LOT_${Date.now()}_${idx}`,
     nam_du_lieu: latestY,
     du_lieu_nam: duLieuNam,
-    bang_cao_nam: extractYearlyTappingCols(raw),
+    bang_cao_nam: bcn,
     bang_cao_ghi_chu: extractYearlyTappingNotes(raw),
     bang_cao_kich_thich: extractYearlyTappingStim(raw),
-    custom_history: !!raw.custom_history
+    custom_history: !!raw.custom_history,
+    last_edited_by: toStr(raw.last_edited_by),
+    last_edited_at: toStr(raw.last_edited_at),
+    _syncedDataYears: Array.isArray(raw._syncedDataYears) ? raw._syncedDataYears.slice() : yrs.slice(),
+    _syncedTapYears: Array.isArray(raw._syncedTapYears) ? raw._syncedTapYears.slice() : Object.keys(bcn)
   };
   return projectLotToYear(row, activeY);
 }
@@ -17792,10 +17832,57 @@ function usePickedLotCoordForNote() {
   showToast(`Đã điền tọa độ của Lô ${lot.ten_lo}!`, 'success');
 }
 
+function getCurrentAuthorDisplayName() {
+  if (cloudState && cloudState.perm && toStr(cloudState.perm.display_name)) {
+    return toStr(cloudState.perm.display_name);
+  }
+  if (cloudState && cloudState.user && cloudState.user.email) {
+    return cloudState.user.email.split('@')[0];
+  }
+  return 'Duy Nhất';
+}
+
 function renderNotesTable() {
+  const authorSel = document.getElementById('notesAuthorFilter');
+  const myName = getCurrentAuthorDisplayName();
+  const myNameLower = myName.toLowerCase();
+  const myEmailPrefix = (cloudState && cloudState.user && cloudState.user.email)
+    ? cloudState.user.email.split('@')[0].toLowerCase()
+    : '';
+  const isMyNote = (n) => {
+    const a = toStr(n && n.nguoi_tao).toLowerCase();
+    if (!a) return false;
+    return a === myNameLower || (myEmailPrefix && a === myEmailPrefix);
+  };
+
+  if (authorSel) {
+    const prevVal = authorSel.value || '';
+    const counts = new Map();
+    let myCnt = 0;
+    state.notes.forEach(n => {
+      const a = toStr(n.nguoi_tao) || 'Chưa rõ';
+      counts.set(a, (counts.get(a) || 0) + 1);
+      if (isMyNote(n)) myCnt++;
+    });
+    const authors = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b, 'vi'));
+    const opts = [
+      `<option value="">Tất cả người ghi (${fmtNum(state.notes.length)})</option>`,
+      `<option value="__ME__">Chỉ ghi chú của tôi (${fmtNum(myCnt)})</option>`,
+      ...authors.map(a => `<option value="${escHtml(a)}">👤 ${escHtml(a)} (${fmtNum(counts.get(a))})</option>`)
+    ];
+    authorSel.innerHTML = opts.join('');
+    if (prevVal === '__ME__' || authors.includes(prevVal)) authorSel.value = prevVal;
+    else authorSel.value = '';
+  }
+
+  const authorFilter = authorSel ? authorSel.value : '';
   const q = (document.getElementById('notesSearch').value || '').toLowerCase().trim();
   const list = state.notes.map((n, idx) => ({ ...n, _idx: idx }))
-    .filter(n => !q || `${n.cong_ty} ${n.nong_truong} ${n.ten_lo} ${n.giong} ${n.ghi_chu}`.toLowerCase().includes(q))
+    .filter(n => {
+      if (authorFilter === '__ME__' && !isMyNote(n)) return false;
+      if (authorFilter && authorFilter !== '__ME__' && (toStr(n.nguoi_tao) || 'Chưa rõ') !== authorFilter) return false;
+      return !q || `${n.cong_ty} ${n.nong_truong} ${n.ten_lo} ${n.giong} ${n.ghi_chu} ${n.nguoi_tao || ''}`.toLowerCase().includes(q);
+    })
     .sort((a, b) => new Date(b.ngay_tao || 0) - new Date(a.ngay_tao || 0));
 
   document.getElementById('notesTotalBadge').textContent = fmtNum(list.length);
@@ -17856,7 +17943,10 @@ function renderNotesTable() {
           ${locHtml}
           ${photoHtml}
           <div class="m-card-foot">
-            <span>${escHtml(fmtDateVN(n.ngay_tao))}</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span>${escHtml(fmtDateVN(n.ngay_tao))}</span>
+              ${n.nguoi_tao ? `<span class="note-author-pill ${isMyNote(n) ? 'is-me' : ''}">👤 ${escHtml(n.nguoi_tao)}</span>` : ''}
+            </div>
             <div style="display:flex; gap:6px;">
               <button class="btn btn-sm perm-edit-only" onclick="openNoteModal(${n._idx})">Sửa</button>
               <button class="btn btn-danger btn-sm perm-edit-only" onclick="deleteNote(${n._idx})">Xóa</button>
@@ -17871,13 +17961,13 @@ function renderNotesTable() {
 
   const tbody = document.getElementById('notesBody');
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:24px; color:var(--muted);">Chưa có ghi chú nào.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:24px; color:var(--muted);">Chưa có ghi chú nào.</td></tr>';
     return;
   }
 
   let html = '';
   Object.entries(groups).forEach(([dateStr, items]) => {
-    html += `<tr class="group-row"><td colspan="12">${escHtml(dateStr)} <span class="tag tag-blue">${items.length}</span></td></tr>`;
+    html += `<tr class="group-row"><td colspan="13">${escHtml(dateStr)} <span class="tag tag-blue">${items.length}</span></td></tr>`;
     items.forEach(n => {
       let imgCell = '';
       if (isRenderableImageSrc(n.hinh_anh)) {
@@ -17891,8 +17981,12 @@ function renderNotesTable() {
             <a class="coord-link" href="${getNotePinUrl(n.lat, n.lng)}" target="_blank" rel="noopener" title="Xem vị trí trên Google Maps">📍 ${Number(n.lat).toFixed(5)}, ${Number(n.lng).toFixed(5)}</a>
           </div>`
         : '<span style="color:var(--muted); font-size:11.5px;">—</span>';
+      const authorBadge = n.nguoi_tao
+        ? `<span class="note-author-pill ${isMyNote(n) ? 'is-me' : ''}">👤 ${escHtml(n.nguoi_tao)}</span>`
+        : '<span style="color:var(--muted); font-size:11.5px;">—</span>';
       html += `<tr>
         <td style="font-size:12px; color:var(--muted);">${escHtml(fmtDateVN(n.ngay_tao))}</td>
+        <td>${authorBadge}</td>
         <td class="col-cong-ty"><b>${escHtml(n.cong_ty)}</b></td>
         <td>${escHtml(n.nong_truong)}</td>
         <td>${escHtml(n.to_khu_vuc)}</td>
@@ -21833,6 +21927,7 @@ const cloudState = {
   perm: null,
   queue: [],
   cursors: {},
+  epochs: {},
   syncing: false,
   lastCloudSync: null,
   realtimeChannel: null,
@@ -22353,7 +22448,9 @@ async function performSupabaseLogin(email, password, errEl, btn, defaultBtnText)
     if (!canUserAdmin()) {
       state.lots = []; state.notes = []; state.yields = []; state.contracts = [];
       cloudState.cursors = {};
+      cloudState.epochs = {};
       await dbSet('cloudCursors', {});
+      await dbSet('cloudEpochs', {});
       await saveStateToDB(['lots', 'notes', 'yields', 'contracts']);
     }
 
@@ -22415,9 +22512,11 @@ async function logoutSupabase() {
   cloudState.perm = null;
   cloudState.realtimeChannel = null;
   cloudState.cursors = {};
+  cloudState.epochs = {};
   await dbSet('cloudUserCache', null);
   await dbSet('cloudPermCache', null);
   await dbSet('cloudCursors', {});
+  await dbSet('cloudEpochs', {});
 
   if (clearLocal) {
     state.lots = []; state.notes = []; state.yields = []; state.contracts = [];
@@ -22519,6 +22618,65 @@ async function uploadNoteBase64IfNeeded(noteData, sharedUrlCache = null) {
   return noteData;
 }
 
+function stripLotInternalSyncMeta(lot) {
+  if (!lot || typeof lot !== 'object') return lot;
+  const copy = { ...lot };
+  delete copy._syncedDataYears;
+  delete copy._syncedTapYears;
+  delete copy._projectedYear;
+  return copy;
+}
+
+function mergeConcurrentLotData(localLot, remoteRaw) {
+  if (!localLot || !remoteRaw || typeof remoteRaw !== 'object') return localLot;
+  const remoteLot = normalizeLotRow(remoteRaw, 0);
+
+  // 1. Preserve yearly data snapshots (e.g. Admin added 2027 while collaborator edited 2026)
+  const knownDataYrs = new Set(Array.isArray(localLot._syncedDataYears) ? localLot._syncedDataYears.map(String) : []);
+  const mergedDuLieu = { ...(localLot.du_lieu_nam || {}) };
+  Object.keys(remoteLot.du_lieu_nam || {}).forEach(y => {
+    if (!mergedDuLieu[y] && !knownDataYrs.has(String(y))) {
+      mergedDuLieu[y] = remoteLot.du_lieu_nam[y];
+    } else if (mergedDuLieu[y] && remoteLot.du_lieu_nam[y]) {
+      // Preserve GPS / design if remote has it and local is blank
+      if (mergedDuLieu[y].lat === null && hasLotCoords(remoteLot.du_lieu_nam[y])) {
+        mergedDuLieu[y].lat = remoteLot.du_lieu_nam[y].lat;
+        mergedDuLieu[y].lng = remoteLot.du_lieu_nam[y].lng;
+      }
+      if (!mergedDuLieu[y].cach_thiet_ke && remoteLot.du_lieu_nam[y].cach_thiet_ke) {
+        mergedDuLieu[y].cach_thiet_ke = remoteLot.du_lieu_nam[y].cach_thiet_ke;
+      }
+    }
+  });
+
+  // 2. Preserve tapping years added concurrently by another person (while honoring intentional local deletes!)
+  const knownTapYrs = new Set(Array.isArray(localLot._syncedTapYears) ? localLot._syncedTapYears.map(String) : []);
+  const mergedBcn = { ...(localLot.bang_cao_nam || {}) };
+  const mergedBcgc = { ...(localLot.bang_cao_ghi_chu || {}) };
+  const mergedBckt = { ...(localLot.bang_cao_kich_thich || {}) };
+
+  Object.keys(remoteLot.bang_cao_nam || {}).forEach(y => {
+    if (!toStr(mergedBcn[y]) && !knownTapYrs.has(String(y)) && toStr(remoteLot.bang_cao_nam[y])) {
+      mergedBcn[y] = remoteLot.bang_cao_nam[y];
+      if (!toStr(mergedBcgc[y]) && toStr(remoteLot.bang_cao_ghi_chu?.[y])) {
+        mergedBcgc[y] = remoteLot.bang_cao_ghi_chu[y];
+      }
+      if (!mergedBckt[y] && remoteLot.bang_cao_kich_thich?.[y]) {
+        mergedBckt[y] = cloneStimEntry(remoteLot.bang_cao_kich_thich[y]);
+      }
+    }
+  });
+
+  const merged = normalizeLotRow({
+    ...localLot,
+    du_lieu_nam: mergedDuLieu,
+    bang_cao_nam: mergedBcn,
+    bang_cao_ghi_chu: mergedBcgc,
+    bang_cao_kich_thich: mergedBckt
+  }, 0);
+  return merged;
+}
+
 async function flushCloudQueue({ silent = false } = {}) {
   if (!isCloudLoggedIn() || !cloudState.client || !navigator.onLine || !cloudState.queue.length) return 0;
   let pushed = 0;
@@ -22529,6 +22687,9 @@ async function flushCloudQueue({ silent = false } = {}) {
 
   const failedOps = [];
   const authorTag = `${cloudState.user.email}|${cloudState.clientTag}`;
+  const editorName = typeof getCurrentAuthorDisplayName === 'function' ? getCurrentAuthorDisplayName() : cloudState.user.email;
+  const nowEditIso = new Date().toISOString();
+  let anyLotMergedLocally = false;
 
   for (const table of ['lots', 'notes', 'yields', 'contracts']) {
     const ops = groups[table];
@@ -22548,12 +22709,58 @@ async function flushCloudQueue({ silent = false } = {}) {
     const CHUNK = 400;
     for (let i = 0; i < ops.length; i += CHUNK) {
       const slice = ops.slice(i, i + CHUNK);
+
+      // Smart 3-way merge for concurrent lot edits before upserting to Supabase
+      const remoteLotsById = new Map();
+      if (table === 'lots') {
+        const activeIds = slice.filter(op => !op.deleted).map(op => String(op.rowId));
+        if (activeIds.length) {
+          try {
+            const { data: remRows } = await cloudState.client
+              .from('lots')
+              .select('id, data, deleted, updated_by')
+              .in('id', activeIds);
+            if (Array.isArray(remRows)) {
+              remRows.forEach(r => {
+                if (r && r.id && !r.deleted && r.data && r.updated_by !== authorTag) {
+                  remoteLotsById.set(String(r.id), r.data);
+                }
+              });
+            }
+          } catch (mergeFetchErr) {
+            console.warn('Pre-merge fetch skipped:', mergeFetchErr);
+          }
+        }
+      }
+
       const dedupMap = new Map();
       slice.forEach(op => {
+        let finalData = op.data || {};
+        if (table === 'lots' && !op.deleted) {
+          const remData = remoteLotsById.get(String(op.rowId));
+          if (remData) {
+            finalData = mergeConcurrentLotData(finalData, remData);
+          }
+          finalData = {
+            ...finalData,
+            last_edited_by: editorName,
+            last_edited_at: nowEditIso
+          };
+          // Update local state baseline after merge
+          const localIdx = state.lots.findIndex(x => String(x.id) === String(op.rowId));
+          if (localIdx >= 0) {
+            const refreshed = normalizeLotRow(finalData, localIdx);
+            refreshed._syncedDataYears = getLotYearsSorted(refreshed);
+            refreshed._syncedTapYears = Object.keys(refreshed.bang_cao_nam || {});
+            state.lots[localIdx] = refreshed;
+            anyLotMergedLocally = true;
+          }
+          finalData = stripLotInternalSyncMeta(finalData);
+        }
         dedupMap.set(String(op.rowId), {
           id: String(op.rowId),
-          cong_ty: toStr(op.cong_ty || op.data?.cong_ty),
-          data: op.data || {},
+          cong_ty: toStr(op.cong_ty || finalData?.cong_ty),
+          data: finalData,
           deleted: !!op.deleted,
           updated_by: authorTag
         });
@@ -22570,6 +22777,9 @@ async function flushCloudQueue({ silent = false } = {}) {
     }
   }
 
+  if (anyLotMergedLocally) {
+    await dbSet('lots', state.lots);
+  }
   cloudState.queue = failedOps;
   await persistCloudQueue();
   return pushed;
@@ -22655,29 +22865,9 @@ async function syncCloudNow({ manual = false, full = false, silent = false } = {
 
     const pushed = await flushCloudQueue({ silent });
 
-    const allowed = getAllowedViewsList();
-    const tablesToPull = ['lots'];
-    if (allowed.includes('notes')) tablesToPull.push('notes');
-    if (allowed.includes('yield')) tablesToPull.push('yields');
-    if (allowed.includes('contracts')) tablesToPull.push('contracts');
-
-    let pulledCount = 0;
+    // Step 1: Read app_meta FIRST so we detect any Admin bulk Excel update / dataset_epoch reset!
+    let remoteEpochs = {};
     const touchedKeys = [];
-
-    for (const tbl of tablesToPull) {
-      const since = full ? null : (cloudState.cursors[tbl] || null);
-      const isFullPull = full || !since;
-      const rows = await pullTableFromCloud(tbl, since);
-      pulledCount += rows.length;
-      // Preserve local data for Admin if Cloud is completely brand-new/empty on first login!
-      if (isFullPull && rows.length === 0 && canUserAdmin() && state[tbl] && state[tbl].length > 0 && !manual) {
-        continue;
-      }
-      if (mergeCloudRowsIntoState(tbl, rows, isFullPull)) {
-        touchedKeys.push(tbl);
-      }
-    }
-
     const { data: metaRows } = await cloudState.client.from('app_meta').select('key, data');
     if (Array.isArray(metaRows)) {
       metaRows.forEach(m => {
@@ -22685,21 +22875,57 @@ async function syncCloudNow({ manual = false, full = false, silent = false } = {
           if (Array.isArray(m.data.bangChinh) && m.data.bangChinh.length) state.bangChinh = m.data.bangChinh;
           if (Array.isArray(m.data.bangPhu) && m.data.bangPhu.length) state.bangPhu = m.data.bangPhu;
           touchedKeys.push('meta');
+        } else if (m.key === 'dataset_epoch' && m.data && typeof m.data === 'object') {
+          remoteEpochs = m.data;
         }
       });
     }
 
+    const allowed = getAllowedViewsList();
+    const tablesToPull = ['lots'];
+    if (allowed.includes('notes')) tablesToPull.push('notes');
+    if (allowed.includes('yield')) tablesToPull.push('yields');
+    if (allowed.includes('contracts')) tablesToPull.push('contracts');
+
+    let pulledCount = 0;
+    let autoEpochFullTables = [];
+
+    for (const tbl of tablesToPull) {
+      const remoteEp = toStr(remoteEpochs[tbl]);
+      const localEp = toStr(cloudState.epochs[tbl]);
+      const epochChanged = !!(remoteEp && remoteEp !== localEp);
+      const since = (full || epochChanged) ? null : (cloudState.cursors[tbl] || null);
+      const isFullPull = full || epochChanged || !since;
+      if (epochChanged && !full) autoEpochFullTables.push(tbl);
+
+      const rows = await pullTableFromCloud(tbl, since);
+      pulledCount += rows.length;
+      // Preserve local data for Admin if Cloud is completely brand-new/empty on first login!
+      if (isFullPull && rows.length === 0 && canUserAdmin() && state[tbl] && state[tbl].length > 0 && !manual && !epochChanged) {
+        continue;
+      }
+      if (mergeCloudRowsIntoState(tbl, rows, isFullPull)) {
+        touchedKeys.push(tbl);
+      }
+      if (remoteEp) {
+        cloudState.epochs[tbl] = remoteEp;
+      }
+    }
+
     cloudState.lastCloudSync = new Date().toISOString();
     await dbSet('cloudCursors', cloudState.cursors);
+    await dbSet('cloudEpochs', cloudState.epochs);
     if (touchedKeys.length) {
       await saveStateToDB([...new Set([...touchedKeys, 'meta'])]);
       refreshAllUI();
     }
 
-    if (manual && !silent) {
+    if (autoEpochFullTables.length && !manual) {
+      showToast(`Đã tự động làm sạch & cập nhật dữ liệu mới nhất từ Cloud (${fmtNum(getActiveYearLots().length)} lô)!`, 'success');
+    } else if (manual && !silent) {
       const parts = [];
       if (pushed > 0) parts.push(`đẩy ${pushed} thay đổi`);
-      parts.push(full ? `tải ${fmtNum(state.lots.length)} lô` : `nhận ${pulledCount} cập nhật`);
+      parts.push((full || autoEpochFullTables.length) ? `tải ${fmtNum(state.lots.length)} lô` : `nhận ${pulledCount} cập nhật`);
       showToast(`Đồng bộ Cloud xong (${parts.join(' • ')})!`, 'success');
     } else if (!silent && (pushed > 0 || pulledCount > 0)) {
       showToast(`Cloud: ${pushed ? `đã đẩy ${pushed} • ` : ''}nhận ${pulledCount} cập nhật mới.`, 'success');
@@ -22753,10 +22979,11 @@ async function pushTableBulkToCloud(table, items, { replaceAll = false, replaceC
     const dedupMap = new Map();
     slice.forEach((it, idx2) => {
       const uid = toStr(it.id) || `${prefixMap[table] || 'REC'}_${i + idx2 + 1}`;
+      const cleanData = table === 'lots' ? stripLotInternalSyncMeta({ ...it, id: uid }) : { ...it, id: uid };
       dedupMap.set(uid, {
         id: uid,
         cong_ty: toStr(it.cong_ty),
-        data: { ...it, id: uid },
+        data: cleanData,
         deleted: false,
         updated_by: authorTag
       });
@@ -22804,12 +23031,40 @@ async function pushExcelImportToCloud(opts) {
         updated_by: `${cloudState.user.email}|${cloudState.clientTag}`
       }, { onConflict: 'key' });
     }
-    cloudState.lastCloudSync = new Date().toISOString();
+    // Bump dataset_epoch in app_meta so every other phone/PC automatically performs a clean full resync (no ghost/duplicate rows!)
     const nowCursor = new Date().toISOString();
+    const authorTag = `${cloudState.user.email}|${cloudState.clientTag}`;
+    const nextEpochs = { ...(cloudState.epochs || {}) };
+    if (opts.lots || (Array.isArray(opts.lotsDeletedIds) && opts.lotsDeletedIds.length) || opts.lotsReplaceAll) {
+      nextEpochs.lots = nowCursor;
+    }
+    if (opts.notes) nextEpochs.notes = nowCursor;
+    if (opts.yields) nextEpochs.yields = nowCursor;
+    if (opts.contracts) nextEpochs.contracts = nowCursor;
+    try {
+      await cloudState.client.from('app_meta').upsert({
+        key: 'dataset_epoch',
+        data: nextEpochs,
+        updated_by: authorTag
+      }, { onConflict: 'key' });
+      cloudState.epochs = nextEpochs;
+      await dbSet('cloudEpochs', cloudState.epochs);
+    } catch (epErr) {
+      console.warn('Could not update dataset_epoch in app_meta:', epErr);
+    }
+
+    // Refresh local sync baselines for lots
+    state.lots.forEach(l => {
+      l._syncedDataYears = getLotYearsSorted(l);
+      l._syncedTapYears = Object.keys(l.bang_cao_nam || {});
+    });
+    await dbSet('lots', state.lots);
+
+    cloudState.lastCloudSync = nowCursor;
     ['lots', 'notes', 'yields', 'contracts'].forEach(t => { cloudState.cursors[t] = nowCursor; });
     await dbSet('cloudCursors', cloudState.cursors);
     updateCloudStatusUI();
-    showToast('Đã đẩy dữ liệu Excel lên Supabase — các máy khác đang tự cập nhật!', 'success');
+    showToast('Đã đẩy dữ liệu Excel lên Supabase — các điện thoại & máy khác đang tự làm sạch và đồng bộ lại!', 'success');
   } catch (err) {
     console.error(err);
     showToast('Đã lưu vào máy nhưng lỗi đẩy lên Cloud: ' + err.message, 'error');
@@ -22893,6 +23148,15 @@ function subscribeCloudRealtime() {
       updateCloudStatusUI();
       showToast('Admin vừa cập nhật quyền truy cập của tài khoản này — đang đồng bộ lại...', 'info');
       await syncCloudNow({ full: true, silent: true });
+    }
+  });
+
+  ch.on('postgres_changes', {
+    event: '*', schema: 'public', table: 'app_meta',
+    filter: 'key=eq.dataset_epoch'
+  }, async payload => {
+    if (payload.new && payload.new.updated_by !== myTag) {
+      await syncCloudNow({ silent: false });
     }
   });
 
@@ -23317,11 +23581,12 @@ async function deleteMemberAccount(idx) {
 async function initSupabaseCloudOnBoot() {
   let cachedUser = null;
   try {
-    const [q, cur, cachedPerm, cUser] = await Promise.all([
-      dbGet('cloudQueue'), dbGet('cloudCursors'), dbGet('cloudPermCache'), dbGet('cloudUserCache')
+    const [q, cur, cachedEpochs, cachedPerm, cUser] = await Promise.all([
+      dbGet('cloudQueue'), dbGet('cloudCursors'), dbGet('cloudEpochs'), dbGet('cloudPermCache'), dbGet('cloudUserCache')
     ]);
     if (Array.isArray(q)) cloudState.queue = q;
     if (cur && typeof cur === 'object') cloudState.cursors = cur;
+    if (cachedEpochs && typeof cachedEpochs === 'object') cloudState.epochs = cachedEpochs;
     if (cachedPerm && typeof cachedPerm === 'object') cloudState.perm = cachedPerm;
     if (cUser && cUser.id) cachedUser = cUser;
   } catch (e) { console.warn(e); }
