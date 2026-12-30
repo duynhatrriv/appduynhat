@@ -6175,6 +6175,39 @@
     .home-year-strip { padding: 8px 11px; }
   }
 
+
+  /* =====================================================================
+     v66: SMART LATEST-YEAR PRIORITY BADGE (2027 -> fallback 2026)
+     ===================================================================== */
+  .lot-yr-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    vertical-align: middle;
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .lot-yr-badge.is-newest {
+    background: var(--green-light);
+    color: var(--green);
+    border-color: rgba(14, 124, 84, 0.32);
+  }
+  body.dark-mode .lot-yr-badge {
+    background: #14211b;
+    color: #93a89d;
+    border-color: #24382f;
+  }
+  body.dark-mode .lot-yr-badge.is-newest {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -8378,8 +8411,9 @@ const state = {
   dashSort: { key: '', dir: 'asc' },
   dataSort: { key: '', dir: 'asc' },
   contractFilter: 'all',
-  // Multi-year dataset state (v65)
-  activeDataYear: '2026',
+  // Multi-year dataset state (v65-v66: default 'latest' = auto-prioritize newest year per org)
+  activeDataYear: 'latest',
+  _latestYearByUnit: null,
   excelImportYear: '2026',
   excelYearSource: 'column',
   excelImportMode: 'merge_company',
@@ -8556,7 +8590,8 @@ function computeLotFormulas(row, refYear = null) {
     row.nhom_tuoi_cao = 'Nhóm III';
   }
 
-  const baseYear = Number(refYear || (row && row._projectedYear) || state.activeDataYear) || new Date().getFullYear();
+  const activeNumYear = (state.activeDataYear && state.activeDataYear !== 'latest') ? state.activeDataYear : '';
+  const baseYear = Number(sanitizeYearStr(refYear) || sanitizeYearStr(row && row._projectedYear) || sanitizeYearStr(activeNumYear) || sanitizeYearStr(row && row.nam_du_lieu)) || new Date().getFullYear();
   const namTc = toNum(row.nam_tc);
   if (namTc !== null && namTc >= 1990 && namTc <= 2150) {
     row.nam_tc = namTc;
@@ -8764,11 +8799,65 @@ function getLotYearsSorted(lot) {
     .sort((a, b) => Number(a) - Number(b));
 }
 
-function projectLotToYear(lot, yearStr = state.activeDataYear) {
+function getLotOrgUnitKey(snap) {
+  return `${toStr(snap?.cong_ty).toLowerCase()}||${toStr(snap?.nong_truong).toLowerCase()}`;
+}
+
+function buildLatestYearByOrgUnit(lots = state.lots) {
+  const map = new Map();
+  for (let i = 0; i < lots.length; i++) {
+    const lot = lots[i];
+    const yrs = getLotYearsSorted(lot);
+    for (let j = 0; j < yrs.length; j++) {
+      const y = yrs[j];
+      const snap = lot.du_lieu_nam[y];
+      const key = getLotOrgUnitKey(snap);
+      const prev = map.get(key);
+      if (!prev || Number(y) > Number(prev)) map.set(key, y);
+    }
+  }
+  return map;
+}
+
+function getLatestYearByOrgUnitCached() {
+  if (!(state._latestYearByUnit instanceof Map)) {
+    state._latestYearByUnit = buildLatestYearByOrgUnit(state.lots);
+  }
+  return state._latestYearByUnit;
+}
+
+function getGlobalLatestDataYear(lots = state.lots) {
+  const yrs = getAvailableDataYears(lots);
+  return yrs.length ? yrs[yrs.length - 1] : DEFAULT_DATA_YEAR;
+}
+
+function resolveLotYearInLatestMode(lot, unitMap = getLatestYearByOrgUnitCached()) {
+  const yrs = getLotYearsSorted(lot);
+  if (!yrs.length) return DEFAULT_DATA_YEAR;
+  const newestLotY = yrs[yrs.length - 1];
+  const snap = lot.du_lieu_nam[newestLotY];
+  const unitKey = getLotOrgUnitKey(snap);
+  const unitMaxY = unitMap ? unitMap.get(unitKey) : newestLotY;
+  // Hide lots liquidated in an org unit that already moved to a newer data year (e.g. 2027),
+  // while keeping older-year (e.g. 2026) lots for org units that don't have newer data yet.
+  if (unitMaxY && Number(newestLotY) < Number(unitMaxY)) return null;
+  return newestLotY;
+}
+
+function projectLotToYear(lot, yearStr = state.activeDataYear, unitMap = null) {
   if (!lot || typeof lot !== 'object') return lot;
   const yrs = getLotYearsSorted(lot);
-  if (!yrs.length) return computeLotFormulas(lot, yearStr || DEFAULT_DATA_YEAR);
-  const chosenY = (yearStr && lot.du_lieu_nam[yearStr]) ? String(yearStr) : yrs[yrs.length - 1];
+  if (!yrs.length) {
+    const fallbackY = sanitizeYearStr(yearStr) || DEFAULT_DATA_YEAR;
+    return computeLotFormulas(lot, fallbackY);
+  }
+  let chosenY = yrs[yrs.length - 1];
+  if (yearStr === 'latest' || !yearStr) {
+    const resolved = resolveLotYearInLatestMode(lot, unitMap || getLatestYearByOrgUnitCached());
+    chosenY = resolved || yrs[yrs.length - 1];
+  } else if (lot.du_lieu_nam[yearStr]) {
+    chosenY = String(yearStr);
+  }
   const snap = lot.du_lieu_nam[chosenY];
   LOT_YEARLY_FIELDS.forEach(k => {
     lot[k] = snap[k] !== undefined ? snap[k] : (typeof lot[k] === 'string' ? '' : null);
@@ -8782,10 +8871,17 @@ function lotExistsInYear(lot, yearStr = state.activeDataYear) {
   if (!lot) return false;
   if (!yearStr) return true;
   if (!lot.du_lieu_nam || typeof lot.du_lieu_nam !== 'object') return true;
+  if (yearStr === 'latest') {
+    return resolveLotYearInLatestMode(lot, getLatestYearByOrgUnitCached()) !== null;
+  }
   return !!lot.du_lieu_nam[String(yearStr)];
 }
 
 function getActiveYearLots(yearStr = state.activeDataYear) {
+  if (yearStr === 'latest') {
+    const unitMap = getLatestYearByOrgUnitCached();
+    return state.lots.filter(r => resolveLotYearInLatestMode(r, unitMap) !== null);
+  }
   const y = sanitizeYearStr(yearStr);
   if (!y) return state.lots;
   return state.lots.filter(r => lotExistsInYear(r, y));
@@ -8799,32 +8895,94 @@ function getAvailableDataYears(lots = state.lots) {
   return Array.from(set).sort((a, b) => Number(a) - Number(b));
 }
 
+function formatActiveYearLabel(lots = null) {
+  if (state.activeDataYear && state.activeDataYear !== 'latest') {
+    return `Năm ${state.activeDataYear}`;
+  }
+  const src = Array.isArray(lots) ? lots : getActiveYearLots('latest');
+  const yrSet = new Set();
+  src.forEach(r => {
+    const y = sanitizeYearStr(r?._projectedYear || r?.nam_du_lieu);
+    if (y) yrSet.add(y);
+  });
+  const yrs = Array.from(yrSet).sort((a, b) => Number(b) - Number(a));
+  if (!yrs.length) return `Mới nhất (${DEFAULT_DATA_YEAR})`;
+  if (yrs.length === 1) return `Mới nhất (${yrs[0]})`;
+  return `Mới nhất (${yrs.join(' / ')})`;
+}
+
+function getExportYearTag(lots = null) {
+  if (state.activeDataYear && state.activeDataYear !== 'latest') {
+    return String(state.activeDataYear);
+  }
+  const src = Array.isArray(lots) ? lots : getActiveYearLots('latest');
+  const yrSet = new Set();
+  src.forEach(r => {
+    const y = sanitizeYearStr(r?._projectedYear || r?.nam_du_lieu);
+    if (y) yrSet.add(y);
+  });
+  const yrs = Array.from(yrSet).sort((a, b) => Number(b) - Number(a));
+  if (yrs.length === 1) return yrs[0];
+  if (yrs.length > 1) return `MoiNhat_${yrs[0]}`;
+  return getGlobalLatestDataYear();
+}
+
+function formatLotDataYearPillHtml(lot) {
+  if (!lot || state.activeDataYear !== 'latest') return '';
+  const allYrs = getAvailableDataYears(state.lots);
+  if (allYrs.length <= 1) return '';
+  const y = sanitizeYearStr(lot._projectedYear || lot.nam_du_lieu);
+  if (!y) return '';
+  const isNewest = (y === allYrs[allYrs.length - 1]);
+  return `<span class="lot-yr-badge ${isNewest ? 'is-newest' : ''}" title="Đang hiển thị số liệu năm ${y}">${y}</span>`;
+}
+
 function ensureActiveDataYear(preferYear = '') {
   const years = getAvailableDataYears(state.lots);
+  const unitMap = buildLatestYearByOrgUnit(state.lots);
+  state._latestYearByUnit = unitMap;
+
   if (!years.length) {
-    state.activeDataYear = sanitizeYearStr(preferYear) || state.activeDataYear || DEFAULT_DATA_YEAR;
+    state.activeDataYear = (preferYear === 'latest')
+      ? 'latest'
+      : (sanitizeYearStr(preferYear) || state.activeDataYear || 'latest');
     return [];
   }
-  let target = sanitizeYearStr(preferYear);
-  if (!target || !years.includes(target)) {
-    if (state.activeDataYear && years.includes(state.activeDataYear)) {
+
+  let target = '';
+  if (preferYear === 'latest') {
+    target = 'latest';
+  } else {
+    const cleanPrefer = sanitizeYearStr(preferYear);
+    if (cleanPrefer && years.includes(cleanPrefer)) {
+      target = cleanPrefer;
+    } else if (state.activeDataYear === 'latest') {
+      target = 'latest';
+    } else if (state.activeDataYear && years.includes(state.activeDataYear)) {
       target = state.activeDataYear;
     } else {
-      let saved = '';
-      try { saved = sanitizeYearStr(localStorage.getItem('vc_active_data_year')); } catch (_) {}
-      target = (saved && years.includes(saved)) ? saved : years[years.length - 1];
+      target = 'latest';
     }
   }
+
   state.activeDataYear = target;
   for (let i = 0; i < state.lots.length; i++) {
-    projectLotToYear(state.lots[i], target);
+    projectLotToYear(state.lots[i], target, unitMap);
   }
   return years;
 }
 
 function syncDataYearSelectorsUI() {
   const years = getAvailableDataYears(state.lots);
-  const activeY = state.activeDataYear || (years.length ? years[years.length - 1] : DEFAULT_DATA_YEAR);
+  const activeY = state.activeDataYear || 'latest';
+  const latestLots = getActiveYearLots('latest');
+  const latestYrSet = new Set();
+  latestLots.forEach(r => {
+    const y = sanitizeYearStr(r?._projectedYear || r?.nam_du_lieu);
+    if (y) latestYrSet.add(y);
+  });
+  const latestYrsDesc = Array.from(latestYrSet).sort((a, b) => Number(b) - Number(a));
+  const latestSpanText = latestYrsDesc.length ? latestYrsDesc.join('/') : (years[years.length - 1] || DEFAULT_DATA_YEAR);
 
   const yearCounts = {};
   years.forEach(y => { yearCounts[y] = 0; });
@@ -8832,17 +8990,17 @@ function syncDataYearSelectorsUI() {
     getLotYearsSorted(r).forEach(y => { yearCounts[y] = (yearCounts[y] || 0) + 1; });
   });
 
-  const optsHtml = years.length
-    ? years.slice().reverse().map(y =>
-        `<option value="${y}" ${y === activeY ? 'selected' : ''}>${y} (${fmtNum(yearCounts[y] || 0)} lô)</option>`
-      ).join('')
-    : `<option value="${activeY}">${activeY}</option>`;
+  const latestOpt = `<option value="latest" ${activeY === 'latest' ? 'selected' : ''}>★ Mới nhất (${latestSpanText} • ${fmtNum(latestLots.length)} lô)</option>`;
+  const yearOpts = years.slice().reverse().map(y =>
+    `<option value="${y}" ${y === activeY ? 'selected' : ''}>Riêng năm ${y} (${fmtNum(yearCounts[y] || 0)} lô)</option>`
+  ).join('');
+  const optsHtml = years.length ? (latestOpt + yearOpts) : `<option value="latest">★ Mới nhất</option>`;
 
   ['dashDataYearSelect', 'dataViewYearSelect'].forEach(selId => {
     const sel = document.getElementById(selId);
     if (sel) {
       sel.innerHTML = optsHtml;
-      sel.value = activeY;
+      sel.value = (activeY === 'latest' || years.includes(activeY)) ? activeY : 'latest';
     }
   });
 
@@ -8851,12 +9009,17 @@ function syncDataYearSelectorsUI() {
   if (homeStrip && homePills) {
     if (years.length > 0) {
       homeStrip.style.display = 'flex';
-      homePills.innerHTML = years.slice().reverse().map(y =>
+      const latestPill = `<button type="button" class="yr-switch-pill ${activeY === 'latest' ? 'active' : ''}" onclick="switchActiveDataYear('latest')" title="Tự ưu tiên năm dữ liệu gần nhất của từng Công ty / Nông trường">
+        <span>★ Mới nhất (${latestSpanText})</span>
+        <span class="yr-pill-cnt">(${fmtNum(latestLots.length)} lô)</span>
+      </button>`;
+      const specificPills = years.slice().reverse().map(y =>
         `<button type="button" class="yr-switch-pill ${y === activeY ? 'active' : ''}" onclick="switchActiveDataYear('${y}')">
           <span>Năm ${y}</span>
           <span class="yr-pill-cnt">(${fmtNum(yearCounts[y] || 0)} lô)</span>
         </button>`
       ).join('');
+      homePills.innerHTML = latestPill + specificPills;
     } else {
       homeStrip.style.display = 'none';
     }
@@ -8864,22 +9027,21 @@ function syncDataYearSelectorsUI() {
 }
 
 function switchActiveDataYear(yearStr, { silent = false } = {}) {
-  const y = sanitizeYearStr(yearStr);
+  const isLatest = (yearStr === 'latest');
+  const y = isLatest ? 'latest' : sanitizeYearStr(yearStr);
   if (!y) return;
   const years = getAvailableDataYears(state.lots);
-  if (years.length && !years.includes(y)) return;
-  state.activeDataYear = y;
-  try { localStorage.setItem('vc_active_data_year', y); } catch (_) {}
-  for (let i = 0; i < state.lots.length; i++) {
-    projectLotToYear(state.lots[i], y);
-  }
+  if (!isLatest && years.length && !years.includes(y)) return;
+
+  ensureActiveDataYear(y);
   state.pinnedTappingLotId = null;
   state.dashPage = 1;
   state.dataPage = 1;
   refreshAllUI();
   if (!silent) {
-    const cnt = getActiveYearLots(y).length;
-    showToast(`Đang xem dữ liệu vườn cây năm ${y} (${fmtNum(cnt)} lô)`, 'info');
+    const activeLots = getActiveYearLots(y);
+    const lbl = formatActiveYearLabel(activeLots);
+    showToast(`Đang xem dữ liệu vườn cây: ${lbl} (${fmtNum(activeLots.length)} lô)`, 'info');
   }
 }
 
@@ -8937,7 +9099,7 @@ function normalizeLotRow(raw, idx, fallbackYear = DEFAULT_DATA_YEAR) {
 
   const yrs = Object.keys(duLieuNam).sort((a, b) => Number(a) - Number(b));
   const latestY = yrs[yrs.length - 1];
-  const activeY = (state.activeDataYear && duLieuNam[state.activeDataYear]) ? state.activeDataYear : latestY;
+  const activeY = (state.activeDataYear && state.activeDataYear !== 'latest' && duLieuNam[state.activeDataYear]) ? state.activeDataYear : latestY;
 
   const row = {
     id: toStr(raw.id ?? nm.id) || `LOT_${Date.now()}_${idx}`,
@@ -8952,7 +9114,7 @@ function normalizeLotRow(raw, idx, fallbackYear = DEFAULT_DATA_YEAR) {
 }
 
 function mergeImportedLotsMultiYear(rawRows, { defaultYear, yearSource = 'column', mode = 'merge_company' } = {}) {
-  const fallbackY = sanitizeYearStr(defaultYear) || state.activeDataYear || DEFAULT_DATA_YEAR;
+  const fallbackY = sanitizeYearStr(defaultYear) || getGlobalLatestDataYear() || DEFAULT_DATA_YEAR;
 
   // Pre-scan first valid nam_du_lieu in sheet (so if user only typed year in first row, remaining blank rows inherit it cleanly)
   let firstColYear = '';
@@ -9176,7 +9338,8 @@ function mergeImportedLotsMultiYear(rawRows, { defaultYear, yearSource = 'column
   });
 
   const newestImportedYear = sortedTargetYears[sortedTargetYears.length - 1];
-  ensureActiveDataYear(newestImportedYear);
+  // Auto-switch to 'latest' so newly imported year (e.g. 2027) is immediately prioritized while other companies still show 2026
+  ensureActiveDataYear('latest');
 
   return {
     years: sortedTargetYears,
@@ -9665,7 +9828,7 @@ async function processExcelFile(file) {
     if (dataSheetName) {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[dataSheetName], { defval: '' });
       const mode = state.excelImportMode || 'merge_company';
-      const defaultYr = sanitizeYearStr(document.getElementById('modalExcelYear')?.value || document.getElementById('syncExcelYear')?.value || state.excelImportYear) || state.activeDataYear || DEFAULT_DATA_YEAR;
+      const defaultYr = sanitizeYearStr(document.getElementById('modalExcelYear')?.value || document.getElementById('syncExcelYear')?.value || state.excelImportYear) || getGlobalLatestDataYear() || DEFAULT_DATA_YEAR;
       const yearSrc = state.excelYearSource || 'column';
       const mergeRes = mergeImportedLotsMultiYear(rows, {
         defaultYear: defaultYr,
@@ -9678,7 +9841,7 @@ async function processExcelFile(file) {
       state.dashTapYear = '';
       state.dashTapYearSelected = [];
       if (mergeRes.newestYear) {
-        try { localStorage.setItem('vc_active_data_year', mergeRes.newestYear); } catch (_) {}
+        syncExcelYearChoice(mergeRes.newestYear);
       }
       const yrDesc = mergeRes.years.length ? `Năm ${mergeRes.years.join(', ')}` : `Năm ${defaultYr}`;
       const detailBits = [];
@@ -9871,7 +10034,7 @@ function sanitizeLotsForExcel(rows, exportYear = state.activeDataYear) {
   const noteYearsSet = new Set(getSortedYearlyTappingNoteColumns(rows));
   const stimYearsSet = new Set(getSortedYearlyTappingStimColumns(rows));
   const extraNoteYears = Array.from(noteYearsSet).filter(y => !sortedYears.includes(y)).sort((a, b) => Number(a) - Number(b));
-  const yrStr = sanitizeYearStr(exportYear);
+  const yrStr = (exportYear && exportYear !== 'latest') ? sanitizeYearStr(exportYear) : '';
   return rows.map(r => {
     const rowYr = yrStr || sanitizeYearStr(r._projectedYear || r.nam_du_lieu) || DEFAULT_DATA_YEAR;
     const snap = (r.du_lieu_nam && r.du_lieu_nam[rowYr]) ? r.du_lieu_nam[rowYr] : r;
@@ -9914,9 +10077,9 @@ function sanitizeLotsForExcel(rows, exportYear = state.activeDataYear) {
 
 function exportFilteredExcel() {
   const targets = getDashTargetLots();
-  const yr = state.activeDataYear || DEFAULT_DATA_YEAR;
+  const yrTag = getExportYearTag(targets);
   const ts = new Date().toISOString().slice(0,19).replace(/[-:T]/g,'');
-  exportRowsToExcel(sanitizeLotsForExcel(targets, yr), 'DATA_VUON_CAY', `DATA_VUON_CAY_${yr}_Loc_${ts}.xlsx`);
+  exportRowsToExcel(sanitizeLotsForExcel(targets, state.activeDataYear), 'DATA_VUON_CAY', `DATA_VUON_CAY_${yrTag}_Loc_${ts}.xlsx`);
 }
 
 function exportSummaryExcel() {
@@ -9977,10 +10140,10 @@ function exportSummaryExcel() {
 }
 
 function exportAllLotsExcel() {
-  const yr = state.activeDataYear || DEFAULT_DATA_YEAR;
-  const activeLots = getActiveYearLots(yr);
+  const activeLots = getActiveYearLots(state.activeDataYear);
+  const yrTag = getExportYearTag(activeLots);
   const ts = new Date().toISOString().slice(0,10);
-  exportRowsToExcel(sanitizeLotsForExcel(activeLots, yr), 'DATA_VUON_CAY', `DATA_VUON_CAY_${yr}_${ts}.xlsx`);
+  exportRowsToExcel(sanitizeLotsForExcel(activeLots, state.activeDataYear), 'DATA_VUON_CAY', `DATA_VUON_CAY_${yrTag}_${ts}.xlsx`);
 }
 
 function exportAllYearsExcel() {
@@ -9999,15 +10162,16 @@ function exportAllYearsExcel() {
 }
 
 function exportFullWorkbook() {
-  const yr = state.activeDataYear || DEFAULT_DATA_YEAR;
-  const activeLots = getActiveYearLots(yr);
+  const activeLots = getActiveYearLots(state.activeDataYear);
+  const yrTag = getExportYearTag(activeLots);
+  const yrLabel = formatActiveYearLabel(activeLots);
   if (!activeLots.length && !state.notes.length && !state.yields.length && !state.contracts.length) {
     showToast('Chưa có dữ liệu để xuất.', 'error');
     return;
   }
   const wb = XLSX.utils.book_new();
   const yrCols = getSortedYearlyTappingColumns(activeLots);
-  if (activeLots.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sanitizeLotsForExcel(activeLots, yr)), 'DATA_VUON_CAY');
+  if (activeLots.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sanitizeLotsForExcel(activeLots, state.activeDataYear)), 'DATA_VUON_CAY');
   if (state.notes.length) {
     const notesClean = state.notes.map(n => ({
       ...n,
@@ -10030,9 +10194,9 @@ function exportFullWorkbook() {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ctRows), 'HOP_DONG');
   }
   const ts = new Date().toISOString().slice(0,10);
-  XLSX.writeFile(wb, `DATA_VUON_CAY_${yr}_FULL_${ts}.xlsx`);
+  XLSX.writeFile(wb, `DATA_VUON_CAY_${yrTag}_FULL_${ts}.xlsx`);
   const yrMsg = yrCols.length ? ` • gồm Bảng cạo ${yrCols.join(', ')}` : '';
-  showToast(`Đã xuất Excel năm ${yr} (${fmtNum(activeLots.length)} lô${yrMsg})!`, 'success');
+  showToast(`Đã xuất Excel ${yrLabel} (${fmtNum(activeLots.length)} lô${yrMsg})!`, 'success');
 }
 
 function exportJsonBackup() {
@@ -10282,7 +10446,7 @@ function closeModal(id) {
     }
   }
 }
-function openImportModal() { syncExcelYearChoice(state.excelImportYear || state.activeDataYear || DEFAULT_DATA_YEAR); syncExcelYearSourceChoice(state.excelYearSource || 'column'); openModal('modalImport'); }
+function openImportModal() { syncExcelYearChoice(state.excelImportYear || getGlobalLatestDataYear() || DEFAULT_DATA_YEAR); syncExcelYearSourceChoice(state.excelYearSource || 'column'); openModal('modalImport'); }
 
 function populateDatalists() {
   document.getElementById('listBangChinh').innerHTML = state.bangChinh.map(v => `<option value="${escHtml(v)}">`).join('');
@@ -10628,7 +10792,7 @@ function refreshAllUI() {
   syncDataYearSelectorsUI();
   populateDatalists();
   const activeLots = getActiveYearLots();
-  const activeY = state.activeDataYear || DEFAULT_DATA_YEAR;
+  const activeYrLbl = formatActiveYearLabel(activeLots);
 
   // Sidebar counts
   document.getElementById('navCountData').textContent = activeLots.length.toLocaleString('vi-VN');
@@ -10643,8 +10807,8 @@ function refreshAllUI() {
   if (activeLots.length > 0) {
     badge.className = 'badge-status';
     badge.textContent = lockedCo
-      ? `Năm ${activeY} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${lockedCo}`
-      : `Năm ${activeY} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${new Set(activeLots.map(r=>r.cong_ty).filter(Boolean)).size} công ty`;
+      ? `${activeYrLbl} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${lockedCo}`
+      : `${activeYrLbl} • ${activeLots.length.toLocaleString('vi-VN')} lô • ${new Set(activeLots.map(r=>r.cong_ty).filter(Boolean)).size} công ty`;
   } else {
     badge.className = 'badge-status empty';
     badge.textContent = 'Chưa nạp dữ liệu Excel';
@@ -10657,7 +10821,7 @@ function refreshAllUI() {
   const coCount = new Set(activeLots.map(r => r.cong_ty).filter(Boolean)).size;
 
   document.getElementById('homeKpiLots').textContent = fmtNum(activeLots.length);
-  document.getElementById('homeKpiCos').textContent = lockedCo ? `Năm ${activeY} • ${lockedCo}` : `Năm ${activeY} • ${coCount} công ty`;
+  document.getElementById('homeKpiCos').textContent = lockedCo ? `${activeYrLbl} • ${lockedCo}` : `${activeYrLbl} • ${coCount} công ty`;
   document.getElementById('homeKpiArea').textContent = fmtNum(totalArea, 2);
   document.getElementById('homeKpiYield').textContent = `NS bình quân: ${fmtNum(avgYield, 0)} kg/ha`;
   document.getElementById('homeKpiNotes').textContent = fmtNum(state.notes.length);
@@ -13519,7 +13683,7 @@ async function applyYearlyTappingToTargets(targets, yearMap, { onlyEmpty = false
     });
     if (cachThietKe) {
       lot.cach_thiet_ke = cachThietKe;
-      const ay = state.activeDataYear || lot.nam_du_lieu || DEFAULT_DATA_YEAR;
+      const ay = (state.activeDataYear && state.activeDataYear !== 'latest') ? state.activeDataYear : (lot._projectedYear || lot.nam_du_lieu || DEFAULT_DATA_YEAR);
       if (lot.du_lieu_nam && lot.du_lieu_nam[ay]) lot.du_lieu_nam[ay].cach_thiet_ke = cachThietKe;
       touched = true;
     }
@@ -15633,7 +15797,7 @@ function renderDashTable() {
         const origIdx = state.lots.indexOf(r);
         const yrCell = formatLotYearlyTagsHtml(r);
         return `<tr>
-          <td title="${escHtml(r.ten_lo)}"><b>${escHtml(r.ten_lo)}</b></td>
+          <td title="${escHtml(r.ten_lo)} (Dữ liệu năm ${escHtml(r._projectedYear || r.nam_du_lieu || DEFAULT_DATA_YEAR)})"><b>${escHtml(r.ten_lo)}</b>${formatLotDataYearPillHtml(r)}</td>
           <td class="col-cong-ty"><b>${escHtml(r.cong_ty)}</b></td>
           <td>${escHtml(r.nong_truong)}</td>
           <td>${escHtml(r.to_khu_vuc)}</td>
@@ -15678,7 +15842,7 @@ function renderLotCardsHtml(rows, allowDelete = false) {
     return `<div class="m-card">
       <div class="m-card-top">
         <div>
-          <div class="m-card-title">Lô ${escHtml(r.ten_lo)} ${r.giong ? `<span class="tag tag-green" style="margin-left:4px;">${escHtml(r.giong)}</span>` : ''}</div>
+          <div class="m-card-title">Lô ${escHtml(r.ten_lo)}${formatLotDataYearPillHtml(r)} ${r.giong ? `<span class="tag tag-green" style="margin-left:4px;">${escHtml(r.giong)}</span>` : ''}</div>
           <div class="m-card-sub">${escHtml(subParts)}</div>
         </div>
         ${r.nhom_tuoi_cao ? `<span class="tag tag-purple">${escHtml(r.nhom_tuoi_cao)}</span>` : ''}
@@ -15862,20 +16026,28 @@ async function saveLotForm() {
     custom_history: document.getElementById('lotModalYearRows')?.dataset.materializedHistory === '1'
   };
   const idx = Number(document.getElementById('lotEditIndex').value);
-  const activeY = state.activeDataYear || DEFAULT_DATA_YEAR;
+  const isSpecificYr = !!(state.activeDataYear && state.activeDataYear !== 'latest');
   let norm;
   if (idx >= 0 && state.lots[idx]) {
     const prevLot = state.lots[idx];
+    const targetY = isSpecificYr
+      ? state.activeDataYear
+      : (sanitizeYearStr(prevLot._projectedYear) || sanitizeYearStr(prevLot.nam_du_lieu) || getGlobalLatestDataYear());
     const nextYearsMap = { ...(prevLot.du_lieu_nam || {}) };
-    nextYearsMap[activeY] = buildLotYearSnapshot(raw, activeY);
+    nextYearsMap[targetY] = buildLotYearSnapshot(raw, targetY);
     raw.du_lieu_nam = nextYearsMap;
-    raw.nam_du_lieu = activeY;
-    norm = normalizeLotRow(raw, idx, activeY);
+    raw.nam_du_lieu = targetY;
+    norm = normalizeLotRow(raw, idx, targetY);
     state.lots[idx] = norm;
   } else {
-    raw.nam_du_lieu = activeY;
-    raw.du_lieu_nam = { [activeY]: buildLotYearSnapshot(raw, activeY) };
-    norm = normalizeLotRow(raw, state.lots.length, activeY);
+    const unitKey = getLotOrgUnitKey({ cong_ty: ct, nong_truong: raw.nong_truong });
+    const unitLatest = getLatestYearByOrgUnitCached().get(unitKey);
+    const targetY = isSpecificYr
+      ? state.activeDataYear
+      : (sanitizeYearStr(unitLatest) || getGlobalLatestDataYear());
+    raw.nam_du_lieu = targetY;
+    raw.du_lieu_nam = { [targetY]: buildLotYearSnapshot(raw, targetY) };
+    norm = normalizeLotRow(raw, state.lots.length, targetY);
     state.lots.unshift(norm);
   }
 
@@ -15926,7 +16098,9 @@ async function deleteLot(idx) {
   const r = state.lots[idx];
   if (!r) return;
   const yrs = getLotYearsSorted(r);
-  const activeY = state.activeDataYear || DEFAULT_DATA_YEAR;
+  const activeY = (state.activeDataYear && state.activeDataYear !== 'latest')
+    ? state.activeDataYear
+    : (sanitizeYearStr(r._projectedYear) || sanitizeYearStr(r.nam_du_lieu) || DEFAULT_DATA_YEAR);
   if (yrs.length > 1 && r.du_lieu_nam && r.du_lieu_nam[activeY]) {
     if (!confirm(`Xóa lô ${r.ten_lo} khỏi dữ liệu năm ${activeY}?\n(Các năm lịch sử khác: ${yrs.filter(y => y !== activeY).join(', ')} vẫn được giữ nguyên.)`)) return;
     delete r.du_lieu_nam[activeY];
@@ -16306,10 +16480,11 @@ function recomputeLocateMatchingLots(keepActiveIfPossible = false) {
   const activeYrLots = getActiveYearLots();
   const totalWithCoords = activeYrLots.filter(hasLotCoords).length;
   if (infoEl) {
+    const locYrLbl = formatActiveYearLabel(activeFilterCnt > 0 ? matched.map(x => x.lot) : activeYrLots);
     if (activeFilterCnt > 0) {
-      infoEl.innerHTML = `Năm <b>${escHtml(state.activeDataYear || DEFAULT_DATA_YEAR)}</b> • Đang lọc <b>${fmtNum(matched.length)} / ${fmtNum(activeYrLots.length)} lô</b> (<b>${fmtNum(matchedWithCoords)} lô</b> có tọa độ).`;
+      infoEl.innerHTML = `<b>${escHtml(locYrLbl)}</b> • Đang lọc <b>${fmtNum(matched.length)} / ${fmtNum(activeYrLots.length)} lô</b> (<b>${fmtNum(matchedWithCoords)} lô</b> có tọa độ).`;
     } else if (totalWithCoords) {
-      infoEl.innerHTML = `Năm <b>${escHtml(state.activeDataYear || DEFAULT_DATA_YEAR)}</b> • Sẵn sàng định vị <b>${fmtNum(totalWithCoords)} / ${fmtNum(activeYrLots.length)} lô</b> có tọa độ (<code>toa_do_x</code>, <code>toa_do_y</code>) — hoặc chọn bộ lọc bên dưới để xem danh sách lô.`;
+      infoEl.innerHTML = `<b>${escHtml(locYrLbl)}</b> • Sẵn sàng định vị <b>${fmtNum(totalWithCoords)} / ${fmtNum(activeYrLots.length)} lô</b> có tọa độ (<code>toa_do_x</code>, <code>toa_do_y</code>) — hoặc chọn bộ lọc bên dưới để xem danh sách lô.`;
     } else {
       infoEl.innerHTML = `<span style="color:var(--orange); font-weight:600;">Chưa có lô nào nhập tọa độ (toa_do_x, toa_do_y)</span> — hãy chọn bộ lọc bên dưới để xem danh sách lô &amp; sơ đồ.`;
     }
@@ -19422,9 +19597,19 @@ function openSurveyPdfModal() {
   const prevBtn = document.getElementById('btnTogglePdfPreview');
   if (prevBtn) prevBtn.textContent = '👁 Xem trước các trang phiếu';
 
-  // Default year in title = currently selected data year (2026, 2027, 2028...)
+  // Default year in title = newest data year of current filtered/active lots (e.g. 2027 if present, else 2026)
   const yrInp = document.getElementById('pdfTitleYear');
-  if (yrInp) yrInp.value = String(state.activeDataYear || new Date().getFullYear());
+  if (yrInp) {
+    const filteredForYr = getDashTargetLots();
+    const yrCandidates = (filteredForYr.length ? filteredForYr : activeLots)
+      .map(r => sanitizeYearStr(r?._projectedYear || r?.nam_du_lieu))
+      .filter(Boolean)
+      .sort((a, b) => Number(b) - Number(a));
+    const defaultPdfYr = (state.activeDataYear && state.activeDataYear !== 'latest')
+      ? state.activeDataYear
+      : (yrCandidates[0] || getGlobalLatestDataYear() || String(new Date().getFullYear()));
+    yrInp.value = String(defaultPdfYr);
+  }
 
   // Restore saved surveyor name & location place if any
   const survInp = document.getElementById('pdfSurveyor');
@@ -23286,7 +23471,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   if (savedTheme === 'dark') applyTheme(true, false);
   else applyTheme(false, false);
   initAccessibilityPrefsOnBoot();
-  syncExcelYearChoice(state.activeDataYear || DEFAULT_DATA_YEAR);
+  syncExcelYearChoice(DEFAULT_DATA_YEAR);
   syncExcelYearSourceChoice('column');
 
   syncListModeButtons();
@@ -23296,6 +23481,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     await loadStateFromDB();
     await initSupabaseCloudOnBoot();
     refreshAllUI();
+    syncExcelYearChoice(getGlobalLatestDataYear() || DEFAULT_DATA_YEAR);
     applyPermissionsToUI();
     updateMobileFab(state.activeView);
   } catch (e) {
