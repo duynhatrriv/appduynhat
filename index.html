@@ -7387,6 +7387,94 @@
     }
   }
 
+
+  /* =====================================================================
+     v71: UNIVERSAL VOICE RECORDING BAR FOR AI CHAT (Opera Mini / iOS / Android)
+     ===================================================================== */
+  .ai-rec-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #fef2f2;
+    border-top: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 12.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ai-rec-bar.open {
+    display: flex;
+  }
+  .ai-rec-bar.is-processing {
+    background: #eff6ff;
+    border-top-color: #bfdbfe;
+    color: #1e40af;
+  }
+  .ai-rec-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .ai-rec-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #dc2626;
+    flex-shrink: 0;
+    animation: aiRecPulse 1s ease-in-out infinite;
+  }
+  .ai-rec-bar.is-processing .ai-rec-dot {
+    background: #2563eb;
+  }
+  @keyframes aiRecPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.45; }
+  }
+  .ai-rec-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ai-rec-cancel-btn {
+    border: 1px solid #fca5a5;
+    background: #ffffff;
+    color: #b91c1c;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ai-rec-stop-btn {
+    border: none;
+    background: #dc2626;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.dark-mode .ai-rec-bar {
+    background: rgba(244, 63, 94, 0.14);
+    border-top-color: rgba(244, 63, 94, 0.42);
+    color: #fecdd3;
+  }
+  body.dark-mode .ai-rec-bar.is-processing {
+    background: rgba(56, 189, 248, 0.14);
+    border-top-color: rgba(56, 189, 248, 0.42);
+    color: #bae6fd;
+  }
+  body.dark-mode .ai-rec-cancel-btn {
+    background: #101915;
+    border-color: rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -9578,8 +9666,20 @@
 
     <div id="aiMessagesBox" class="ai-messages"></div>
 
+    <div id="aiRecBar" class="ai-rec-bar">
+      <span class="ai-rec-left">
+        <span class="ai-rec-dot"></span>
+        <span id="aiRecStatusText">Đang ghi âm 0:00 — Hãy nói câu hỏi...</span>
+      </span>
+      <span id="aiRecActions" class="ai-rec-actions">
+        <button type="button" class="ai-rec-cancel-btn" onclick="cancelAiAudioRecording()">Hủy</button>
+        <button type="button" class="ai-rec-stop-btn" onclick="stopAiAudioRecording(false)">Dừng &amp; Hỏi</button>
+      </span>
+    </div>
+
     <div class="ai-composer">
-      <button id="aiMicBtn" type="button" class="ai-mic-btn" onclick="toggleAiVoiceInput()" title="Nói câu hỏi bằng giọng nói tiếng Việt" aria-label="Nói câu hỏi">
+      <input id="aiAudioFileInput" type="file" accept="audio/*" capture="microphone" style="display:none" onchange="onAiAudioFilePicked(event)">
+      <button id="aiMicBtn" type="button" class="ai-mic-btn" onclick="toggleAiVoiceInput()" title="Bấm để ghi âm câu hỏi (chạy tốt trên Opera Mini, Chrome, Safari)" aria-label="Ghi âm câu hỏi">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
       </button>
       <textarea id="aiQuestionInput" class="ai-input" rows="1" placeholder="Hỏi nhanh: VD 'Lô R 4.2 có bảng cạo chưa?', 'NT 3 có bao nhiêu ha PB 260?'..." onkeydown="onAiInputKeydown(event)" oninput="autoResizeAiInput(this)"></textarea>
@@ -11734,6 +11834,9 @@ function closeModal(id) {
   closeTapCombo();
   if (typeof closeAllNoteDropdowns === 'function') closeAllNoteDropdowns();
   document.getElementById(id).classList.remove('open');
+  if (id === 'modalAiChat' && typeof cancelAiAudioRecording === 'function') {
+    cancelAiAudioRecording(true);
+  }
   if (id === 'modalPreview') {
     _expandedChartId = null;
     if (expandedChartInst) {
@@ -25013,9 +25116,17 @@ function initAccessibilityPrefsOnBoot() {
 const aiChatState = {
   mode: 'strict', // 'strict' = chỉ dữ liệu app (chưa có nói chưa có) | 'general' = kèm chuyên môn
   sending: false,
+  transcribing: false,
   messages: [],   // { role: 'user'|'model', text, meta?, isError? }
   recognition: null,
-  listening: false
+  listening: false,
+  mediaRecorder: null,
+  mediaStream: null,
+  audioChunks: [],
+  audioMime: 'audio/webm',
+  recTimerId: null,
+  recStartedAt: 0,
+  recCancelled: false
 };
 
 function normAiSearch(str) {
@@ -25031,8 +25142,7 @@ function normAiSearch(str) {
 function openAiChatModal() {
   updateAiModalHeaderInfo();
   const micBtn = document.getElementById('aiMicBtn');
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (micBtn) micBtn.style.display = SpeechRec ? 'inline-flex' : 'none';
+  if (micBtn) micBtn.style.display = 'inline-flex';
   if (!aiChatState.messages.length) {
     renderAiWelcomeMessage();
   } else {
@@ -25168,46 +25278,290 @@ function askAiQuickQuestion(text) {
   sendAiChatMessage();
 }
 
-function toggleAiVoiceInput() {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) {
-    showToast('Trình duyệt hiện tại không hỗ trợ nhập giọng nói.', 'error');
+function pickSupportedAudioMimeType() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+    'audio/ogg',
+    'audio/aac'
+  ];
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+    } catch (_) {}
+  }
+  return '';
+}
+
+function updateAiRecBarUI(mode = 'hidden', text = '') {
+  const bar = document.getElementById('aiRecBar');
+  const txt = document.getElementById('aiRecStatusText');
+  const acts = document.getElementById('aiRecActions');
+  const micBtn = document.getElementById('aiMicBtn');
+  if (!bar) return;
+  if (mode === 'recording') {
+    bar.classList.add('open');
+    bar.classList.remove('is-processing');
+    if (acts) acts.style.display = 'inline-flex';
+    if (txt) txt.textContent = text || 'Đang ghi âm 0:00 — Hãy nói câu hỏi...';
+    micBtn?.classList.add('is-listening');
+  } else if (mode === 'processing') {
+    bar.classList.add('open', 'is-processing');
+    if (acts) acts.style.display = 'none';
+    if (txt) txt.textContent = text || 'Đang gửi đoạn ghi âm cho Gemini chuyển thành chữ...';
+    micBtn?.classList.remove('is-listening');
+  } else {
+    bar.classList.remove('open', 'is-processing');
+    micBtn?.classList.remove('is-listening');
+  }
+}
+
+function cleanupAiMediaStream() {
+  if (aiChatState.recTimerId) {
+    clearInterval(aiChatState.recTimerId);
+    aiChatState.recTimerId = null;
+  }
+  if (aiChatState.mediaStream) {
+    try {
+      aiChatState.mediaStream.getTracks().forEach(t => t.stop());
+    } catch (_) {}
+    aiChatState.mediaStream = null;
+  }
+  aiChatState.mediaRecorder = null;
+  aiChatState.listening = false;
+}
+
+function cancelAiAudioRecording(silent = false) {
+  aiChatState.recCancelled = true;
+  if (aiChatState.mediaRecorder && aiChatState.mediaRecorder.state !== 'inactive') {
+    try { aiChatState.mediaRecorder.stop(); } catch (_) {}
+  }
+  cleanupAiMediaStream();
+  updateAiRecBarUI('hidden');
+  if (!silent) showToast('Đã hủy ghi âm.', 'info');
+}
+
+function stopAiAudioRecording(cancel = false) {
+  if (cancel) {
+    cancelAiAudioRecording(false);
     return;
   }
-  const btn = document.getElementById('aiMicBtn');
-  if (aiChatState.listening && aiChatState.recognition) {
-    aiChatState.recognition.stop();
-    return;
+  aiChatState.recCancelled = false;
+  if (aiChatState.mediaRecorder && aiChatState.mediaRecorder.state !== 'inactive') {
+    try { aiChatState.mediaRecorder.stop(); } catch (_) {
+      cleanupAiMediaStream();
+      updateAiRecBarUI('hidden');
+    }
+  } else {
+    cleanupAiMediaStream();
+    updateAiRecBarUI('hidden');
   }
+}
+
+function blobToBase64Audio(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Không đọc được tệp âm thanh vừa ghi.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+function buildAiVoiceHintKeywords() {
   try {
-    const rec = new SpeechRec();
-    rec.lang = 'vi-VN';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    aiChatState.recognition = rec;
+    const activeLots = getActiveYearLots();
+    const cos = Array.from(new Set(activeLots.map(r => toStr(r.cong_ty)).filter(Boolean))).slice(0, 12);
+    const nts = Array.from(new Set(activeLots.map(r => toStr(r.nong_truong)).filter(Boolean))).slice(0, 12);
+    const giongs = Array.from(new Set(activeLots.map(r => toStr(r.giong)).filter(Boolean))).slice(0, 10);
+    return [...cos, ...nts, ...giongs].join(', ').slice(0, 550);
+  } catch (_) {
+    return '';
+  }
+}
+
+async function processRecordedAiAudioBlob(blob, mimeOverride = '') {
+  if (!blob || blob.size < 250) {
+    updateAiRecBarUI('hidden');
+    showToast('Đoạn ghi âm quá ngắn. Hãy bấm mic, nói rõ câu hỏi rồi bấm Dừng & Hỏi.', 'error');
+    return;
+  }
+  if (blob.size > 4_200_000) {
+    updateAiRecBarUI('hidden');
+    showToast('Đoạn ghi âm quá dài (> 4 MB). Vui lòng nói ngắn gọn dưới 30 giây.', 'error');
+    return;
+  }
+  if (navigator.onLine === false) {
+    updateAiRecBarUI('hidden');
+    showToast('Đang mất mạng 4G — cần có mạng để Gemini nghe đoạn ghi âm (hoặc dùng micro trên bàn phím).', 'error');
+    return;
+  }
+
+  aiChatState.transcribing = true;
+  const sendBtn = document.getElementById('aiSendBtn');
+  if (sendBtn) sendBtn.disabled = true;
+  updateAiRecBarUI('processing', '🎙 Gemini đang nghe & chuyển giọng nói thành chữ...');
+
+  try {
+    const dataUrl = await blobToBase64Audio(blob);
+    const cleanB64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+    const rawMime = mimeOverride || blob.type || aiChatState.audioMime || 'audio/webm';
+    const res = await invokeGeminiChatFn({
+      action: 'transcribe',
+      audioBase64: cleanB64,
+      audioMimeType: rawMime,
+      hint: buildAiVoiceHintKeywords()
+    });
+
+    const transcript = toStr(res?.transcript);
+    if (!transcript) {
+      showToast('Không nghe rõ lời nói trong đoạn ghi âm. Bạn thử nói gần micro hơn nhé.', 'error');
+      return;
+    }
+
+    const inp = document.getElementById('aiQuestionInput');
+    if (inp) {
+      inp.value = transcript;
+      autoResizeAiInput(inp);
+    }
+    aiChatState.transcribing = false;
+    updateAiRecBarUI('hidden');
+    if (sendBtn) sendBtn.disabled = false;
+    await sendAiChatMessage();
+  } catch (err) {
+    console.error('Voice transcribe error:', err);
+    const msg = err?.message || String(err);
+    if (/vui lòng nhập câu hỏi/i.test(msg)) {
+      aiChatState.messages.push({
+        role: 'model',
+        isError: true,
+        text: 'Hàm `gemini-chat` trên Supabase đang là bản cũ (chưa hỗ trợ nhận ghi âm). Bạn hãy dán tệp `gemini-chat-edge-function.ts` bản mới vào **Supabase → Edge Functions → gemini-chat → Code** rồi bấm **Deploy updates** là dùng được ngay.',
+        meta: 'Cần cập nhật Edge Function gemini-chat'
+      });
+      renderAiMessages();
+    } else {
+      showToast('Lỗi chuyển giọng nói: ' + msg, 'error');
+    }
+  } finally {
+    aiChatState.transcribing = false;
+    updateAiRecBarUI('hidden');
+    if (sendBtn && !aiChatState.sending) sendBtn.disabled = false;
+  }
+}
+
+async function onAiAudioFilePicked(ev) {
+  const file = ev?.target?.files?.[0];
+  if (ev?.target) ev.target.value = '';
+  if (!file) return;
+  await processRecordedAiAudioBlob(file, file.type || 'audio/mp4');
+}
+
+async function toggleAiVoiceInput() {
+  if (aiChatState.sending || aiChatState.transcribing) return;
+
+  // If currently recording -> stop and send audio to Gemini!
+  if (aiChatState.listening && aiChatState.mediaRecorder) {
+    stopAiAudioRecording(false);
+    return;
+  }
+
+  if (navigator.onLine === false) {
+    showToast('Đang mất mạng 4G — cần có mạng để Gemini nghe ghi âm. Khi mất sóng hãy gõ chữ hoặc dùng mic trên bàn phím.', 'error');
+    return;
+  }
+
+  const hasLiveRec = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+  if (!hasLiveRec) {
+    // Fallback for ultra-restricted browsers (e.g. Opera Mini Extreme mode): open system voice recorder picker
+    const fileInp = document.getElementById('aiAudioFileInput');
+    if (fileInp) {
+      showToast('Trình duyệt không hỗ trợ ghi âm trực tiếp — đang mở trình thu âm của điện thoại...', 'info');
+      fileInp.click();
+    } else {
+      showToast('Trình duyệt này chặn micro. Hãy chạm vào ô nhập chữ rồi bấm biểu tượng micro trên bàn phím điện thoại.', 'error');
+    }
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true }
+    });
+    const mimeType = pickSupportedAudioMimeType();
+    const recOpts = mimeType ? { mimeType, audioBitsPerSecond: 32000 } : {};
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, recOpts);
+    } catch (_) {
+      recorder = new MediaRecorder(stream);
+    }
+
+    aiChatState.mediaStream = stream;
+    aiChatState.mediaRecorder = recorder;
+    aiChatState.audioChunks = [];
+    aiChatState.audioMime = recorder.mimeType || mimeType || 'audio/webm';
+    aiChatState.recCancelled = false;
     aiChatState.listening = true;
-    btn?.classList.add('is-listening');
-    showToast('Đang nghe... hãy nói câu hỏi của bạn.', 'info');
-    rec.onresult = ev => {
-      const spoken = ev.results?.[0]?.[0]?.transcript || '';
-      const inp = document.getElementById('aiQuestionInput');
-      if (inp && spoken) {
-        inp.value = spoken;
-        autoResizeAiInput(inp);
-        inp.focus();
+    aiChatState.recStartedAt = Date.now();
+
+    recorder.ondataavailable = ev => {
+      if (ev.data && ev.data.size > 0) {
+        aiChatState.audioChunks.push(ev.data);
       }
     };
-    rec.onerror = () => {
-      showToast('Không thu được giọng nói. Vui lòng thử lại hoặc gõ chữ.', 'error');
+
+    recorder.onstop = async () => {
+      const wasCancelled = aiChatState.recCancelled;
+      const chunks = aiChatState.audioChunks.slice();
+      const mime = aiChatState.audioMime || 'audio/webm';
+      aiChatState.audioChunks = [];
+      cleanupAiMediaStream();
+      if (wasCancelled) {
+        updateAiRecBarUI('hidden');
+        return;
+      }
+      const blob = new Blob(chunks, { type: mime });
+      await processRecordedAiAudioBlob(blob, mime);
     };
-    rec.onend = () => {
-      aiChatState.listening = false;
-      btn?.classList.remove('is-listening');
+
+    recorder.onerror = () => {
+      cleanupAiMediaStream();
+      updateAiRecBarUI('hidden');
+      showToast('Ghi âm bị gián đoạn. Vui lòng thử bấm lại nút micro.', 'error');
     };
-    rec.start();
-  } catch (e) {
-    aiChatState.listening = false;
-    btn?.classList.remove('is-listening');
+
+    recorder.start(250);
+    updateAiRecBarUI('recording', 'Đang ghi âm 0:00 — Nói xong bấm "Dừng & Hỏi"');
+
+    aiChatState.recTimerId = setInterval(() => {
+      const secs = Math.floor((Date.now() - aiChatState.recStartedAt) / 1000);
+      const mm = Math.floor(secs / 60);
+      const ss = String(secs % 60).padStart(2, '0');
+      updateAiRecBarUI('recording', `Đang ghi âm ${mm}:${ss} — Nói xong bấm "Dừng & Hỏi"`);
+      if (secs >= 30) {
+        stopAiAudioRecording(false);
+      }
+    }, 400);
+  } catch (err) {
+    cleanupAiMediaStream();
+    updateAiRecBarUI('hidden');
+    const name = err?.name || '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      showToast('Bạn chưa cấp quyền Micro cho trang web. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ để cho phép Micro (hoặc dùng micro trên bàn phím).', 'error');
+    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      showToast('Không tìm thấy thiết bị Micro trên máy này.', 'error');
+    } else {
+      // Fallback to native audio capture picker if getUserMedia blocked by browser engine (e.g. Opera Mini Extreme mode)
+      const fileInp = document.getElementById('aiAudioFileInput');
+      if (fileInp) {
+        showToast('Trình duyệt chặn ghi âm trực tiếp — đang mở trình thu âm của điện thoại...', 'info');
+        fileInp.click();
+      } else {
+        showToast('Không mở được Micro: ' + (err?.message || name || 'Lỗi không xác định'), 'error');
+      }
+    }
   }
 }
 
