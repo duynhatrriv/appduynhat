@@ -7026,6 +7026,367 @@
     background: rgba(16, 185, 129, 0.18);
   }
 
+
+  /* =====================================================================
+     v70: FIELD AI ASSISTANT (GEMINI CHAT + OFFLINE FAST LOOKUP)
+     ===================================================================== */
+  body.auth-locked #aiFabBtn {
+    display: none !important;
+  }
+  .ai-fab-btn {
+    position: fixed;
+    right: 18px;
+    bottom: 74px;
+    z-index: 118;
+    height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(135deg, #065f46 0%, #0f766e 55%, #0284c7 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(6, 78, 59, 0.34);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, bottom 0.18s ease;
+  }
+  .ai-fab-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 28px rgba(6, 78, 59, 0.42);
+  }
+  .ai-fab-btn:active {
+    transform: scale(0.95);
+  }
+  .ai-fab-btn .ai-spark {
+    font-size: 15px;
+    line-height: 1;
+  }
+  @media (max-width: 900px) {
+    .ai-fab-btn {
+      right: 14px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      height: 46px;
+      padding: 0 15px;
+      font-size: 13.5px;
+    }
+    .ai-fab-btn.above-mob-fab {
+      bottom: calc(130px + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* AI Chat Modal Layout */
+  #modalAiChat .modal {
+    max-width: 680px;
+    height: min(82vh, 720px);
+    max-height: 92dvh;
+    overflow: hidden;
+  }
+  .ai-modal-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+  .ai-modal-head h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+  }
+  .ai-head-sub {
+    font-size: 11px;
+    color: #d1fae5;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+  .ai-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ai-head-btn {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ai-head-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  /* Mode Bar & Quick Suggestion Chips */
+  .ai-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 8px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .ai-mode-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .ai-mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .ai-mode-btn.active {
+    background: var(--green-light);
+    color: var(--green);
+  }
+  .ai-net-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--green-light);
+    color: var(--green);
+  }
+  .ai-net-pill.is-offline {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .ai-quick-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+  .ai-quick-chips::-webkit-scrollbar { display: none; }
+  .ai-chip-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .ai-chip-btn:hover {
+    border-color: var(--green);
+    color: var(--green);
+    background: var(--green-light);
+  }
+
+  /* Chat Messages Stream */
+  .ai-messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--bg);
+    -webkit-overflow-scrolling: touch;
+  }
+  .ai-msg {
+    max-width: 90%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    word-break: break-word;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  }
+  .ai-msg.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #0e7c54 0%, #0f766e 100%);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+  .ai-msg.bot {
+    align-self: flex-start;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .ai-msg.bot.is-error {
+    background: #fff5f5;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .ai-msg-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ai-msg ul, .ai-msg ol {
+    margin: 5px 0 5px 18px;
+    padding: 0;
+  }
+  .ai-msg li {
+    margin-bottom: 3px;
+  }
+  .ai-msg p {
+    margin-bottom: 5px;
+  }
+  .ai-msg p:last-child {
+    margin-bottom: 0;
+  }
+  .ai-msg code {
+    background: rgba(14, 124, 84, 0.10);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .ai-typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Input Composer */
+  .ai-composer {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--card);
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .ai-input {
+    flex: 1;
+    min-height: 40px;
+    max-height: 110px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.38;
+    resize: none;
+    outline: none;
+  }
+  .ai-input:focus {
+    border-color: var(--green);
+    background: var(--card);
+  }
+  .ai-mic-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+  .ai-mic-btn.is-listening {
+    background: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(201, 51, 43, 0.22);
+  }
+  .ai-send-btn {
+    height: 40px;
+    padding: 0 15px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #0f8a5f 0%, #0b6e4b 100%);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ai-send-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  body.dark-mode .ai-msg.bot {
+    background: #14211b;
+    border-color: #24382f;
+  }
+  body.dark-mode .ai-msg.bot.is-error {
+    background: rgba(244, 63, 94, 0.12);
+    border-color: rgba(244, 63, 94, 0.42);
+    color: #fecdd3;
+  }
+  body.dark-mode .ai-mode-pills {
+    background: #14211b;
+    border-color: #24382f;
+  }
+  body.dark-mode .ai-mode-btn.active {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+  }
+  body.dark-mode .ai-net-pill.is-offline {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+  }
+  @media (max-width: 680px) {
+    #modalAiChat .modal {
+      height: 92dvh;
+      max-height: 92dvh;
+    }
+    .ai-msg {
+      max-width: 94%;
+      font-size: 14px;
+    }
+    .ai-input {
+      font-size: 15.5px;
+    }
+  }
+
 </style>
 </head>
 <body class="auth-locked">
@@ -7177,6 +7538,10 @@
     <span>Chữ lớn dễ đọc</span>
     <span id="sbLargeTextState" class="nav-count">Tắt</span>
   </button>
+  <button type="button" class="nav-item" onclick="closeMobileSidebar(); openAiChatModal();">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+    <span>Trợ lý AI (Hỏi nhanh)</span>
+  </button>
   <button type="button" class="nav-item" onclick="closeMobileSidebar(); openQuickGuideModal();">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
     <span>Hướng dẫn dùng nhanh</span>
@@ -7237,6 +7602,7 @@
     <div class="home-quick-bar">
       <div class="quick-tasks-title">🧭 Chọn chức năng</div>
       <div class="home-quick-pills">
+        <button type="button" class="home-quick-pill is-accent" onclick="openAiChatModal()">✨ Hỏi AI dữ liệu</button>
         <button type="button" class="home-quick-pill is-accent perm-edit-only" data-req-view="notes" onclick="openHomeQuickNote()">📝 + Ghi chú &amp; Chụp ảnh</button>
         <button type="button" class="home-quick-pill perm-pdf-only" onclick="openSurveyPdfModal()">🖨 Xuất Phiếu / Biên bản</button>
         <button type="button" class="home-quick-pill" onclick="toggleLargeTextMode()" title="Phóng to cỡ chữ cho dễ đọc ngoài vườn">A+ Chữ lớn</button>
@@ -8725,6 +9091,12 @@
   <span id="mobileFabLabel">Tạo mới</span>
 </button>
 
+<!-- Floating Field AI Assistant Button (v70) -->
+<button id="aiFabBtn" type="button" class="ai-fab-btn" onclick="openAiChatModal()" title="Hỏi nhanh Trợ lý AI về dữ liệu vườn cây">
+  <span class="ai-spark">✨</span>
+  <span>Hỏi AI</span>
+</button>
+
 <!-- Bottom Navigation Bar (Ergonomic for Vivo iQOO Z10 Turbo Pro) -->
 <nav class="bottom-nav" aria-label="Điều hướng chính">
   <button class="bnav-item" data-view="dashboard" onclick="switchView('dashboard')">
@@ -9166,6 +9538,52 @@
         <span>Mẹo: Nếu đã ẩn thanh gợi ý 3 bước ở màn hình Tra cứu, bạn có thể bật lại bất cứ lúc nào.</span>
         <button type="button" class="btn btn-sm" onclick="restoreDashGuideStrip()">Hiện lại gợi ý 3 bước</button>
       </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- MODAL: TRỢ LÝ AI HỎI NHANH DỮ LIỆU VƯỜN CÂY (v70) -->
+<div id="modalAiChat" class="modal-backdrop" onclick="if(event.target===this) closeModal('modalAiChat')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="ai-modal-head">
+      <div>
+        <h3><span>✨</span> <span>Trợ lý AI — Hỏi dữ liệu vườn cây</span></h3>
+        <div id="aiScopeSubtitle" class="ai-head-sub">Đang sẵn sàng tra cứu theo dữ liệu của bạn</div>
+      </div>
+      <div class="ai-head-actions">
+        <button type="button" class="ai-head-btn" onclick="clearAiChatHistory()" title="Xóa đoạn hội thoại hiện tại">Mới</button>
+        <button type="button" class="ai-head-btn" onclick="closeModal('modalAiChat')">Đóng</button>
+      </div>
+    </div>
+
+    <div class="ai-mode-bar">
+      <div class="ai-mode-pills" role="tablist" aria-label="Chế độ trả lời AI">
+        <button id="aiModeStrictBtn" type="button" class="ai-mode-btn active" onclick="setAiChatMode('strict')">📊 Chỉ dữ liệu app</button>
+        <button id="aiModeGeneralBtn" type="button" class="ai-mode-btn" onclick="setAiChatMode('general')">🌐 Kèm chuyên môn</button>
+      </div>
+      <span id="aiNetStatusPill" class="ai-net-pill">● Online (Gemini)</span>
+    </div>
+
+    <div id="aiQuickChips" class="ai-quick-chips">
+      <button type="button" class="ai-chip-btn" onclick="askAiQuickQuestion('Tóm tắt nhanh nhóm lô đang lọc (số lô, diện tích, năng suất, bảng cạo)')">📌 Tóm tắt nhóm đang lọc</button>
+      <button type="button" class="ai-chip-btn" onclick="askAiQuickQuestion('Có bao nhiêu lô chưa nhập bảng cạo năm gần nhất? Liệt kê vài lô tiêu biểu.')">⚠ Lô chưa nhập bảng cạo</button>
+      <button type="button" class="ai-chip-btn" onclick="askAiQuickQuestion('Liệt kê 5 lô năng suất (kg/ha) thấp nhất hiện tại')">📉 Top 5 NS thấp nhất</button>
+      <button type="button" class="ai-chip-btn" onclick="askAiQuickQuestion('Kiểm tra có bao nhiêu lô chưa có tọa độ GPS?')">📍 Lô thiếu tọa độ GPS</button>
+      <button type="button" class="ai-chip-btn" data-req-view="contracts" onclick="askAiQuickQuestion('Có hợp đồng nào đang quá hạn hoặc chưa gửi biên bản không?')">📋 Hợp đồng quá hạn</button>
+      <button type="button" class="ai-chip-btn" data-req-view="notes" onclick="askAiQuickQuestion('Tóm tắt các ghi chú hiện trường gần nhất')">📝 Ghi chú mới nhất</button>
+    </div>
+
+    <div id="aiMessagesBox" class="ai-messages"></div>
+
+    <div class="ai-composer">
+      <button id="aiMicBtn" type="button" class="ai-mic-btn" onclick="toggleAiVoiceInput()" title="Nói câu hỏi bằng giọng nói tiếng Việt" aria-label="Nói câu hỏi">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <textarea id="aiQuestionInput" class="ai-input" rows="1" placeholder="Hỏi nhanh: VD 'Lô R 4.2 có bảng cạo chưa?', 'NT 3 có bao nhiêu ha PB 260?'..." onkeydown="onAiInputKeydown(event)" oninput="autoResizeAiInput(this)"></textarea>
+      <button id="aiSendBtn" type="button" class="ai-send-btn" onclick="sendAiChatMessage()">Gửi</button>
     </div>
   </div>
 </div>
@@ -11141,6 +11559,15 @@ function updateMobileFab(viewId) {
   } else {
     fab.style.display = 'none';
   }
+  syncAiFabPosition();
+}
+
+function syncAiFabPosition() {
+  const aiFab = document.getElementById('aiFabBtn');
+  const mobFab = document.getElementById('mobileFab');
+  if (!aiFab) return;
+  const mobFabVisible = !!(mobFab && window.innerWidth <= 900 && mobFab.style.display !== 'none' && !document.body.classList.contains('perm-no-edit'));
+  aiFab.classList.toggle('above-mob-fab', mobFabVisible);
 }
 
 function onMobileFabClick() {
@@ -20477,6 +20904,7 @@ async function refreshOfflineCacheNow() {
 }
 
 window.addEventListener('online', () => {
+  updateAiModalHeaderInfo();
   updateOnlineOfflineUI();
   showToast('Đã có kết nối Internet trở lại.', 'success');
 });
@@ -24576,6 +25004,674 @@ function initAccessibilityPrefsOnBoot() {
       setDashWorkspaceMode(savedWs);
     }
   } catch (_) {}
+}
+
+
+/* =========================================================================
+   17. FIELD AI ASSISTANT (v70 — GEMINI EDGE FUNCTION + OFFLINE FAST LOOKUP)
+   ========================================================================= */
+const aiChatState = {
+  mode: 'strict', // 'strict' = chỉ dữ liệu app (chưa có nói chưa có) | 'general' = kèm chuyên môn
+  sending: false,
+  messages: [],   // { role: 'user'|'model', text, meta?, isError? }
+  recognition: null,
+  listening: false
+};
+
+function normAiSearch(str) {
+  return String(str ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function openAiChatModal() {
+  updateAiModalHeaderInfo();
+  const micBtn = document.getElementById('aiMicBtn');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (micBtn) micBtn.style.display = SpeechRec ? 'inline-flex' : 'none';
+  if (!aiChatState.messages.length) {
+    renderAiWelcomeMessage();
+  } else {
+    renderAiMessages();
+  }
+  openModal('modalAiChat');
+  setTimeout(() => document.getElementById('aiQuestionInput')?.focus(), 160);
+}
+
+function updateAiModalHeaderInfo() {
+  const sub = document.getElementById('aiScopeSubtitle');
+  const netPill = document.getElementById('aiNetStatusPill');
+  const activeLots = getActiveYearLots();
+  const filtered = (state.dashFiltered && state.dashFiltered.length && state.dashFiltered.length < activeLots.length)
+    ? state.dashFiltered : null;
+  const yrLbl = formatActiveYearLabel(activeLots);
+  if (sub) {
+    sub.textContent = filtered
+      ? `${yrLbl} • ${fmtNum(activeLots.length)} lô (đang lọc ${fmtNum(filtered.length)} lô)`
+      : `${yrLbl} • ${fmtNum(activeLots.length)} lô trong phạm vi của bạn`;
+  }
+  if (netPill) {
+    const online = navigator.onLine !== false;
+    netPill.className = `ai-net-pill ${online ? '' : 'is-offline'}`;
+    netPill.textContent = online ? '● Online (Gemini)' : '📡 Offline (Tra cứu cục bộ)';
+  }
+  document.getElementById('aiModeStrictBtn')?.classList.toggle('active', aiChatState.mode === 'strict');
+  document.getElementById('aiModeGeneralBtn')?.classList.toggle('active', aiChatState.mode === 'general');
+}
+
+function setAiChatMode(mode) {
+  aiChatState.mode = mode === 'general' ? 'general' : 'strict';
+  updateAiModalHeaderInfo();
+  showToast(
+    aiChatState.mode === 'strict'
+      ? 'Chế độ: Chỉ trả lời theo dữ liệu app (không có sẽ báo chưa có).'
+      : 'Chế độ: Dữ liệu app + Kiến thức chuyên môn cao su.',
+    'info'
+  );
+}
+
+function clearAiChatHistory() {
+  aiChatState.messages = [];
+  renderAiWelcomeMessage();
+}
+
+function renderAiWelcomeMessage() {
+  const activeLots = getActiveYearLots();
+  const welcomeText = activeLots.length
+    ? `Chào bạn! Bạn có thể hỏi nhanh về **${fmtNum(activeLots.length)} lô** hiện có (diện tích, giống, tuổi cạo, bảng cạo, năng suất, tọa độ GPS, ghi chú, hợp đồng).\n- Nếu có trong app, mình trả lời ngay đúng số liệu.\n- Nếu **chưa có** hoặc còn trống, mình sẽ báo rõ **"Chưa có trong dữ liệu của app"** để bạn nắm ngay.`
+    : `Hiện chưa có dữ liệu vườn cây nào được nạp trên máy. Bạn có thể đồng bộ từ Cloud hoặc nạp file Excel để hỏi đáp ngay.`;
+  aiChatState.messages = [{ role: 'model', text: welcomeText, meta: 'Sẵn sàng tra cứu' }];
+  renderAiMessages();
+}
+
+function formatAiMarkdownHtml(rawText) {
+  const safe = escHtml(String(rawText || ''));
+  const lines = safe.split(/\r?\n/);
+  let htmlOut = '';
+  let inUl = false;
+  let inOl = false;
+
+  const fmtInline = s => s
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  const closeLists = () => {
+    if (inUl) { htmlOut += '</ul>'; inUl = false; }
+    if (inOl) { htmlOut += '</ol>'; inOl = false; }
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i].trim();
+    if (!ln) {
+      closeLists();
+      continue;
+    }
+    const ulM = ln.match(/^[-*•]\s+(.*)$/);
+    const olM = ln.match(/^\d+[.)]\s+(.*)$/);
+    if (ulM) {
+      if (inOl) { htmlOut += '</ol>'; inOl = false; }
+      if (!inUl) { htmlOut += '<ul>'; inUl = true; }
+      htmlOut += `<li>${fmtInline(ulM[1])}</li>`;
+    } else if (olM) {
+      if (inUl) { htmlOut += '</ul>'; inUl = false; }
+      if (!inOl) { htmlOut += '<ol>'; inOl = true; }
+      htmlOut += `<li>${fmtInline(olM[1])}</li>`;
+    } else {
+      closeLists();
+      htmlOut += `<p>${fmtInline(ln)}</p>`;
+    }
+  }
+  closeLists();
+  return htmlOut || `<p>${fmtInline(safe)}</p>`;
+}
+
+function renderAiMessages() {
+  const box = document.getElementById('aiMessagesBox');
+  if (!box) return;
+  let htmlOut = aiChatState.messages.map(m => {
+    const isUser = m.role === 'user';
+    const bodyHtml = m.rawHtml ? m.rawHtml : formatAiMarkdownHtml(m.text);
+    const metaHtml = (!isUser && m.meta) ? `<div class="ai-msg-meta"><span>${escHtml(m.meta)}</span></div>` : '';
+    return `<div class="ai-msg ${isUser ? 'user' : 'bot'}${m.isError ? ' is-error' : ''}">${bodyHtml}${metaHtml}</div>`;
+  }).join('');
+
+  if (aiChatState.sending) {
+    htmlOut += `<div class="ai-msg bot"><span class="ai-typing">⏳ Đang tra cứu dữ liệu &amp; tổng hợp câu trả lời...</span></div>`;
+  }
+  box.innerHTML = htmlOut;
+  box.scrollTop = box.scrollHeight;
+}
+
+function autoResizeAiInput(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+
+function onAiInputKeydown(ev) {
+  if (ev.key === 'Enter' && !ev.shiftKey) {
+    ev.preventDefault();
+    sendAiChatMessage();
+  }
+}
+
+function askAiQuickQuestion(text) {
+  const inp = document.getElementById('aiQuestionInput');
+  if (inp) {
+    inp.value = text;
+    autoResizeAiInput(inp);
+  }
+  sendAiChatMessage();
+}
+
+function toggleAiVoiceInput() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    showToast('Trình duyệt hiện tại không hỗ trợ nhập giọng nói.', 'error');
+    return;
+  }
+  const btn = document.getElementById('aiMicBtn');
+  if (aiChatState.listening && aiChatState.recognition) {
+    aiChatState.recognition.stop();
+    return;
+  }
+  try {
+    const rec = new SpeechRec();
+    rec.lang = 'vi-VN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    aiChatState.recognition = rec;
+    aiChatState.listening = true;
+    btn?.classList.add('is-listening');
+    showToast('Đang nghe... hãy nói câu hỏi của bạn.', 'info');
+    rec.onresult = ev => {
+      const spoken = ev.results?.[0]?.[0]?.transcript || '';
+      const inp = document.getElementById('aiQuestionInput');
+      if (inp && spoken) {
+        inp.value = spoken;
+        autoResizeAiInput(inp);
+        inp.focus();
+      }
+    };
+    rec.onerror = () => {
+      showToast('Không thu được giọng nói. Vui lòng thử lại hoặc gõ chữ.', 'error');
+    };
+    rec.onend = () => {
+      aiChatState.listening = false;
+      btn?.classList.remove('is-listening');
+    };
+    rec.start();
+  } catch (e) {
+    aiChatState.listening = false;
+    btn?.classList.remove('is-listening');
+  }
+}
+
+function summarizeLotCompactForAi(r, detailed = false) {
+  const bcn = (r.bang_cao_nam && typeof r.bang_cao_nam === 'object') ? r.bang_cao_nam : {};
+  const tapYears = Object.keys(bcn).filter(y => toStr(bcn[y]) && toStr(bcn[y]) !== '-').sort((a, b) => Number(a) - Number(b));
+  const tapStr = tapYears.length
+    ? tapYears.map(y => `${y}:${bcn[y]}`).join('; ')
+    : '(Chưa nhập bảng cạo)';
+  const gpsStr = hasLotCoords(r) ? `${Number(r.lat).toFixed(5)},${Number(r.lng).toFixed(5)}` : 'Chưa có GPS';
+  const base = `Lô ${r.ten_lo || '?'} | CT: ${r.cong_ty || '-'} | NT: ${r.nong_truong || '-'} | Tổ/Đội: ${r.to_khu_vuc || '-'} | Giống: ${r.giong || '-'} | Tuổi cạo: ${r.tuoi_cao ?? '-'} (${r.nhom_tuoi_cao || '-'}) | DT: ${r.dien_tich ?? '-'} ha | NS: ${r.kg_ha ?? '-'} kg/ha | SL: ${r.san_luong ?? '-'} kg | Bảng cạo: ${tapStr} | GPS: ${gpsStr}`;
+  if (!detailed) return base;
+  const extra = [];
+  if (r.mat_do !== null && r.mat_do !== undefined) extra.push(`Mật độ: ${r.mat_do} cây/ha`);
+  if (r.cay_cao !== null && r.cay_cao !== undefined) extra.push(`Cây cạo: ${r.cay_cao}`);
+  if (r.kg_cay !== null && r.kg_cay !== undefined) extra.push(`kg/cây: ${r.kg_cay}`);
+  if (r.nam_tc) extra.push(`Năm TC: ${r.nam_tc} (còn ${r.so_nam_con_lai ?? '-'} năm)`);
+  if (r.cach_thiet_ke) extra.push(`Thiết kế: ${r.cach_thiet_ke}`);
+  const bckt = (r.bang_cao_kich_thich && typeof r.bang_cao_kich_thich === 'object') ? r.bang_cao_kich_thich : {};
+  const ktStr = Object.keys(bckt).sort().map(y => `${y}:${formatStimDisplay(bckt[y])}`).filter(s => !s.endsWith(':')).join('; ');
+  if (ktStr) extra.push(`Kích thích: ${ktStr}`);
+  const bcgc = (r.bang_cao_ghi_chu && typeof r.bang_cao_ghi_chu === 'object') ? r.bang_cao_ghi_chu : {};
+  const gcStr = Object.keys(bcgc).sort().map(y => `${y}:${bcgc[y]}`).join('; ');
+  if (gcStr) extra.push(`Ghi chú BC: ${gcStr}`);
+  return extra.length ? `${base} | ${extra.join(' | ')}` : base;
+}
+
+function summarizeLotsMetricsBlock(rows, label) {
+  if (!rows.length) return `${label}: 0 lô.`;
+  const area = rows.reduce((s, r) => s + (r.dien_tich || 0), 0);
+  const prod = rows.reduce((s, r) => s + (r.san_luong || 0), 0);
+  const avgKgHa = area > 0 ? Math.round(prod / area) : 0;
+  const noGps = rows.filter(r => !hasLotCoords(r)).length;
+  const noTap = rows.filter(r => !toStr(r.bang_cao_gan_nhat)).length;
+  return `${label}: ${rows.length} lô | Tổng DT: ${area.toFixed(2)} ha | Tổng SL: ${(prod / 1000).toFixed(2)} tấn | NS BQ: ${avgKgHa} kg/ha | Chưa nhập bảng cạo: ${noTap} lô | Chưa có GPS: ${noGps} lô.`;
+}
+
+function buildAiDataContextForQuestion(question) {
+  const qNorm = normAiSearch(question);
+  const activeLots = getActiveYearLots();
+  const lockedCo = typeof getLockedSingleCompany === 'function' ? getLockedSingleCompany() : '';
+  const scopedLots = lockedCo
+    ? activeLots.filter(r => toStr(r.cong_ty).toLowerCase() === lockedCo.toLowerCase())
+    : activeLots;
+
+  const lines = [];
+  const allDataYears = getAvailableDataYears(state.lots);
+  const yrLabel = formatActiveYearLabel(scopedLots);
+  const refTapYr = state.dashTapYear || (getSortedYearlyTappingColumns(scopedLots).slice(-1)[0] || '');
+
+  lines.push(`=== 1. TỔNG QUAN PHẠM VI DỮ LIỆU ===`);
+  lines.push(`- Năm dữ liệu đang xem: ${yrLabel} (Các năm có trong app: ${allDataYears.join(', ') || 'Chưa có'}).`);
+  lines.push(`- ${summarizeLotsMetricsBlock(scopedLots, 'Toàn bộ phạm vi được cấp quyền')}`);
+
+  // Group summaries: Companies, Farms, Varieties, Age Groups, Latest Tapping
+  const groupStats = (arr, getter, limit = 25) => {
+    const map = new Map();
+    arr.forEach(r => {
+      const k = toStr(getter(r)) || '(Trống)';
+      if (!map.has(k)) map.set(k, { k, lots: 0, area: 0, prod: 0 });
+      const it = map.get(k);
+      it.lots++;
+      it.area += (r.dien_tich || 0);
+      it.prod += (r.san_luong || 0);
+    });
+    return Array.from(map.values())
+      .sort((a, b) => b.area - a.area)
+      .slice(0, limit)
+      .map(it => `${it.k} (${it.lots} lô, ${it.area.toFixed(1)} ha${it.area > 0 && it.prod > 0 ? ', ' + Math.round(it.prod / it.area) + ' kg/ha' : ''})`)
+      .join('; ');
+  };
+
+  if (scopedLots.length) {
+    lines.push(`- Công ty: ${groupStats(scopedLots, r => r.cong_ty, 15)}`);
+    lines.push(`- Nông trường: ${groupStats(scopedLots, r => r.nong_truong, 25)}`);
+    lines.push(`- Tổ/Đội/KV (top 20): ${groupStats(scopedLots, r => r.to_khu_vuc, 20)}`);
+    lines.push(`- Giống (top 20): ${groupStats(scopedLots, r => r.giong, 20)}`);
+    lines.push(`- Nhóm tuổi cạo: ${groupStats(scopedLots, r => r.nhom_tuoi_cao, 10)}`);
+    lines.push(`- Bảng cạo gần nhất (top 15): ${groupStats(scopedLots, r => r.bang_cao_gan_nhat, 15)}`);
+  }
+
+  // Active Dashboard filter summary if user has filtered
+  const hasDashFilter = state.dashFiltered && state.dashFiltered.length > 0 && state.dashFiltered.length < scopedLots.length;
+  if (hasDashFilter) {
+    const fDesc = [];
+    DASH_FILTER_DEFS.forEach(d => {
+      const sel = state.dashFilters[d.key] || [];
+      if (sel.length) fDesc.push(`${d.label}: ${sel.join(', ')}`);
+    });
+    if (state.dashTapYear && state.dashTapYearSelected.length) {
+      fDesc.push(`Bảng cạo ${state.dashTapYear}: ${state.dashTapYearSelected.join(', ')}`);
+    }
+    lines.push(`\n=== 2. NHÓM LÔ ĐANG LỌC TRÊN DASHBOARD ===`);
+    lines.push(`- Điều kiện lọc: ${fDesc.join(' | ') || 'Đang lọc nhanh'}`);
+    lines.push(`- ${summarizeLotsMetricsBlock(state.dashFiltered, 'Kết quả đang lọc')}`);
+    lines.push(`- Giống trong nhóm lọc: ${groupStats(state.dashFiltered, r => r.giong, 12)}`);
+    lines.push(`- Bảng cạo trong nhóm lọc: ${groupStats(state.dashFiltered, r => r.bang_cao_gan_nhat, 12)}`);
+    if (state.dashFiltered.length <= 20) {
+      lines.push(`- Danh sách đầy đủ các lô đang lọc:`);
+      state.dashFiltered.forEach(r => lines.push(`  * ${summarizeLotCompactForAi(r, state.dashFiltered.length <= 6)}`));
+    }
+  }
+
+  // Smart Entity Detection from User Question
+  const targetPool = (hasDashFilter && /dang loc|nhom nay|nhom loc|vua loc/.test(qNorm)) ? state.dashFiltered : scopedLots;
+  const matchedFilters = [];
+  let entityFiltered = targetPool.slice();
+
+  // Detect unique entity values mentioned explicitly inside the question
+  const matchUniqueField = (key, label) => {
+    const vals = Array.from(new Set(scopedLots.map(r => toStr(r[key])).filter(Boolean)));
+    const hits = [];
+    vals.forEach(v => {
+      const vn = normAiSearch(v);
+      if (!vn) return;
+      // Avoid accidental 1-char match unless preceded by keyword
+      if (vn.length <= 2) {
+        const re = new RegExp(`(?:nong truong|nt|doi|to|kv|khu vuc|lo)\\s*${vn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\b|$)`, 'i');
+        if (re.test(qNorm)) hits.push(v);
+      } else if (qNorm.includes(vn)) {
+        hits.push(v);
+      }
+    });
+    if (hits.length) {
+      matchedFilters.push(`${label}=${hits.join(', ')}`);
+      const hitSet = new Set(hits.map(x => x.toLowerCase()));
+      const sub = entityFiltered.filter(r => hitSet.has(toStr(r[key]).toLowerCase()));
+      if (sub.length) entityFiltered = sub;
+    }
+    return hits;
+  };
+
+  matchUniqueField('cong_ty', 'Công ty');
+  matchUniqueField('nong_truong', 'Nông trường');
+  matchUniqueField('to_khu_vuc', 'Tổ/Đội');
+  matchUniqueField('giong', 'Giống');
+
+  // Detect explicit lot names mentioned in question (exact or substring match)
+  const exactLotHits = [];
+  const partialLotHits = [];
+  const loPhraseMatch = qNorm.match(/(?:lo|ten lo)\s+([a-z0-9.\-_/]+(?:\s+[a-z0-9.\-_/]+)?)/i);
+  const qLoToken = loPhraseMatch ? loPhraseMatch[1].trim() : '';
+
+  scopedLots.forEach(r => {
+    const tn = normAiSearch(r.ten_lo);
+    if (!tn) return;
+    const escaped = tn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const exactRe = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
+    if ((tn.length >= 2 && exactRe.test(qNorm)) || (qLoToken && (tn === qLoToken || tn.replace(/\s+/g, '') === qLoToken.replace(/\s+/g, '')))) {
+      exactLotHits.push(r);
+    } else if (qLoToken && qLoToken.length >= 2 && tn.includes(qLoToken)) {
+      partialLotHits.push(r);
+    }
+  });
+
+  // Detect tapping age mentioned in question (e.g. "tuổi 10", "tuổi cạo 12")
+  const ageMatch = qNorm.match(/tuoi(?:\s+cao)?\s*(\d{1,2})\b/);
+  if (ageMatch) {
+    const ageNum = Number(ageMatch[1]);
+    matchedFilters.push(`Tuổi cạo=${ageNum}`);
+    const sub = entityFiltered.filter(r => Number(r.tuoi_cao) === ageNum);
+    if (sub.length) entityFiltered = sub;
+  }
+
+  // Detect explicit tapping year mentioned in question (e.g. 2026, 2027, 2028)
+  const yrMatch = qNorm.match(/\b(20\d{2})\b/);
+  const askedYear = yrMatch ? yrMatch[1] : refTapYr;
+
+  const matchedLotsForOffline = [];
+
+  lines.push(`\n=== 3. KẾT QUẢ TRA CỨU CHÍNH XÁC THEO CÂU HỎI ===`);
+  if (exactLotHits.length || partialLotHits.length) {
+    const lotHits = exactLotHits.length ? exactLotHits : partialLotHits;
+    lines.push(`- Tìm thấy ${lotHits.length} lô khớp tên lô trong câu hỏi:`);
+    lotHits.slice(0, 20).forEach(r => {
+      matchedLotsForOffline.push(r);
+      lines.push(`  * ${summarizeLotCompactForAi(r, lotHits.length <= 10)}`);
+    });
+  } else if (qLoToken) {
+    lines.push(`- Người dùng hỏi về tên lô "${qLoToken}" -> KẾT QUẢ: KHÔNG TÌM THẤY lô nào khớp "${qLoToken}" trong ${scopedLots.length} lô hiện có.`);
+  }
+
+  if (matchedFilters.length) {
+    lines.push(`- Lọc theo từ khóa câu hỏi (${matchedFilters.join(' & ')}):`);
+    lines.push(`  * ${summarizeLotsMetricsBlock(entityFiltered, 'Tổng hợp nhóm khớp')}`);
+    if (entityFiltered.length > 0) {
+      lines.push(`  * Giống: ${groupStats(entityFiltered, r => r.giong, 10)}`);
+      lines.push(`  * Bảng cạo: ${groupStats(entityFiltered, r => r.bang_cao_gan_nhat, 10)}`);
+      entityFiltered.slice(0, 15).forEach(r => {
+        if (!matchedLotsForOffline.includes(r)) matchedLotsForOffline.push(r);
+        lines.push(`  * ${summarizeLotCompactForAi(r, entityFiltered.length <= 5)}`);
+      });
+    }
+  }
+
+  // Detect missing/empty data questions
+  if (/chua nhap|chua co|thieu|trong|khong co/.test(qNorm)) {
+    const baseSet = matchedFilters.length ? entityFiltered : targetPool;
+    if (/bang cao|che do cao|bo-|ho-|bi-/.test(qNorm)) {
+      const missingTap = askedYear
+        ? baseSet.filter(r => !toStr(r.bang_cao_nam?.[askedYear]))
+        : baseSet.filter(r => !toStr(r.bang_cao_gan_nhat));
+      lines.push(`- Kiểm tra thiếu Bảng cạo${askedYear ? ' năm ' + askedYear : ''}: ${missingTap.length}/${baseSet.length} lô chưa nhập.`);
+      if (missingTap.length) {
+        lines.push(`  * Các lô tiêu biểu chưa nhập (${Math.min(missingTap.length, 20)}/${missingTap.length}): ${missingTap.slice(0, 20).map(r => `${r.ten_lo} (${r.nong_truong || r.cong_ty})`).join(', ')}`);
+      }
+    }
+    if (/gps|toa do|vi tri|ban do/.test(qNorm)) {
+      const missingGps = baseSet.filter(r => !hasLotCoords(r));
+      lines.push(`- Kiểm tra thiếu Tọa độ GPS: ${missingGps.length}/${baseSet.length} lô chưa có tọa độ.`);
+      if (missingGps.length) {
+        lines.push(`  * Các lô tiêu biểu chưa có GPS: ${missingGps.slice(0, 20).map(r => `${r.ten_lo} (${r.nong_truong || r.cong_ty})`).join(', ')}`);
+      }
+    }
+    if (/tai canh|nam tc|con lai/.test(qNorm)) {
+      const missingTc = baseSet.filter(r => !hasValidRemainingYears(r));
+      lines.push(`- Kiểm tra thiếu Năm tái canh: ${missingTc.length}/${baseSet.length} lô chưa có Năm TC.`);
+    }
+  }
+
+  // Detect ranking / threshold questions (năng suất cao/thấp, diện tích lớn/nhỏ, dưới X, trên X)
+  const rankPool = matchedFilters.length ? entityFiltered : targetPool;
+  if (/thap nhat|kem nhat|it nhat|duoi\s*\d/.test(qNorm)) {
+    const underM = qNorm.match(/duoi\s*(\d+(?:[.,]\d+)?)/);
+    if (underM && /nang suat|kg/.test(qNorm)) {
+      const thr = Number(underM[1].replace(',', '.'));
+      const hits = rankPool.filter(r => r.kg_ha !== null && r.kg_ha > 0 && r.kg_ha < thr).sort((a, b) => a.kg_ha - b.kg_ha);
+      lines.push(`- Lô có năng suất dưới ${thr} kg/ha: ${hits.length} lô.`);
+      hits.slice(0, 15).forEach(r => lines.push(`  * ${summarizeLotCompactForAi(r, false)}`));
+    } else {
+      const lowYield = rankPool.filter(r => r.kg_ha !== null && r.kg_ha > 0).sort((a, b) => a.kg_ha - b.kg_ha).slice(0, 10);
+      lines.push(`- Top 10 lô năng suất (kg/ha) thấp nhất:`);
+      lowYield.forEach(r => lines.push(`  * ${summarizeLotCompactForAi(r, false)}`));
+    }
+  }
+  if (/cao nhat|tot nhat|lon nhat|tren\s*\d/.test(qNorm)) {
+    const overM = qNorm.match(/tren\s*(\d+(?:[.,]\d+)?)/);
+    if (overM && /nang suat|kg/.test(qNorm)) {
+      const thr = Number(overM[1].replace(',', '.'));
+      const hits = rankPool.filter(r => r.kg_ha !== null && r.kg_ha > thr).sort((a, b) => b.kg_ha - a.kg_ha);
+      lines.push(`- Lô có năng suất trên ${thr} kg/ha: ${hits.length} lô.`);
+      hits.slice(0, 15).forEach(r => lines.push(`  * ${summarizeLotCompactForAi(r, false)}`));
+    } else if (/dien tich|ha/.test(qNorm)) {
+      const bigArea = rankPool.filter(r => r.dien_tich > 0).sort((a, b) => b.dien_tich - a.dien_tich).slice(0, 10);
+      lines.push(`- Top 10 lô diện tích lớn nhất:`);
+      bigArea.forEach(r => lines.push(`  * ${summarizeLotCompactForAi(r, false)}`));
+    } else {
+      const highYield = rankPool.filter(r => r.kg_ha !== null && r.kg_ha > 0).sort((a, b) => b.kg_ha - a.kg_ha).slice(0, 10);
+      lines.push(`- Top 10 lô năng suất (kg/ha) cao nhất:`);
+      highYield.forEach(r => lines.push(`  * ${summarizeLotCompactForAi(r, false)}`));
+    }
+  }
+
+  // Notes section (if allowed)
+  if (canAccessView('notes')) {
+    const notesPool = lockedCo
+      ? state.notes.filter(n => toStr(n.cong_ty).toLowerCase() === lockedCo.toLowerCase())
+      : state.notes;
+    lines.push(`\n=== 4. GHI CHÚ HIỆN TRƯỜNG (${notesPool.length} ghi chú) ===`);
+    if (notesPool.length) {
+      const relNotes = notesPool.filter(n => {
+        const hay = normAiSearch(`${n.cong_ty} ${n.nong_truong} ${n.ten_lo} ${n.giong} ${n.ghi_chu} ${n.nguoi_tao}`);
+        return (qLoToken && hay.includes(qLoToken)) || matchedFilters.some(f => hay.includes(normAiSearch(f.split('=')[1] || '')));
+      });
+      const showNotes = (relNotes.length ? relNotes : notesPool)
+        .slice()
+        .sort((a, b) => new Date(b.ngay_tao || 0) - new Date(a.ngay_tao || 0))
+        .slice(0, 10);
+      showNotes.forEach(n => {
+        lines.push(`  * [${fmtDateVN(n.ngay_tao) || '-'}] ${n.nguoi_tao || 'Không rõ người ghi'} | CT: ${n.cong_ty || '-'} | NT: ${n.nong_truong || '-'} | Lô: ${n.ten_lo || '-'} | Nội dung: ${toStr(n.ghi_chu).slice(0, 220)} | Ảnh: ${isRenderableImageSrc(n.hinh_anh) ? 'Có' : 'Không'} | GPS: ${hasLotCoords(n) ? 'Có' : 'Không'}`);
+      });
+    } else {
+      lines.push(`- Chưa có ghi chú hiện trường nào.`);
+    }
+  }
+
+  // Contracts section (if allowed)
+  if (canAccessView('contracts')) {
+    const ctPool = lockedCo
+      ? state.contracts.filter(c => toStr(c.cong_ty).toLowerCase() === lockedCo.toLowerCase())
+      : state.contracts;
+    const thrDays = Number(document.getElementById('overdueThreshold')?.value) || 60;
+    lines.push(`\n=== 5. HỢP ĐỒNG (${ctPool.length} hợp đồng, ngưỡng quá hạn ${thrDays} ngày) ===`);
+    if (ctPool.length) {
+      ctPool.slice(0, 25).forEach(c => {
+        const dates = [c.ngay_1, c.ngay_2, c.ngay_3, c.ngay_4].filter(Boolean);
+        const bbs = [
+          c.ngay_1 ? `Đ1:${fmtDateVN(c.ngay_1)}(${c.bb_1 ? 'Đã gửi BB' : 'Chưa gửi BB'})` : '',
+          c.ngay_2 ? `Đ2:${fmtDateVN(c.ngay_2)}(${c.bb_2 ? 'Đã gửi BB' : 'Chưa gửi BB'})` : '',
+          c.ngay_3 ? `Đ3:${fmtDateVN(c.ngay_3)}(${c.bb_3 ? 'Đã gửi BB' : 'Chưa gửi BB'})` : '',
+          c.ngay_4 ? `Đ4:${fmtDateVN(c.ngay_4)}(${c.bb_4 ? 'Đã gửi BB' : 'Chưa gửi BB'})` : ''
+        ].filter(Boolean).join(', ');
+        let daysSince = null;
+        if (dates.length) {
+          const maxT = Math.max(...dates.map(d => new Date(d).getTime()).filter(Number.isFinite));
+          if (Number.isFinite(maxT)) daysSince = Math.floor((Date.now() - maxT) / 86400000);
+        }
+        const need = Number(c.so_lan_can) || 4;
+        const done = dates.length;
+        const isDone = toBool(c.hoan_thanh) || done >= need;
+        const isOverdue = !isDone && daysSince !== null && daysSince >= thrDays;
+        lines.push(`  * ${c.cong_ty || '-'} (${c.khu_vuc || '-'}) | Số HĐ: ${c.so_hd || '-'} | Tiến độ: ${done}/${need}${isDone ? ' [HOÀN THÀNH]' : (isOverdue ? ` [QUÁ HẠN ${daysSince} ngày]` : (daysSince !== null ? ` (cách đây ${daysSince} ngày)` : ' (chưa đi đợt nào)'))} | Các đợt: ${bbs || 'Chưa có'}`);
+      });
+    } else {
+      lines.push(`- Chưa có dữ liệu hợp đồng.`);
+    }
+  }
+
+  // Reference Yield Lookup section (if allowed and question mentions năng suất / tuổi / giống)
+  if (canAccessView('yield') && /nang suat|giong|tuoi|tra cuu/.test(qNorm)) {
+    const yPool = lockedCo
+      ? state.yields.filter(y => toStr(y.cong_ty).toLowerCase() === lockedCo.toLowerCase())
+      : state.yields;
+    const relY = yPool.filter(y => {
+      const hay = normAiSearch(`${y.khu_vuc} ${y.cong_ty} ${y.giong}`);
+      return matchedFilters.some(f => hay.includes(normAiSearch(f.split('=')[1] || '')));
+    });
+    const showY = (relY.length ? relY : yPool).slice(0, 12);
+    if (showY.length) {
+      lines.push(`\n=== 6. BẢNG TRA CỨU NĂNG SUẤT THEO TUỔI (${yPool.length} dòng) ===`);
+      showY.forEach(y => {
+        const ages = [];
+        for (let t = 1; t <= 25; t++) {
+          if (y[`tuoi_${t}`] !== null && y[`tuoi_${t}`] !== undefined) ages.push(`T${t}:${y[`tuoi_${t}`]}`);
+        }
+        lines.push(`  * ${y.cong_ty || '-'} | ${y.giong || '-'} (${y.dien_tich ?? '-'} ha) | ${ages.slice(0, 12).join(', ')}`);
+      });
+    }
+  }
+
+  return {
+    contextText: lines.join('\n'),
+    matchedLots: matchedLotsForOffline,
+    matchedFilters,
+    qLoToken,
+    scopedLotsCount: scopedLots.length
+  };
+}
+
+function buildOfflineLocalLookupReply(question, ctxObj) {
+  const qNorm = normAiSearch(question);
+  if (ctxObj.scopedLotsCount === 0) {
+    return '❌ **Chưa có dữ liệu vườn cây nào trong máy.** Khi có mạng hãy đồng bộ Cloud hoặc nạp Excel.';
+  }
+  if (ctxObj.matchedLots.length > 0) {
+    const list = ctxObj.matchedLots.slice(0, 6).map(r => `- ${summarizeLotCompactForAi(r, ctxObj.matchedLots.length <= 2)}`).join('\n');
+    return `📡 **Tra cứu cục bộ (đang mất sóng 4G)** — Tìm thấy **${ctxObj.matchedLots.length} lô** khớp:\n${list}${ctxObj.matchedLots.length > 6 ? `\n- ... và còn ${ctxObj.matchedLots.length - 6} lô khác.` : ''}`;
+  }
+  if (ctxObj.qLoToken) {
+    return `❌ **Chưa có trong dữ liệu lưu trên máy.**\nKhông tìm thấy lô nào có tên khớp \`${ctxObj.qLoToken}\` trong **${fmtNum(ctxObj.scopedLotsCount)} lô** hiện có.`;
+  }
+  if (/tom tat|tong quan|dang loc/.test(qNorm)) {
+    const base = (state.dashFiltered && state.dashFiltered.length) ? state.dashFiltered : getActiveYearLots();
+    return `📡 **Tra cứu cục bộ (Offline)**\n- ${summarizeLotsMetricsBlock(base, 'Kết quả hiện tại')}\n- Khi có sóng 4G, bấm hỏi lại để Gemini phân tích chi tiết hơn.`;
+  }
+  return `📡 **Đang không có mạng 4G/Wi-Fi** nên chưa gọi được Gemini.\n- Bạn vẫn có thể gõ **tên lô cụ thể** (VD: \`lô R 4.2\`) hoặc **tên Nông trường / Giống** để app tra cứu nhanh dữ liệu đã lưu trong máy.`;
+}
+
+async function invokeGeminiChatFn(payload) {
+  if (!cloudState.client || !isCloudLoggedIn()) {
+    throw new Error('Vui lòng đăng nhập tài khoản trong app để sử dụng Trợ lý AI.');
+  }
+  const { data: sessData } = await cloudState.client.auth.getSession();
+  const accessToken = sessData?.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Phiên đăng nhập đã hết hạn hoặc đang chạy phiên Offline. Khi có mạng vui lòng đăng nhập lại.');
+  }
+  const res = await fetch(`${cloudState.url}/functions/v1/gemini-chat`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': cloudState.key,
+      'Authorization': `Bearer ${accessToken}`
+    },
+    body: JSON.stringify(payload)
+  });
+  let body = {};
+  try { body = await res.json(); } catch (_) {}
+  if (!res.ok || body.error) {
+    const err = new Error(body.error || `HTTP ${res.status}`);
+    err.status = res.status;
+    err.code = body.code || '';
+    throw err;
+  }
+  return body;
+}
+
+async function sendAiChatMessage() {
+  if (aiChatState.sending) return;
+  const inp = document.getElementById('aiQuestionInput');
+  const sendBtn = document.getElementById('aiSendBtn');
+  const q = toStr(inp?.value);
+  if (!q) return;
+
+  if (inp) {
+    inp.value = '';
+    autoResizeAiInput(inp);
+  }
+  updateAiModalHeaderInfo();
+  aiChatState.messages.push({ role: 'user', text: q });
+  const ctxObj = buildAiDataContextForQuestion(q);
+
+  // Instant offline fallback when in the field with no 4G!
+  if (navigator.onLine === false) {
+    const offlineAns = buildOfflineLocalLookupReply(q, ctxObj);
+    aiChatState.messages.push({ role: 'model', text: offlineAns, meta: '📡 Tra cứu cục bộ (Offline)' });
+    renderAiMessages();
+    return;
+  }
+
+  aiChatState.sending = true;
+  if (sendBtn) sendBtn.disabled = true;
+  renderAiMessages();
+
+  try {
+    const recentHistory = aiChatState.messages
+      .slice(0, -1)
+      .filter(m => !m.isError && m.text)
+      .slice(-6)
+      .map(m => ({ role: m.role, text: m.text }));
+
+    const res = await invokeGeminiChatFn({
+      question: q,
+      context: ctxObj.contextText,
+      mode: aiChatState.mode,
+      history: recentHistory
+    });
+
+    const modeLbl = aiChatState.mode === 'strict' ? 'Chỉ dữ liệu app' : 'Kèm chuyên môn';
+    aiChatState.messages.push({
+      role: 'model',
+      text: res.answer || '❌ Chưa nhận được phản hồi từ Gemini.',
+      meta: `✨ Gemini (${res.model || 'Flash'}) • ${modeLbl}`
+    });
+  } catch (err) {
+    console.error('AI Chat Error:', err);
+    const ref = typeof getSupabaseProjectRef === 'function' ? getSupabaseProjectRef() : '';
+    const fnUrl = ref ? `https://supabase.com/dashboard/project/${ref}/functions` : 'https://supabase.com/dashboard';
+    const isNotDeployed = !err.status || err.status === 404 || /failed to fetch|network|cors/i.test(err.message);
+    if (isNotDeployed) {
+      aiChatState.messages.push({
+        role: 'model',
+        isError: true,
+        rawHtml: `<p><b>Chưa cài Edge Function <code>gemini-chat</code> trên Supabase.</b></p>
+          <ol>
+            <li>Lấy khóa API miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">Google AI Studio</a>.</li>
+            <li>Vào <a href="${fnUrl}" target="_blank" rel="noopener" style="color:var(--primary); font-weight:700;">Supabase → Edge Functions → Secrets</a> thêm khóa tên <code>GEMINI_API_KEY</code>.</li>
+            <li>Tạo Edge Function mới tên <b><code>gemini-chat</code></b>, dán tệp <code>gemini-chat-edge-function.ts</code> và bấm <b>Deploy</b>.</li>
+          </ol>`,
+        meta: 'Cần cấu hình 1 lần trên Supabase'
+      });
+    } else {
+      aiChatState.messages.push({
+        role: 'model',
+        isError: true,
+        text: `Không gọi được Trợ lý AI: ${err.message}`,
+        meta: 'Lỗi kết nối AI'
+      });
+    }
+  } finally {
+    aiChatState.sending = false;
+    if (sendBtn) sendBtn.disabled = false;
+    renderAiMessages();
+  }
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
